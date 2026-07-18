@@ -9,9 +9,16 @@
 - API routes: plural nouns, `kebab-case` if multi-word (e.g., `/chat-sessions`).
 
 ## Folder Conventions
-- `src/frontend/` — UI only. No direct database or LLM API calls from here; always go through the backend API.
-- `src/backend/` — routing, services, data access, background workers, each in their own subfolder (don't mix routing logic and business logic in one file).
-- `docs/` — the mandatory memory files (this file and its siblings).
+*(Updated July 18, 2026 to match the confirmed structure in `AI_MEMORY/ARCHITECTURE.md` Section 2 — supersedes the earlier `src/frontend`/`src/backend` draft.)*
+- `frontend/` — UI only (Next.js). No direct database or LLM API calls from here; always go through the backend API.
+- `backend/` — Fastify routing, services, data access, each in their own subfolder (don't mix routing logic and business logic in one file). No queue/worker logic here — that lives in `worker/`.
+- `worker/` — BullMQ background workers (extraction, OCR, transcription, tagging, embedding). Never called synchronously from `backend/`; always enqueued.
+- `database/` — SQL migrations and seed scripts.
+- `shared/` — TypeScript types/interfaces used by more than one of `frontend/`, `backend/`, `worker/`.
+- `tests/` — cross-cutting integration tests; unit tests are co-located with the code they test (see Component Structure below).
+- `scripts/`, `assets/` — dev/ops scripts and static assets not served by the frontend build.
+- `AI_MEMORY/` — this assistant's working memory (this file and its siblings). Not the same as `docs/`.
+- `docs/` — reserved for human-facing/product documentation, kept separate from `AI_MEMORY/`.
 - `BOOK/` — the STEPS.md textbook, split into volumes once it exceeds ~5000 lines.
 
 ## Import Order

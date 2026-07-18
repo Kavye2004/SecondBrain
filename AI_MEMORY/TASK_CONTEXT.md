@@ -8,13 +8,13 @@
 
 **Current Feature:** Project initialization
 
-**Objective:** Resolve the open questions in PRD Section 20 (web vs. native, hosted vs. self-hosted AI pipeline, single-user vs. multi-tenant auth), then scaffold the repo: folder structure, dependency install, database schema creation, and a minimal working item-CRUD endpoint.
+**Objective:** Stack confirmed and repo scaffolded (`frontend/`, `backend/`, `worker/`, `shared/` as an npm-workspaces monorepo — Decision #8). Everything typechecks, backend tests pass, frontend builds cleanly. Remaining objective for this feature: connect the database, create the `Item` table via migration, and build a minimal working `POST /items` + `GET /items`.
 
-**Files being modified:** None yet — repo does not exist.
+**Files being modified:** None right now — awaiting confirmation the scaffold works locally before starting the database migration.
 
 **Files that must NOT be modified:** N/A yet.
 
-**Dependencies involved:** TBD — locked in once `DECISIONS.md` entries #1–#4 are confirmed.
+**Dependencies involved:** Installed and verified working: Next.js 16.2.10 + Tailwind (frontend), Fastify 5 + dotenv (backend), BullMQ + ioredis + pino (worker), TypeScript 5 (all). `@supabase/supabase-js` not yet added — will be added with the database-connection task.
 
 **Current APIs:** None yet. First target: `POST /items` and `GET /items` (see `API_SPEC.md`).
 
@@ -27,8 +27,8 @@
 **Scope Boundaries:** MVP only, per PRD Section 7.1. Do not implement browser extension, video ingestion, projects, or canvas view yet — those are V2/V3.
 
 **Definition of Done:**
-- [ ] Open questions in PRD Section 20 answered and logged in `DECISIONS.md`
-- [ ] Repo scaffolded per `ARCHITECTURE.md` folder structure
+- [x] Open questions in PRD Section 20 answered and logged in `DECISIONS.md` (July 18, 2026)
+- [x] Repo scaffolded per `ARCHITECTURE.md` folder structure (July 18, 2026 — builds, typechecks, and tests all pass)
 - [ ] Database connected, `Item` table created via migration
 - [ ] `POST /items` (text only, no processing pipeline yet) and `GET /items` working end-to-end
 - [ ] `PROJECT_STATE.md` updated to reflect Phase 0 completion

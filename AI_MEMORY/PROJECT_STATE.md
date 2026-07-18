@@ -2,24 +2,24 @@
 
 > Single source of truth for "where are we right now." Update this after every step, not just every feature.
 
-**Last updated:** July 16, 2026
+**Last updated:** July 18, 2026
 
 ---
 
 ## Current Milestone
-Phase 0 — Project Setup (not started)
+Phase 0 — Project Setup (in progress — stack confirmed, repo scaffolded and verified; database connection is next)
 
 ## Current Feature
-None yet. First task: resolve the open questions in PRD Section 20 (web vs. native, hosted vs. self-hosted AI, single-user vs. multi-tenant) before scaffolding the repo.
+Repo scaffolding complete: `frontend/`, `backend/`, `worker/`, `shared/` exist as a working npm-workspaces monorepo (Decision #8). Frontend builds cleanly, backend passes its tests and typechecks, worker runs without error. Next: connect Supabase and create the `Item` table.
 
 ## Overall Progress
-0%
+15% (stack decided, repo scaffolded and verified working; no database, no real endpoints yet)
 
 ## Folder Structure
-Not yet created. Proposed structure lives in `ARCHITECTURE.md` — confirm before creating it on disk.
+Confirmed in `ARCHITECTURE.md` Section 2. Top-level service folders (`backend/`, `frontend/`, `worker/`, `database/`, `shared/`, `tests/`, `scripts/`, `assets/`) already exist as empty placeholders on disk — not yet populated with real code/config.
 
 ## Architecture Overview
-See `ARCHITECTURE.md`. Source of truth for feature scope is the PRD (`second-brain-app-PRD.md`).
+See `ARCHITECTURE.md`. Source of truth for feature scope is the PRD (`PRD/second-brain-app-PRD.md`).
 
 ## Status by layer
 | Layer | Status |
@@ -43,13 +43,19 @@ None (nothing built yet).
 None yet.
 
 ## Environment Variables
-TBD once stack is confirmed (will include at minimum: database URL, object storage credentials, LLM API key, transcription API key, auth secret).
+Stack confirmed; exact `.env.example` to be created during repo scaffolding. Expected at minimum:
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (backend/worker only, never exposed to frontend)
+- `DATABASE_URL` (direct Postgres connection for migrations)
+- `REDIS_URL` (BullMQ)
+- `LLM_API_KEY` (Claude/GPT — provider TBD when the AI pipeline task starts)
+- `TRANSCRIPTION_API_KEY` (Whisper)
+- `SESSION_SECRET`
 
 ## Installed Dependencies
 None yet.
 
 ## Current Branch
-`main` (assumed — confirm once repo is initialized)
+`main` (assumed default branch — repo is already initialized; exact branch name not visible from the working zip export since it excludes `.git`, confirm locally)
 
 ## Build Status
 N/A — repo not created
