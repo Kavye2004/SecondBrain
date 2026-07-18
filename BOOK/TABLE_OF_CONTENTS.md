@@ -5,8 +5,13 @@
 ---
 
 ## Volume 01 — Foundation
-*(not yet written)*
-Planned: project setup, tooling, Node/Python basics as needed, folder structure reasoning, first commit, environment variables, package managers explained from scratch.
+*(in progress — started July 18, 2026)*
+- 1.1 The Decision Gate: Why We Stopped Before Writing Code
+- 1.2 Platform: Web App (Next.js + PWA) vs. Native macOS App
+- 1.3 Backend Language: Node.js (Fastify) vs. Python (FastAPI)
+- 1.4 Database & Infra: Supabase (Postgres + pgvector + Auth + Storage)
+- 1.5 Confirmed Stack Summary
+- 1.6 What's Next → *(remaining: repo scaffolding, first commit, environment variables, package managers explained from scratch)*
 
 ## Volume 02 — Frontend
 *(not yet written)*
@@ -46,4 +51,4 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 
 ---
 
-**Status:** All volumes currently empty — this is the skeleton only. The first real content should be Volume 01, written step-by-step starting with Phase 0 (see `docs/TASK_CONTEXT.md`).
+**Status:** Volume 01 is in progress (see above); Volumes 02–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.

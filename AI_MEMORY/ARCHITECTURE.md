@@ -23,14 +23,13 @@
 
 Full narrative walkthrough (capture flow, chat/RAG flow) lives in the PRD, Section 10 — don't duplicate it here; link to it and only restate parts that change during implementation.
 
-## 2. Proposed Folder Structure
+## 2. Folder Structure
+
+**Status: CONFIRMED (July 18, 2026).** Supersedes the earlier `src/backend` + `src/frontend` + `docs/`-as-memory proposal. The repo already had top-level service folders scaffolded (`.gitkeep` only) before the stack decision — that layout is adopted as-is because it already matches the PRD's Section 10 architecture (frontend / API backend / processing queue as distinct components) better than the original proposal did. `docs/` is reserved for human-facing/product documentation, separate from `AI_MEMORY/` (this assistant's working memory).
 
 ```
-Project/
-├── src/
-│   ├── backend/
-│   └── frontend/
-├── docs/
+SecondBrain/
+├── AI_MEMORY/              # this assistant's working memory (source of truth for "where things stand")
 │   ├── PROJECT_STATE.md
 │   ├── ARCHITECTURE.md          (this file)
 │   ├── CODING_STANDARDS.md
@@ -40,22 +39,26 @@ Project/
 │   ├── DECISIONS.md
 │   ├── HANDOVER.md
 │   └── CHANGELOG.md
-├── BOOK/
+├── PRD/
+│   └── second-brain-app-PRD.md
+├── BOOK/                   # the STEPS.md textbook, one volume per topic
 │   ├── TABLE_OF_CONTENTS.md
-│   ├── Volume-01-Foundation.md
-│   ├── Volume-02-Frontend.md
-│   ├── Volume-03-Backend.md
-│   ├── Volume-04-Database.md
-│   ├── Volume-05-AI-Pipeline.md
-│   ├── Volume-06-RAG.md
-│   ├── Volume-07-Authentication.md
-│   ├── Volume-08-Deployment.md
-│   ├── Volume-09-Debugging.md
-│   └── Volume-10-Advanced-Topics.md
-└── STEPS.md (or split into BOOK/ once it exceeds ~5000 lines)
+│   └── Volume-01-Foundation.md, Volume-02-Frontend.md, ... (written incrementally)
+├── frontend/                # Next.js app (App Router) + Tailwind + PWA manifest
+├── backend/                 # Fastify API: routing, services, data access — no queue logic here
+│   └── src/
+│       ├── routes/
+│       ├── services/
+│       ├── db/               # Supabase client, query helpers
+│       └── plugins/          # Fastify plugins (auth, error handling, etc.)
+├── worker/                   # BullMQ background workers: extraction, OCR, transcription, tagging, embedding
+├── database/                 # SQL migrations (Supabase CLI), seed scripts
+├── shared/                   # TypeScript types/interfaces shared between frontend, backend, worker
+├── tests/                    # cross-cutting integration tests (unit tests live next to their code per CODING_STANDARDS.md)
+├── scripts/                  # one-off dev/ops scripts (db reset, local seed data, etc.)
+├── assets/                   # static assets not served by the frontend build (logos, design source files)
+└── docs/                     # human-facing docs (reserved, empty for now — not the assistant's memory)
 ```
-
-Status: **proposed, not yet created on disk.** Confirm the stack (PRD Section 20) before scaffolding.
 
 ## 3. Component Hierarchy (frontend)
 Not yet designed — fill in once Phase 1 (capture UI) begins.
@@ -70,13 +73,13 @@ See `DATABASE_SCHEMA.md` for the entity model (Item, Embedding, Project, ChatSes
 Capture → extraction (readability/OCR/transcription) → LLM tagging & summarization → embedding → vector store, as defined in PRD Sections 8.2 and 10. Fill in concrete model/provider choices here once `DECISIONS.md` locks them in.
 
 ## 7. Queue System
-Not yet designed. PRD recommends BullMQ (Node) or Celery/RQ (Python) depending on backend language choice.
+**Confirmed: BullMQ** (Redis-backed), following from Decision #5 (Node/Fastify backend). Workers live in `worker/`, separate from `backend/` so the API process never blocks on processing — enqueue-and-return-instantly is required by CODING_STANDARDS.md's performance guideline. Concrete queue/job design (job names, retry policy, concurrency) to be filled in when the processing pipeline is actually built (Phase 1).
 
 ## 8. Authentication Flow
 Not yet designed. MVP is single-user (PRD Section 4) — keep this simple; don't build multi-tenant auth prematurely.
 
 ## 9. API Flow / Deployment Architecture
-See `API_SPEC.md` and PRD Section 13 for the initial endpoint list. Deployment architecture TBD (PRD suggests Vercel + Supabase + a small worker service).
+See `API_SPEC.md` and PRD Section 13 for the initial endpoint list. **Confirmed:** Supabase hosts Postgres (+pgvector) + Auth + Object Storage (Decision #4). Frontend deployment target (Vercel) and worker hosting (Railway/Render/Fly.io) are deferred — not needed until Phase 1+ when there's something to deploy; Phase 0 runs entirely locally.
 
 ## 10. Design Patterns Used
 TBD — record patterns as they're introduced (e.g., repository pattern for data access, worker/queue pattern for async processing).

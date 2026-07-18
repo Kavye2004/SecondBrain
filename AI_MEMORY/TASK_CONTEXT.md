@@ -8,13 +8,13 @@
 
 **Current Feature:** Project initialization
 
-**Objective:** Resolve the open questions in PRD Section 20 (web vs. native, hosted vs. self-hosted AI pipeline, single-user vs. multi-tenant auth), then scaffold the repo: folder structure, dependency install, database schema creation, and a minimal working item-CRUD endpoint.
+**Objective:** Stack decisions are resolved (`DECISIONS.md` #1–#7: Next.js + PWA, Node/Fastify, Supabase/pgvector, hosted AI APIs, BullMQ). Remaining objective for this feature: scaffold the repo — folder structure, dependency install, database schema creation, and a minimal working item-CRUD endpoint.
 
-**Files being modified:** None yet — repo does not exist.
+**Files being modified:** `AI_MEMORY/*.md` (decision logging — this update), no application code yet.
 
 **Files that must NOT be modified:** N/A yet.
 
-**Dependencies involved:** TBD — locked in once `DECISIONS.md` entries #1–#4 are confirmed.
+**Dependencies involved:** Confirmed, not yet installed. Frontend: Next.js, Tailwind, `@supabase/supabase-js`. Backend: Fastify, `@supabase/supabase-js`, `bullmq`, `ioredis`. Dev: TypeScript, ESLint, Prettier.
 
 **Current APIs:** None yet. First target: `POST /items` and `GET /items` (see `API_SPEC.md`).
 
@@ -27,7 +27,7 @@
 **Scope Boundaries:** MVP only, per PRD Section 7.1. Do not implement browser extension, video ingestion, projects, or canvas view yet — those are V2/V3.
 
 **Definition of Done:**
-- [ ] Open questions in PRD Section 20 answered and logged in `DECISIONS.md`
+- [x] Open questions in PRD Section 20 answered and logged in `DECISIONS.md` (July 18, 2026)
 - [ ] Repo scaffolded per `ARCHITECTURE.md` folder structure
 - [ ] Database connected, `Item` table created via migration
 - [ ] `POST /items` (text only, no processing pipeline yet) and `GET /items` working end-to-end
