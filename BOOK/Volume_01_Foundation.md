@@ -63,6 +63,35 @@ This section records *why* each confirmed choice was made — not just *what* wa
 
 ---
 
-## 1.6 — What's Next
+## 1.7 — Scaffolding the Repo
 
-With the stack locked in, the next step is the actual repo scaffold: folder structure on disk, `package.json`/workspace setup, dependency installation, and the first real commit. That's Section 1.7, written once that step is completed and tested.
+**Date:** July 18, 2026
+
+With the stack confirmed, this section covers turning it into an actual runnable repo: four packages (`frontend`, `backend`, `worker`, `shared`) linked together, installable with one command, that build and test cleanly.
+
+### What a monorepo and "workspaces" actually are
+
+A monorepo is just multiple packages living in one repository instead of one-repo-per-service. The reason that matters here: `shared/` holds TypeScript types (like `Item`) that both `frontend/` and `backend/` need to agree on. Without workspaces, keeping those in sync would mean publishing `shared/` to a package registry and bumping a version number every time it changes — a lot of ceremony for a solo project. `npm workspaces` (built into npm itself, no extra tool) instead symlinks `shared/` directly into the other packages' `node_modules`, so `import { Item } from "@second-brain/shared"` just works, and editing `shared/src/types/item.ts` is instantly visible everywhere it's used — no publish step. That's Decision #8.
+
+### What got built
+
+- **`shared/`** — TypeScript interfaces for all five entities already defined in `DATABASE_SCHEMA.md` (`Item`, `Project`, `Embedding`, `ChatSession`, `ChatMessage`), even though only `Item` will exist as a real table until later phases. Writing the types now, while the shape is fresh from the schema doc, is cheap; inventing them ad hoc later, package by package, invites drift.
+- **`backend/`** — A Fastify server with one real route, `GET /health`, plus the error-handling convention the whole API will follow: every error response comes back as `{ error: { code, message } }` rather than each route inventing its own shape. Established once, now, on the *only* route, it's free — retrofitting it after ten routes exist would not be.
+- **`frontend/`** — A Next.js app (via `create-next-app`, then trimmed of default branding) with a PWA manifest, showing a plain placeholder page. No capture UI yet — that's explicitly Phase 1 work.
+- **`worker/`** — Dependencies installed (BullMQ, ioredis, pino) and a placeholder entry point that logs and exits cleanly. Deliberately *not* connecting to Redis yet, since there are no jobs to process — a package that pretends to run a queue system with nothing in it would be misleading, not useful.
+
+### Three real bugs, caught before they shipped
+
+Worth recording, because this is what "test before handing off" actually looks like in practice, not just a slogan:
+
+1. **A type error TypeScript strict mode caught immediately:** Fastify's error handler received a parameter TypeScript inferred as `unknown` rather than the expected error type, until it was explicitly annotated as `FastifyError`. This is exactly what `"strict": true` in `tsconfig.base.json` is for — it refuses to let code silently assume the shape of a value.
+2. **A test that hung forever:** the first version of `backend/src/index.ts` started a real server as a side effect of being imported — fine when running the app, but the test file also imports it to get `buildServer`, which meant every test run silently launched a live server that never exited. The fix was a one-line guard (`if (process.env.NODE_ENV !== "test")`) plus actually setting `NODE_ENV=test` in the test script — the guard alone did nothing until the environment variable was actually set where it mattered.
+3. **A build failure caused by an external network dependency:** `next/font/google` fetches font files from Google at build time. That's invisible in normal development (most machines can just reach Google), but it means the production build silently depends on being able to reach `fonts.googleapis.com` — which fails in restricted network environments, and is one more thing that can break a deploy for no code-related reason. Dropped in favor of a plain system font stack.
+
+### Confirming it actually works
+
+Before handing this off: `npm install` at the root, `npm run typecheck --workspaces` (all four packages clean), `npm run test --workspace=backend` (2/2 passing), `npm run build --workspace=frontend` (production build succeeds), and a live smoke test — actually starting the Fastify server and `curl`-ing both `/health` (200) and a made-up route (404, in the `{ error: { code, message } }` shape). "It typechecks" and "it actually runs and responds correctly" are different claims; both were checked.
+
+## 1.8 — What's Next
+
+Database connection: create a real Supabase project, write the first SQL migration (the `pgvector` extension plus the `Item` table from `DATABASE_SCHEMA.md`), and wire `@supabase/supabase-js` into `backend/`. That unlocks the first real endpoints: `POST /items` and `GET /items`.

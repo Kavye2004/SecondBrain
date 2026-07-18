@@ -7,13 +7,13 @@
 ---
 
 ## Current Milestone
-Phase 0 — Project Setup (in progress — stack decisions confirmed, repo scaffolding not yet created)
+Phase 0 — Project Setup (in progress — stack confirmed, repo scaffolded and verified; database connection is next)
 
 ## Current Feature
-Project initialization. Open questions from PRD Section 20 are now resolved and logged (`DECISIONS.md` #1–#7). Next concrete action: scaffold the repo per `ARCHITECTURE.md`'s confirmed folder structure.
+Repo scaffolding complete: `frontend/`, `backend/`, `worker/`, `shared/` exist as a working npm-workspaces monorepo (Decision #8). Frontend builds cleanly, backend passes its tests and typechecks, worker runs without error. Next: connect Supabase and create the `Item` table.
 
 ## Overall Progress
-5% (planning/decisions complete, zero code written yet)
+15% (stack decided, repo scaffolded and verified working; no database, no real endpoints yet)
 
 ## Folder Structure
 Confirmed in `ARCHITECTURE.md` Section 2. Top-level service folders (`backend/`, `frontend/`, `worker/`, `database/`, `shared/`, `tests/`, `scripts/`, `assets/`) already exist as empty placeholders on disk — not yet populated with real code/config.

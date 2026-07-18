@@ -26,3 +26,12 @@
 **Reason:** User flagged that the memory files were drafted before the repo's actual state (real folder layout, initialized status, confirmed stack) had fully settled, and asked for a reconciliation pass before Phase 0 implementation begins.
 **Impact:** Documentation-only, no application code. Memory files now consistently describe the same repo structure and status everywhere.
 **Breaking Changes:** None.
+
+---
+
+## July 18, 2026 (repo scaffolded)
+**Files changed:** Root: `package.json` (npm workspaces), `tsconfig.base.json`, `.env.example`, `.gitignore` (fixed a bug where `.env.*` would have also ignored `.env.example`). `frontend/`: full Next.js 16 + Tailwind v4 + PWA manifest app, created via `create-next-app` then adapted (removed Google Fonts dependency, removed default branding/boilerplate, added `@second-brain/shared` workspace dependency). `backend/`: Fastify server with `/health` route, consistent `{ error: { code, message } }` error shape, and a co-located happy-path + 404 test. `worker/`: BullMQ/ioredis/pino dependencies wired, placeholder entry point (no real queues — that's Phase 1). `shared/`: TypeScript types for all 5 entities in `DATABASE_SCHEMA.md`. `database/README.md`, `tests/README.md` (placeholders explaining what goes there). `AI_MEMORY/DECISIONS.md` (#8 added — npm workspaces).
+**Reason:** First item of actual Phase 0 implementation — turn the confirmed stack decisions into a real, runnable repo.
+**Impact:** Repo now installs (`npm install`), typechecks, tests, and builds successfully across all four packages. No database, no real API endpoints yet — `GET /health` is the only working route.
+**Bugs caught and fixed before shipping:** (1) TypeScript strict mode flagged the Fastify error-handler's `err` param as `unknown` — fixed by explicitly typing it as `FastifyError`. (2) The backend test script hung indefinitely — `backend/src/index.ts` was starting a real server on import because `NODE_ENV` wasn't set to `test` during the test run; fixed by setting it in the `test` npm script. (3) `next build` failed in this sandbox because `next/font/google` fetches font files from Google at build time, and this sandbox can't reach `fonts.googleapis.com` — resolved by dropping the Google Fonts dependency in favor of a system font stack, which also removes an external build-time dependency for real deployments.
+**Breaking Changes:** None (first code in the repo).

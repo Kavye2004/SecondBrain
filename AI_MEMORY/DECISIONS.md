@@ -56,6 +56,12 @@
 **Alternatives considered:** N/A — PRD scope already settled this.
 **Tradeoffs:** None new.
 
+### Decision #8 — Status: **CONFIRMED (July 18, 2026)**
+**Decision:** Use native npm workspaces (no Turborepo/pnpm/Nx) to link `frontend/`, `backend/`, `worker/`, `shared/` in one monorepo.
+**Reason:** npm ≥7 already supports workspaces with zero extra tooling — one `npm install` at the root installs and links all four packages, and `shared/`'s TypeScript types become importable from the others as `@second-brain/shared` without publishing anything. Adding Turborepo/Nx on top would be solving a build-caching/parallelization problem this project doesn't have yet at 4 packages and one developer.
+**Alternatives considered:** pnpm workspaces (faster installs, stricter dependency isolation), Turborepo (task caching/orchestration), separate repos per service (rejected — too much overhead for a solo project).
+**Tradeoffs:** npm installs are slower than pnpm's at larger scale, and there's no build caching — both irrelevant at this project's current size. Revisit if `npm install` or CI build times become annoying.
+
 ---
 
 *(Add new entries below as real decisions are made during Phase 0 onward. Every entry should follow the same format: Decision, Reason, Alternatives Considered, Tradeoffs, Status.)*

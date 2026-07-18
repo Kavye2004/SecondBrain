@@ -11,7 +11,9 @@
 - 1.3 Backend Language: Node.js (Fastify) vs. Python (FastAPI)
 - 1.4 Database & Infra: Supabase (Postgres + pgvector + Auth + Storage)
 - 1.5 Confirmed Stack Summary
-- 1.6 What's Next → *(remaining: repo scaffolding, first commit, environment variables, package managers explained from scratch)*
+- 1.6 (reserved)
+- 1.7 Scaffolding the Repo (npm workspaces, what got built, 3 real bugs caught and fixed)
+- 1.8 What's Next → *(remaining: database migration, first real endpoints)*
 
 ## Volume 02 — Frontend
 *(not yet written)*
