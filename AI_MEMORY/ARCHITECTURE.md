@@ -85,4 +85,4 @@ See `API_SPEC.md` and PRD Section 13 for the initial endpoint list. **Confirmed:
 TBD — record patterns as they're introduced (e.g., repository pattern for data access, worker/queue pattern for async processing).
 
 ## 11. Reasons for Architectural Decisions
-Don't duplicate here — every decision with its reasoning belongs in `DECISIONS.md`. This file describes *what* the architecture is; `DECISIONS.md` explains *why*.
+Don't duplicate here — every decision with its reasoning belongs in `DECISIONS.md` (fast, chronological log) and, for decisions substantial enough to warrant one, a full standalone record in `adr/` (see `adr/README.md` for which decisions qualify). This file describes *what* the architecture is; `DECISIONS.md` and `adr/` explain *why*.

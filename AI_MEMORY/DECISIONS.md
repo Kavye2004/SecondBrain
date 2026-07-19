@@ -43,6 +43,7 @@
 **Alternatives considered:** Python + FastAPI (PRD's other suggested path — would pair naturally with Python-based OCR/transcription tooling).
 **Tradeoffs:** Node-based OCR/audio libraries are less mature than Python's; where needed (e.g., Whisper), we'll call hosted APIs over HTTP rather than in-process Python libraries, which sidesteps this entirely since Decision #3 already commits to hosted transcription/LLM APIs, not local model libraries.
 **Note:** This closes a gap — PRD Section 12 presented this as an open fork but no Decision entry previously existed for it.
+**See also:** [`adr/0003-fastify-backend.md`](../adr/0003-fastify-backend.md) — full ADR with alternatives (Express, Koa, NestJS, Hono) and consequences, added July 19, 2026.
 
 ### Decision #6 — Status: **CONFIRMED (July 18, 2026)**
 **Decision:** Single-user auth for MVP; no multi-tenant support.
@@ -61,6 +62,7 @@
 **Reason:** npm ≥7 already supports workspaces with zero extra tooling — one `npm install` at the root installs and links all four packages, and `shared/`'s TypeScript types become importable from the others as `@second-brain/shared` without publishing anything. Adding Turborepo/Nx on top would be solving a build-caching/parallelization problem this project doesn't have yet at 4 packages and one developer.
 **Alternatives considered:** pnpm workspaces (faster installs, stricter dependency isolation), Turborepo (task caching/orchestration), separate repos per service (rejected — too much overhead for a solo project).
 **Tradeoffs:** npm installs are slower than pnpm's at larger scale, and there's no build caching — both irrelevant at this project's current size. Revisit if `npm install` or CI build times become annoying.
+**See also:** this entry combined two decisions later split into their own full ADRs — [`adr/0001-use-monorepo.md`](../adr/0001-use-monorepo.md) (monorepo vs. polyrepo) and [`adr/0006-npm-workspaces.md`](../adr/0006-npm-workspaces.md) (npm workspaces vs. pnpm/Turborepo/Nx/Lerna), added July 19, 2026.
 
 ---
 
@@ -69,6 +71,15 @@
 **Reason:** At one table (`item`, growing to five total per `DATABASE_SCHEMA.md`) and one developer, an ORM's main value — generated migrations, a query builder, type-safe schema sync — isn't worth its setup cost and abstraction-layer weight yet. Raw SQL is also the most direct way to use Postgres-specific features this project already depends on (pgvector's `vector` type, `text[]` arrays, `check` constraints) without fighting an ORM's dialect support.
 **Alternatives considered:** Prisma (strong TypeScript integration, but pgvector support has historically been awkward), Drizzle (lighter than Prisma, decent pgvector support via `drizzle-orm/pg-core`), Supabase CLI-managed migrations (`supabase migration new` — considered, but adds a CLI dependency for zero benefit over a plain `.sql` file at this scale).
 **Tradeoffs:** No auto-generated types from the schema (the `shared/` TypeScript types are maintained by hand, kept in sync manually — already true since Decision #8) and no built-in migration-tracking table (rollback/history is just "which numbered files have been run," tracked by convention, not tooling). Revisit if the schema grows enough that manual sync becomes error-prone.
+
+---
+
+### Decision #10 — Status: **CONFIRMED (July 19, 2026)**
+**Decision:** Maintain a dedicated `adr/` folder (Architecture Decision Records, Nygard-style, one file per decision) alongside this file, for decisions substantial enough to deserve a full standalone record. This file (`DECISIONS.md`) keeps its existing role unchanged — the fast, chronological, append-only log every decision gets written to the moment it's made.
+**Reason:** This file is optimized for speed and chronology, not depth — each entry is a paragraph, which is exactly right for logging a decision quickly but doesn't leave room for a full alternatives-and-consequences treatment. Several existing entries (#1, #5, #8) are decisions consequential enough that a future reader — human or AI, with zero session context — would benefit from the fuller record: every real alternative considered, concrete future implications, an explicit benefits/drawbacks ledger. `adr/` exists for exactly those decisions, without changing how or where a decision gets logged the moment it's made.
+**Alternatives considered:** Expanding this file's entry format to include alternatives/consequences/tradeoffs for every decision (rejected — would slow down logging routine decisions that don't need that depth, working against this file's actual purpose); replacing this file with `adr/` entirely (rejected — most decisions logged here genuinely don't need a full ADR, and a chronological single-file log has its own value that per-decision files don't replace, namely seeing the whole decision history in one place, in order).
+**Tradeoffs:** Two places now hold decision reasoning instead of one — mitigated by cross-referencing: entries here that have a full ADR link to it (see Decisions #5 and #8, above), and every ADR links back to its originating entry here where one exists (see each ADR's References section). Not every future decision needs both; a `DECISIONS.md` entry is the default, and it graduates to a full ADR only when `adr/README.md`'s criteria are met.
+**See also:** `adr/README.md` for the full system (numbering, lifecycle, writing style) and `adr/0007-documentation-driven-development.md` for how this fits into the project's broader documentation approach.
 
 ---
 
