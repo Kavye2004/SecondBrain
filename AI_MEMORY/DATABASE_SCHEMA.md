@@ -31,8 +31,8 @@
 - `ChatSession` 1—N `ChatMessage`
 
 ## Indexes (to add during implementation)
-- `Item.user_id` — every query is scoped to a user
-- `Item.status` — background workers poll for `processing` items
+- `Item.user_id` — every query is scoped to a user — **added in `0001_create_item_table.sql`** (`item_user_id_idx`)
+- `Item.status` — background workers poll for `processing` items — **added in `0001_create_item_table.sql`** (`item_status_idx`)
 - `Embedding.item_id`
 - Vector index on `Embedding.vector` (pgvector: `ivfflat` or `hnsw`, choose based on read-vs-write pattern once real data volume is known)
 
@@ -41,7 +41,7 @@
 - `Project.id` on `Item.project_id` → `ON DELETE SET NULL` (deleting a project shouldn't delete its items)
 
 ## Migration History
-None yet — first migration creates `Item`.
+- `0001_create_item_table.sql` (written July 19, 2026, **not yet applied**) — enables `pgcrypto` + `vector` extensions, creates `item` with the columns/indexes below. `user_id` is nullable for now (no auth system yet — see Decision #6 and `HANDOVER.md`). `project_id` has no FK constraint yet (no `project` table exists — Phase 2 per PRD Section 16).
 
 ## Normalization / Optimization Notes
 None yet — revisit once real query patterns exist (premature indexing/normalization before there's real usage data is wasted effort).

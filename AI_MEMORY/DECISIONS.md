@@ -64,4 +64,12 @@
 
 ---
 
+### Decision #9 — Status: **CONFIRMED (July 19, 2026)**
+**Decision:** Hand-written, sequentially-numbered raw SQL files (`database/migrations/NNNN_description.sql`), applied manually via the Supabase SQL Editor or `psql`. No ORM or migration framework (Prisma, Drizzle, node-pg-migrate).
+**Reason:** At one table (`item`, growing to five total per `DATABASE_SCHEMA.md`) and one developer, an ORM's main value — generated migrations, a query builder, type-safe schema sync — isn't worth its setup cost and abstraction-layer weight yet. Raw SQL is also the most direct way to use Postgres-specific features this project already depends on (pgvector's `vector` type, `text[]` arrays, `check` constraints) without fighting an ORM's dialect support.
+**Alternatives considered:** Prisma (strong TypeScript integration, but pgvector support has historically been awkward), Drizzle (lighter than Prisma, decent pgvector support via `drizzle-orm/pg-core`), Supabase CLI-managed migrations (`supabase migration new` — considered, but adds a CLI dependency for zero benefit over a plain `.sql` file at this scale).
+**Tradeoffs:** No auto-generated types from the schema (the `shared/` TypeScript types are maintained by hand, kept in sync manually — already true since Decision #8) and no built-in migration-tracking table (rollback/history is just "which numbered files have been run," tracked by convention, not tooling). Revisit if the schema grows enough that manual sync becomes error-prone.
+
+---
+
 *(Add new entries below as real decisions are made during Phase 0 onward. Every entry should follow the same format: Decision, Reason, Alternatives Considered, Tradeoffs, Status.)*
