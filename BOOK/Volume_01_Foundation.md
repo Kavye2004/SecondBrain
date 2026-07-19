@@ -92,6 +92,115 @@ Worth recording, because this is what "test before handing off" actually looks l
 
 Before handing this off: `npm install` at the root, `npm run typecheck --workspaces` (all four packages clean), `npm run test --workspace=backend` (2/2 passing), `npm run build --workspace=frontend` (production build succeeds), and a live smoke test — actually starting the Fastify server and `curl`-ing both `/health` (200) and a made-up route (404, in the `{ error: { code, message } }` shape). "It typechecks" and "it actually runs and responds correctly" are different claims; both were checked.
 
-## 1.8 — What's Next
+## 1.8 — Connecting to a Database: Supabase, Migrations, and pgvector
 
-Database connection: create a real Supabase project, write the first SQL migration (the `pgvector` extension plus the `Item` table from `DATABASE_SCHEMA.md`), and wire `@supabase/supabase-js` into `backend/`. That unlocks the first real endpoints: `POST /items` and `GET /items`.
+**Date:** July 19, 2026
+
+With the scaffold running, this section covers the first real database work: one migration file, a backend client, and a way to check the connection actually works — before building anything that depends on it.
+
+### What a "migration" actually is
+
+A migration is just a SQL file that changes the database schema, checked into the repo like any other code, numbered so they apply in order (`0001_...`, `0002_...`, and so on). The alternative — clicking around a database GUI to create tables by hand — works fine for one developer on one machine, until that developer needs a second machine, a teammate, or a production database that has to end up with the exact same schema as the one on their laptop. A migration file is the difference between "the schema is a fact about *this* database" and "the schema is a fact recorded in git, that any database can be brought up to match." `database/README.md` documents the convention: additive, forward-only, one file per change — never edit a migration that might already be applied somewhere; write a new one instead.
+
+### What's actually in migration 0001
+
+Two extensions and one table. `pgcrypto` is enabled for `gen_random_uuid()`, used as the default for every row's `id`. `vector` — pgvector, from Decision #2 — is enabled even though no column uses it yet; the `embedding` table that will need it doesn't exist until later, but enabling an extension is a one-line, zero-risk operation, so it happens once here instead of needing a second "just enable an extension" migration later. The `item` table itself is a direct translation of the entity already drafted in `DATABASE_SCHEMA.md` — the migration doesn't invent new shape, it just makes the draft real.
+
+One deliberate gap: `user_id` is nullable. There's no auth system yet (Decision #6 defers it), so a `not null` constraint here would just be a constraint nothing enforces — worse than no constraint, because it looks like protection that isn't there. It's a plain, honest, unenforced column until Supabase Auth actually gets wired in.
+
+### Why a service-role client, and why that's dangerous if misplaced
+
+Supabase gives out two kinds of API keys: an `anon` key, meant to be public, restricted by Row Level Security policies; and a `service_role` key, which bypasses RLS entirely and can read or write anything. `backend/src/db/supabase.ts` uses the service-role key, because the backend is a trusted server process, not a browser tab that could leak the key to anyone who opens dev tools. This is exactly why `ARCHITECTURE.md` Section 2 draws a hard line — "no direct database or LLM API calls from `frontend/`, always go through the backend API" — and why `CODING_STANDARDS.md`'s Security Standards rule exists: this specific key must never reach anywhere a browser can read it.
+
+### Confirming a connection actually works, without a live database in hand
+
+There's no way to actually apply this migration or test a live connection from this session — that requires a real Supabase project, which only the project owner can create. So the verification split into two halves: what's checkable without credentials, and what isn't.
+
+**Checkable now:** `backend/src/db/verify-connection.ts` was written and run against an environment with no `.env` present. It failed — correctly — with a clear, specific error message (missing credentials, pointing at `.env.example`) instead of a confusing stack trace from deep inside the Supabase client library. `npm install`, `npm run typecheck --workspaces`, `npm run test --workspace=backend` (still 2/2 — the new files don't touch anything the existing tests cover), and `npm run build --workspace=backend` all ran clean with the new files added. The `.gitignore` fix was checked the same way the code was: a scratch `git add` confirmed `.env.example` gets tracked while `.env`/`.env.local`/`.env.production` stay ignored.
+
+**Not checkable until the user runs it themselves:** whether `npm run verify:db --workspace=backend` actually reports a successful connection and a real `item` table. That depends on a Supabase project existing, real credentials in `.env`, and the migration having actually been applied — three things only possible outside this sandbox. This is the same "typechecks vs. actually runs correctly" distinction Section 1.7 drew for the scaffold — it applies here too, and this half of it is still open until confirmed.
+
+### A documentation lesson, recorded honestly
+
+While preparing this step, two claims from the July 18 changelog entry turned out not to match the actual delivered files: `.env.example` didn't exist, and the `.gitignore` fix it described wasn't actually present. Both are now genuinely fixed (see `CHANGELOG.md`), but the more useful takeaway is procedural: a changelog entry is a claim, not a guarantee. The fix going forward is what Section 1.7 already modeled — check the actual file, don't just trust the note that says it's there.
+
+### Addendum (July 19, 2026) — the bug that only a real terminal could catch
+
+Section 1.7 drew a line between "typechecks and builds cleanly" and "actually runs correctly," and flagged that the second half was still open until confirmed on a real machine. It stayed open for exactly one more day: the first time this project's commands ran somewhere other than a sandbox, `npm run verify:db --workspace=backend` failed — not because the Supabase project or the migration were wrong, but because `verify-connection.ts` couldn't find `.env` at all.
+
+The cause was `import "dotenv/config"`, which loads `.env` from a path relative to `process.cwd()`. That's an assumption that quietly held in every sandbox check this project had run so far, because the sandbox always ran commands from the repo root. It broke the moment a real npm workspace command ran the way workspace commands actually run: `npm run verify:db --workspace=backend` sets `backend/` as the working directory for that script, not the repo root — so `dotenv/config` went looking for `backend/.env`, which has never existed, instead of the real file one level up. The fix resolves the root `.env` path from the script's own file location instead of trusting the working directory, and, because `supabase.ts` reads its credentials the moment it's imported, the fix also had to change that import from static to dynamic — otherwise the module would still load (and still throw) a beat before the fix's own `.env` loading ever ran.
+
+Worth sitting with why the sandbox never caught this: every validation this project has run before now — typecheck, build, the health test, even `verify:db`'s own "fails cleanly with no `.env`" check — was run from the repo root by construction, because that's how a sandbox conversation naturally works. The bug was invisible to every check that mattered *except* the one thing no sandbox can simulate: a real developer, in a real terminal, running the exact command this project actually tells people to run. That's the entire reason this project's workflow (`.meta/CLAUDE_WORKFLOW.md`) insists on real terminal output before calling any step confirmed, rather than treating a clean sandbox run as good enough — this is what that rule is for.
+
+## 1.9 — Writing Decisions Down Properly: The ADR System
+
+**Date:** July 19, 2026
+
+`AI_MEMORY/DECISIONS.md` has been doing real work since before any code
+existed — nine entries by this point, each a paragraph: what was decided,
+why, what else was considered, what it costs. That format is fast to write
+and easy to scan chronologically, which is exactly right for logging a
+decision the moment it's made. It's also, deliberately, shallow — a
+paragraph doesn't have room for a full accounting of every alternative that
+was genuinely on the table, or for tracing out what a decision quietly
+forecloses two phases from now.
+
+Some of the decisions already logged there deserved more room than a
+paragraph. Node vs. Python for the backend, the monorepo structure, the
+choice to build API-first before any UI existed — these aren't decisions a
+future reader (or a future session with no memory of this one) should have
+to take on faith. So this step adds `adr/`: one file per decision, using
+the format popularized by Michael Nygard's original ADR proposal — Context,
+Problem, Decision, Alternatives Considered (each one actually argued, not
+just named), Consequences, Tradeoffs, Related ADRs, References.
+
+### What changed, and what didn't
+
+`AI_MEMORY/DECISIONS.md` keeps doing exactly what it's always done — it's
+still where a new decision gets logged first, still a paragraph, still
+chronological. Nothing about it changed except two small cross-reference
+lines (Decisions #5 and #8 now point to the fuller ADRs that expand on
+them) and one new entry, #10, explaining the relationship between the two
+systems so it doesn't quietly become two sources of truth pulling apart
+from each other over time. Seven ADRs were written this step, formalizing
+decisions that were already made and already implemented, not new
+decisions: the monorepo (`0001`), the API-first rule that's been governing
+`frontend/`'s boundaries since `ARCHITECTURE.md` was written (`0002`),
+Fastify (`0003`), Next.js (`0004`), TypeScript everywhere (`0005`), npm
+workspaces (`0006`) — and, a little recursively, the documentation system
+itself (`0007`), which is the methodology this very paragraph is an example
+of.
+
+### Why bother writing up a decision that's already made and already working
+
+It's tempting to treat this as busywork — the code already exists, the
+decision already happened, why spend a whole document re-explaining
+something already true? The answer is the same one `.meta/CLAUDE_WORKFLOW.md`
+gives for the rest of this project's documentation discipline: nothing
+about this project's process assumes a future session remembers anything.
+A one-line "we use Fastify" in `ARCHITECTURE.md` tells a future reader
+*what*; it doesn't tell them that Express was the obvious default and got
+passed over on purpose, for a specific, checkable reason. Without that
+written down, the natural failure mode is someone (human or AI) eventually
+"fixing" the non-obvious choice back to the obvious one, having no way to
+know it wasn't an oversight.
+
+### A structural note worth naming
+
+Writing ADR-0001 (monorepo) and ADR-0006 (npm workspaces) as two separate
+documents instead of one, when `DECISIONS.md`'s Decision #8 covered both in
+a single paragraph, was itself a small decision worth being explicit about:
+*that* a monorepo makes sense is a different question, with different
+alternatives, from *which tool* links the packages inside it. Splitting
+them makes each one easier to reconsider independently later — if npm
+workspaces ever stopped being the right tool, that wouldn't call the
+monorepo decision into question at all, and keeping them as separate files
+makes that obvious rather than something a reader has to untangle from one
+merged paragraph.
+
+## 1.10 — What's Next
+
+Once the migration from Section 1.8 is applied and `verify:db` confirms a
+real connection: build the first real endpoints, `POST /items` and
+`GET /items` (text-only — no URL/file ingestion yet, that's Phase 1 per PRD
+Section 16), completing Phase 0's "basic item CRUD" requirement.

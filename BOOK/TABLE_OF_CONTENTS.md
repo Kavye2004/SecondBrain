@@ -13,7 +13,8 @@
 - 1.5 Confirmed Stack Summary
 - 1.6 (reserved)
 - 1.7 Scaffolding the Repo (npm workspaces, what got built, 3 real bugs caught and fixed)
-- 1.8 What's Next → *(remaining: database migration, first real endpoints)*
+- 1.8 Connecting to a Database: Supabase, Migrations, and pgvector
+- 1.9 What's Next → *(remaining: apply the migration, then `POST /items` / `GET /items`)*
 
 ## Volume 02 — Frontend
 *(not yet written)*
