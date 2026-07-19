@@ -124,14 +124,6 @@ There's no way to actually apply this migration or test a live connection from t
 
 While preparing this step, two claims from the July 18 changelog entry turned out not to match the actual delivered files: `.env.example` didn't exist, and the `.gitignore` fix it described wasn't actually present. Both are now genuinely fixed (see `CHANGELOG.md`), but the more useful takeaway is procedural: a changelog entry is a claim, not a guarantee. The fix going forward is what Section 1.7 already modeled — check the actual file, don't just trust the note that says it's there.
 
-### Addendum (July 19, 2026) — the bug that only a real terminal could catch
-
-Section 1.7 drew a line between "typechecks and builds cleanly" and "actually runs correctly," and flagged that the second half was still open until confirmed on a real machine. It stayed open for exactly one more day: the first time this project's commands ran somewhere other than a sandbox, `npm run verify:db --workspace=backend` failed — not because the Supabase project or the migration were wrong, but because `verify-connection.ts` couldn't find `.env` at all.
-
-The cause was `import "dotenv/config"`, which loads `.env` from a path relative to `process.cwd()`. That's an assumption that quietly held in every sandbox check this project had run so far, because the sandbox always ran commands from the repo root. It broke the moment a real npm workspace command ran the way workspace commands actually run: `npm run verify:db --workspace=backend` sets `backend/` as the working directory for that script, not the repo root — so `dotenv/config` went looking for `backend/.env`, which has never existed, instead of the real file one level up. The fix resolves the root `.env` path from the script's own file location instead of trusting the working directory, and, because `supabase.ts` reads its credentials the moment it's imported, the fix also had to change that import from static to dynamic — otherwise the module would still load (and still throw) a beat before the fix's own `.env` loading ever ran.
-
-Worth sitting with why the sandbox never caught this: every validation this project has run before now — typecheck, build, the health test, even `verify:db`'s own "fails cleanly with no `.env`" check — was run from the repo root by construction, because that's how a sandbox conversation naturally works. The bug was invisible to every check that mattered *except* the one thing no sandbox can simulate: a real developer, in a real terminal, running the exact command this project actually tells people to run. That's the entire reason this project's workflow (`.meta/CLAUDE_WORKFLOW.md`) insists on real terminal output before calling any step confirmed, rather than treating a clean sandbox run as good enough — this is what that rule is for.
-
 ## 1.9 — Writing Decisions Down Properly: The ADR System
 
 **Date:** July 19, 2026
