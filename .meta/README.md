@@ -44,14 +44,14 @@ A few notes on where the lines actually sit in this repo specifically:
   `.meta/` is a rulebook, not a story, and it's about the collaboration
   process, which would look the same even if the product underneath it were
   completely different.
-- **ADR vs. AI_MEMORY/DECISIONS.md:** this project doesn't currently have a
-  standalone `ADR/` folder — architecture decision records live inside
-  `AI_MEMORY/DECISIONS.md` (see that file for the format: Decision, Reason,
-  Alternatives Considered, Tradeoffs, Status). ADR is listed here as its own
-  row because it's a distinct *category* of documentation — a decision
-  record answers "why this, not that," which is a different question from
-  "what's the state right now" (AI_MEMORY) or "how should we collaborate"
-  (.meta), even though right now the same file happens to hold it.
+- **ADR vs. AI_MEMORY/DECISIONS.md:** `AI_MEMORY/DECISIONS.md` logs every decision as a
+  short, chronological entry the moment it's made — the fast, append-only lab
+  notebook. `adr/` holds the full, standalone write-up for decisions
+  substantial enough to warrant one — the published paper, not just the lab
+  notebook entry (see `adr/README.md` for exactly which decisions qualify
+  and the current index). Both exist and are both current; `adr/` doesn't
+  replace `DECISIONS.md`, it sits alongside it for the subset of decisions
+  that need a fuller record.
 - **PRD vs. everything else:** the PRD is the only document in this list
   that's about the *product* rather than the *project*. If a proposed change
   would alter what the PRD says the product does, that's a PRD conversation

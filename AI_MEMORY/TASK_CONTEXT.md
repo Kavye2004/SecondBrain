@@ -6,32 +6,34 @@
 
 **Current Milestone:** Phase 0 — Project Setup (PRD Section 16: "Project setup, auth, DB schema, basic item CRUD")
 
-**Current Feature:** Database connection & first migration
+**Current Feature:** Basic item CRUD — `POST /items` + `GET /items` (text-only, no AI pipeline)
 
-**Objective:** Turn the confirmed Supabase decision (#4) into a real, queryable `item` table, and wire a backend client to it. Concretely: write migration `0001_create_item_table.sql` (pgvector + pgcrypto extensions, `item` table per `DATABASE_SCHEMA.md`), add a service-role Supabase client at `backend/src/db/supabase.ts`, and a `verify:db` script to confirm the connection + table exist. This is a prerequisite for the next feature (`POST /items` / `GET /items`), not that feature itself — kept separate so each is its own reviewable step.
+**Objective:** Close out Phase 0 by turning the confirmed, connected `item` table into two real, working endpoints: create a text item and list items. Per `shared/src/types/item.ts`'s own documented scope, this is deliberately narrow — `source_type` is restricted to `"text"` only; URL/file capture and the extraction pipeline are Phase 1 work (PRD Section 7.1), not this step's job.
 
-**Files being modified:**
-- New: `database/migrations/0001_create_item_table.sql`, `backend/src/db/supabase.ts`, `backend/src/db/verify-connection.ts`, `.env.example` (root)
-- Modified: `backend/package.json` (added `@supabase/supabase-js` + `verify:db` script), `.gitignore` (bug fix — see below), `database/README.md`
-- Deleted: `backend/index.ts`, `shared/project.ts` — orphaned duplicates of `backend/src/index.ts` and `shared/src/types/project.ts` left over from scaffolding, unreferenced by anything, removed as hygiene
+**Files changed:**
+- New: `backend/src/db/items.ts` (data-access layer — `ItemsRepository` interface + the real Supabase-backed implementation), `backend/src/services/items.ts` (business logic — `createItem`/`listItems`, injectable repository), `backend/src/routes/items.ts` (Fastify routes, JSON-schema body validation, injectable service deps), `backend/src/services/items.test.ts`, `backend/src/routes/items.test.ts`
+- Modified: `backend/src/index.ts` (registers `itemsRoute` alongside `healthRoute`)
 
-**Files that must NOT be modified:** `backend/src/index.ts` and `backend/src/routes/health.*` — untouched this step, still the only wired-up route; item routes come in the *next* feature.
+**Files that must NOT be modified:** `backend/src/db/supabase.ts`, `backend/src/db/verify-connection.ts`, `backend/src/routes/health.*` — all untouched this step; the new code only imports `supabase.ts` dynamically at call time (see `db/items.ts` for why), it doesn't change it.
 
-**Dependencies involved:** Added `@supabase/supabase-js` (backend). Everything else unchanged from the scaffold.
+**Dependencies involved:** None added. Validation uses Fastify's built-in JSON Schema (`schema.body` on the route) rather than a new library (zod/joi) — see `CODING_STANDARDS.md` and Decision #11.
 
-**Current APIs:** Still just `GET /health`. `POST /items` / `GET /items` are the next feature, not this one.
+**Current APIs:** `GET /health` (unchanged), `POST /items` (new, 201/400/500), `GET /items` (new, 200/500).
 
-**Database tables involved:** `item` — migration written this step. **Not yet applied to any real Supabase project** — that's a manual step the user performs (Supabase project creation can't be automated from here).
+**Database tables involved:** `item` — no schema change. Text items are inserted with `source_type: "text"`, the submitted text stored in `extracted_text` (there's no separate raw-text column; for plain text there's nothing to "extract"), `title: null`, and `status` left at the migration's own default (`'processing'`) rather than set explicitly — see `PROJECT_STATE.md` → Known Limitations for why that's expected, not a bug, at this stage.
 
-**Expected Output:** `npm run verify:db --workspace=backend` reports the `item` table exists once the user has (1) created a Supabase project, (2) filled in `.env`, and (3) applied the migration.
+**Expected Output:** Once the developer runs the server against their real Supabase project, `POST /items` with `{"source_type":"text","text":"..."}` returns `201` with the inserted row; `GET /items` returns `200` with an array of rows, newest first.
 
-**Known Issues:** None. Two pre-existing doc/repo inconsistencies were caught and fixed this step (see `CHANGELOG.md`): `.gitignore`'s `.env.*` pattern was also excluding the tracked `.env.example` template (despite an earlier changelog entry claiming this was already fixed — it wasn't, in the delivered files), and `.env.example` didn't actually exist despite being referenced by `HANDOVER.md`.
+**Known Issues:** None new. One pre-existing inconsistency noticed (not fixed this step — flagging per `CLAUDE_WORKFLOW.md` Section 4 rather than silently working around it): `shared/src/types/item.ts`'s `Item.user_id` is typed as a required `string`, but the actual migration (`database/migrations/0001_create_item_table.sql`) has `user_id` as nullable, deliberately, until auth exists (Decision #6). Worked around locally in the new test files with an explicit cast; the type itself is unchanged, pending your call on whether to widen it to `string | null` now or when auth actually lands.
 
-**Scope Boundaries:** MVP only, per PRD Section 7.1/16. This step is schema + connection only — no item routes, no auth, no RLS policies yet.
+**Scope Boundaries:** MVP only. Text-only capture; no URL/file upload, no auth/RLS, no filtering/pagination on `GET /items`, no AI tagging/summary/embedding (all Phase 1). `additionalProperties: false` on the request schema means sending `source_type` values other than `"text"`, or a `source_url`, is rejected with `400`, not silently ignored.
 
 **Definition of Done:**
-- [x] Migration `0001_create_item_table.sql` written (pgvector + pgcrypto extensions, `item` table, indexes)
-- [x] `backend/src/db/supabase.ts` service-role client written, typechecks, builds
-- [x] `verify:db` script written and confirmed to fail gracefully (clear error, not a raw crash) with no `.env` present
-- [ ] **User action required:** Supabase project created, `.env` filled in, migration applied, `npm run verify:db --workspace=backend` run and confirmed passing — awaiting terminal output
-- [ ] Once confirmed: mark this feature done in `PROJECT_STATE.md`, move to next feature (`POST /items` + `GET /items`)
+- [x] `backend/src/db/items.ts` — repository interface + real Supabase implementation, typechecks, builds
+- [x] `backend/src/services/items.ts` — `createItem`/`listItems`, injectable repository for tests
+- [x] `backend/src/routes/items.ts` — `POST /items` (schema-validated) + `GET /items`, injectable service deps for tests
+- [x] `backend/src/index.ts` — registers the new route
+- [x] Automated tests: 4 service-layer (happy + failure × create/list) + 6 route-layer (2 validation-failure, happy + failure × POST/GET) — all pass in sandbox without any live DB or `.env`
+- [x] Sandbox-validated: `npm run typecheck --workspaces`, `npm run build`, `npm run test` all clean
+- [ ] **User action required:** run the commands below against your real, connected Supabase project and confirm `POST /items` / `GET /items` actually work end-to-end — sandbox validation is not that confirmation
+- [ ] Once confirmed: mark this feature done in `PROJECT_STATE.md`; Phase 0 is then complete and the next feature is Phase 1's capture UI / processing pipeline

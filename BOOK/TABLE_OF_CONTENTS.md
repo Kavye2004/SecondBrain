@@ -15,15 +15,19 @@
 - 1.7 Scaffolding the Repo (npm workspaces, what got built, 3 real bugs caught and fixed)
 - 1.8 Connecting to a Database: Supabase, Migrations, and pgvector
 - 1.9 Writing Decisions Down Properly: The ADR System
-- 1.10 What's Next → *(remaining: apply the migration, then `POST /items` / `GET /items`)*
+- 1.10 What's Next → *(addressed July 20, 2026 — see addendum; detail moved to Volume 03)*
 
 ## Volume 02 — Frontend
 *(not yet written)*
 Planned: Next.js fundamentals, component architecture, the capture UI, the chat UI, state management choices.
 
 ## Volume 03 — Backend
-*(not yet written)*
-Planned: API framework fundamentals, routing, service layer, request/response lifecycle, first endpoint (`POST /items`).
+*(in progress — started July 20, 2026)*
+- 3.1 Three Layers, Not One File
+- 3.2 The Routing Layer: Validation, Then a Thin Handoff
+- 3.3 The Service Layer: Business Logic, With a Trapdoor for Tests
+- 3.4 The Data Access Layer: A Narrow Repository, and a Timing Trap
+- 3.5 What's Next
 
 ## Volume 04 — Database
 *(not yet written)*
@@ -55,4 +59,4 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 
 ---
 
-**Status:** Volume 01 is in progress (see above); Volumes 02–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.
+**Status:** Volumes 01 and 03 are in progress (see above); Volumes 02, 04–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.

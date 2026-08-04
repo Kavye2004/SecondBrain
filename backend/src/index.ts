@@ -1,6 +1,9 @@
-import "dotenv/config";
+// Loads the repo-root .env regardless of npm workspace cwd (see config/load-env.ts)
+import { loadRootEnv } from "./config/load-env.js";
+loadRootEnv();
 import Fastify, { type FastifyError } from "fastify";
 import { healthRoute } from "./routes/health.js";
+import { itemsRoute } from "./routes/items.js";
 
 const PORT = Number(process.env.PORT ?? 4000);
 
@@ -28,6 +31,7 @@ export function buildServer() {
   });
 
   app.register(healthRoute);
+  app.register(itemsRoute);
 
   return app;
 }

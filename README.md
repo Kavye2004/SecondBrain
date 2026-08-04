@@ -37,7 +37,7 @@ See:
 - **Background jobs:** BullMQ (Redis-backed)
 - **AI:** Claude/GPT API (chat, tagging, summarization) + Whisper API (transcription) — hosted, not self-hosted
 
-See `AI_MEMORY/DECISIONS.md` for the reasoning behind each choice, and `BOOK/Volume-01-Foundation.md` for a plain-language walkthrough.
+See `AI_MEMORY/DECISIONS.md` for the reasoning behind each choice, and `BOOK/Volume_01_Foundation.md` for a plain-language walkthrough.
 
 ---
 

@@ -25,10 +25,14 @@ Full narrative walkthrough (capture flow, chat/RAG flow) lives in the PRD, Secti
 
 ## 2. Folder Structure
 
-**Status: CONFIRMED (July 18, 2026).** Supersedes the earlier `src/backend` + `src/frontend` + `docs/`-as-memory proposal. The repo already had top-level service folders scaffolded (`.gitkeep` only) before the stack decision — that layout is adopted as-is because it already matches the PRD's Section 10 architecture (frontend / API backend / processing queue as distinct components) better than the original proposal did. `docs/` is reserved for human-facing/product documentation, separate from `AI_MEMORY/` (this assistant's working memory).
+**Status: CONFIRMED (July 18, 2026); tree re-verified against the actual repository (July 20, 2026 — see `CHANGELOG.md`).** Supersedes the earlier `src/backend` + `src/frontend` + `docs/`-as-memory proposal. The repo already had top-level service folders scaffolded (`.gitkeep` only) before the stack decision — that layout is adopted as-is because it already matches the PRD's Section 10 architecture (frontend / API backend / processing queue as distinct components) better than the original proposal did. `docs/` is reserved for human-facing/product documentation, separate from `AI_MEMORY/` (this assistant's working memory).
 
 ```
 SecondBrain/
+├── .meta/                  # governance: how an AI assistant and the developer work together (not the product) — see .meta/README.md
+│   ├── README.md
+│   ├── CLAUDE_WORKFLOW.md
+│   └── PROJECT_PRINCIPLES.md
 ├── AI_MEMORY/              # this assistant's working memory (source of truth for "where things stand")
 │   ├── PROJECT_STATE.md
 │   ├── ARCHITECTURE.md          (this file)
@@ -41,12 +45,23 @@ SecondBrain/
 │   └── CHANGELOG.md
 ├── PRD/
 │   └── second-brain-app-PRD.md
+├── adr/                    # Architecture Decision Records — the full write-up for decisions substantial enough to warrant one; see adr/README.md
+│   ├── README.md
+│   ├── TEMPLATE.md
+│   ├── 0001-use-monorepo.md
+│   ├── 0002-api-first-architecture.md
+│   ├── 0003-fastify-backend.md
+│   ├── 0004-nextjs-frontend.md
+│   ├── 0005-typescript-everywhere.md
+│   ├── 0006-npm-workspaces.md
+│   └── 0007-documentation-driven-development.md
 ├── BOOK/                   # the STEPS.md textbook, one volume per topic
 │   ├── TABLE_OF_CONTENTS.md
-│   └── Volume-01-Foundation.md, Volume-02-Frontend.md, ... (written incrementally)
+│   └── Volume_01_Foundation.md, Volume_02_Frontend.md, ... (underscore-separated, written incrementally)
 ├── frontend/                # Next.js app (App Router) + Tailwind + PWA manifest
 ├── backend/                 # Fastify API: routing, services, data access — no queue logic here
 │   └── src/
+│       ├── index.ts          # server entrypoint (buildServer + listen)
 │       ├── routes/
 │       ├── services/
 │       ├── db/               # Supabase client, query helpers
@@ -55,10 +70,13 @@ SecondBrain/
 ├── database/                 # SQL migrations (Supabase CLI), seed scripts
 ├── shared/                   # TypeScript types/interfaces shared between frontend, backend, worker
 ├── tests/                    # cross-cutting integration tests (unit tests live next to their code per CODING_STANDARDS.md)
-├── scripts/                  # one-off dev/ops scripts (db reset, local seed data, etc.)
 ├── assets/                   # static assets not served by the frontend build (logos, design source files)
 └── docs/                     # human-facing docs (reserved, empty for now — not the assistant's memory)
 ```
+
+`scripts/` (one-off dev/ops scripts — db reset, local seed data, etc.) is referenced in earlier planning but doesn't exist in the repository yet, with not even a placeholder — removed from the tree above rather than left as a stale entry. Add it (with a `.gitkeep` if it starts out empty) the first time an actual dev/ops script is written; until then this note is the only record of the intent.
+
+`backend/src/services/` and `backend/src/plugins/` are shown above because they're where that code belongs per `CODING_STANDARDS.md` folder conventions, but neither has any files yet — `services/` gets its first real use once item CRUD is implemented, and `plugins/` once something (e.g. auth, or the current inline error handler in `index.ts`) actually gets extracted into a Fastify plugin.
 
 ## 3. Component Hierarchy (frontend)
 Not yet designed — fill in once Phase 1 (capture UI) begins.
