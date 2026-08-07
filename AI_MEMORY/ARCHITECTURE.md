@@ -94,13 +94,88 @@ Capture → extraction (readability/OCR/transcription) → LLM tagging & summari
 **Confirmed: BullMQ** (Redis-backed), following from Decision #5 (Node/Fastify backend). Workers live in `worker/`, separate from `backend/` so the API process never blocks on processing — enqueue-and-return-instantly is required by CODING_STANDARDS.md's performance guideline. Concrete queue/job design (job names, retry policy, concurrency) to be filled in when the processing pipeline is actually built (Phase 1).
 
 ## 8. Authentication Flow
-Not yet designed. MVP is single-user (PRD Section 4) — keep this simple; don't build multi-tenant auth prematurely.
+**Confirmed** (Decision #12; full reasoning in `adr/0008-single-user-authentication.md`). Supabase Auth, bearer tokens, verified server-side — no JWT secret, no session cookies, no backend-owned login endpoint.
+
+```
+Client                          This backend                    Supabase Auth
+  |                                   |                                |
+  | 1. sign in directly against      |                                |
+  |    Supabase (dashboard today;    |                                |
+  |    supabase-js from the          |                                |
+  |    frontend once Phase 1 exists) |                                |
+  |---------------------------------------------------------------->  |
+  |                                   |                                |
+  |                    <---- access_token (JWT) --------------------- |
+  |                                   |                                |
+  | 2. POST/GET /items                |                                |
+  |    Authorization: Bearer <token> |                                |
+  |---------------------------------->|                                |
+  |                                   | 3. supabase.auth.getUser(token)|
+  |                                   |------------------------------->|
+  |                                   |     <---- { id, email } -------|
+  |                                   |                                |
+  |                                   | 4. request.user = { id, email }|
+  |                                   |    route handler runs,         |
+  |                                   |    scoped to request.user.id   |
+  |    <---- 200/201 + JSON ----------|                                |
+```
+
+If step 1 is skipped (no header) or step 3 fails (invalid/expired token, or
+the account doesn't match `AUTH_ALLOWED_EMAIL` when that's set), step 4
+never happens — the client gets `401 UNAUTHORIZED` before any route handler
+or database query runs.
+
+**Layering** (mirrors items — see Decision #11 and Section 10, below):
+- `backend/src/db/auth.ts` — the only file that calls
+  `supabase.auth.getUser()`. Exposes one narrow method, `verifyToken`.
+- `backend/src/services/auth.ts` — bearer-token extraction plus the
+  single-user allowlist check (`AUTH_ALLOWED_EMAIL`). No Fastify types here.
+- `backend/src/plugins/auth.ts` — the Fastify-facing preHandler
+  (`createAuthPreHandler`) that routes register. Sets `request.user` or
+  replies 401. This is the file `ARCHITECTURE.md` Section 2 and
+  [ADR-0003](../adr/0003-fastify-backend.md) both anticipated when they
+  described `plugins/` as being for "auth, error handling, etc." once
+  something actually landed there.
+
+**Protected today:** `POST /items`, `GET /items` (both via
+`preHandler: authenticate` in `routes/items.ts`). **Not protected, and
+shouldn't be:** `GET /health` — a liveness check that itself requires
+credentials defeats its own purpose.
+
+**Getting a token without a frontend yet** (Phase 0 has no login UI):
+either the Supabase dashboard (Authentication → Users), or a direct call to
+Supabase's own `/auth/v1/token?grant_type=password` endpoint. See this
+step's Manual Tests in `AI_MEMORY/HANDOVER.md` for exact commands.
 
 ## 9. API Flow / Deployment Architecture
 See `API_SPEC.md` and PRD Section 13 for the initial endpoint list. **Confirmed:** Supabase hosts Postgres (+pgvector) + Auth + Object Storage (Decision #4). Frontend deployment target (Vercel) and worker hosting (Railway/Render/Fly.io) are deferred — not needed until Phase 1+ when there's something to deploy; Phase 0 runs entirely locally.
 
 ## 10. Design Patterns Used
-TBD — record patterns as they're introduced (e.g., repository pattern for data access, worker/queue pattern for async processing).
+
+**Repository pattern** (Decision #11) — every backend feature that touches
+the database splits into three layers: `db/` (a narrow repository
+interface plus a real Supabase-backed implementation, with `supabase.ts`
+imported dynamically inside each method rather than statically at the top
+of the file), `services/` (business logic, with the repository injected as
+a parameter that defaults to the real one), and `routes/` (thin Fastify
+routing, with the service functions injected the same way as a plugin
+option). First introduced for items (`db/items.ts` / `services/items.ts` /
+`routes/items.ts`); auth follows the identical shape (`db/auth.ts` /
+`services/auth.ts` / `plugins/auth.ts`). The payoff: every layer above the
+real Supabase call can be unit-tested with a plain fake object — no live
+database, no experimental Node mocking flags — which is what lets
+`npm test` stay fast and credential-free per `CODING_STANDARDS.md`'s
+Testing Standards.
+
+**Fastify preHandler for cross-cutting route concerns** — authentication
+is implemented as an injectable `preHandler` (`plugins/auth.ts`'s
+`createAuthPreHandler`), not as route-handler-body logic repeated in every
+protected route. Any future cross-cutting concern that needs to run before
+a handler and can short-circuit the response (rate limiting, request
+logging enrichment) fits the same shape.
+
+Worker/queue pattern for async processing: not yet introduced (Phase 1,
+per Section 7 above).
 
 ## 11. Reasons for Architectural Decisions
 Don't duplicate here — every decision with its reasoning belongs in `DECISIONS.md` (fast, chronological log) and, for decisions substantial enough to warrant one, a full standalone record in `adr/` (see `adr/README.md` for which decisions qualify). This file describes *what* the architecture is; `DECISIONS.md` and `adr/` explain *why*.

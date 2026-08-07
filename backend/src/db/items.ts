@@ -3,10 +3,16 @@ import type { Item } from "@second-brain/shared";
 // Row shape this phase is allowed to insert. Phase 0 scope (see
 // shared/src/types/item.ts): source_type is always "text" — url/file
 // capture lands in Phase 1 alongside the extraction pipeline.
+//
+// user_id is now required here (it wasn't before authentication existed —
+// see AI_MEMORY/DECISIONS.md Decision #12). The value comes from the
+// verified auth token in routes/items.ts via services/items.ts, never from
+// the request body — a client cannot set another user's id by sending one.
 export interface NewItemRow {
   source_type: "text";
   title: string | null;
   extracted_text: string;
+  user_id: string;
 }
 
 export interface DbResult<T> {
@@ -24,7 +30,14 @@ export interface DbResult<T> {
 // introduced" — this is its first real use.
 export interface ItemsRepository {
   insertItem(row: NewItemRow): Promise<DbResult<Item>>;
-  listItems(): Promise<DbResult<Item[]>>;
+  // Scoped to a single user's items (DATABASE_SCHEMA.md's stated indexing
+  // rationale: "every query is scoped to a user" — item_user_id_idx exists
+  // in the migration for exactly this query). Single-user MVP means this
+  // filter is currently redundant with "every row in the table," but it's
+  // the correct, forward-compatible query regardless, and it means an
+  // item.user_id that's somehow wrong (a bug, a manually-inserted row)
+  // fails safe by being excluded rather than leaking into a response.
+  listItems(userId: string): Promise<DbResult<Item[]>>;
 }
 
 // The real, Supabase-backed implementation. `./supabase.js` is imported
@@ -50,11 +63,12 @@ export const itemsRepository: ItemsRepository = {
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },
 
-  async listItems() {
+  async listItems(userId) {
     const { supabase } = await import("./supabase.js");
     const { data, error } = await supabase
       .from("item")
       .select("*")
+      .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
     return { data: (data as Item[]) ?? null, error: error?.message ?? null };

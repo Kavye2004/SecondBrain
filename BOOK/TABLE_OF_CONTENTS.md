@@ -42,8 +42,13 @@ Planned: text extraction, OCR, transcription (Whisper), summarization/tagging pr
 Planned: embeddings from first principles, cosine similarity, chunking strategy, retrieval, grounding, citation attachment, hallucination prevention.
 
 ## Volume 07 — Authentication
-*(not yet written)*
-Planned: sessions vs. tokens, JWT, hashing, CSRF/XSS basics, single-user auth for MVP.
+*(written in one session — August 6, 2026)*
+- 7.1 Sessions vs. Tokens: Why This Backend Needs Neither of the "Usual" Answers
+- 7.2 What Actually Happens When a Token Gets Checked
+- 7.3 The Same Three Layers, Applied to a New Problem
+- 7.4 Protecting a Route: The `preHandler` Pattern
+- 7.5 Single-User, For Real: Two Layers, Not One
+- 7.6 What This Sets Up, and What's Deliberately Left Undone
 
 ## Volume 08 — Deployment
 *(not yet written)*
@@ -59,4 +64,4 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 
 ---
 
-**Status:** Volumes 01 and 03 are in progress (see above); Volumes 02, 04–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.
+**Status:** Volumes 01 and 03 are in progress; Volume 07 is complete (see above). Volumes 02, 04–06, 08–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.

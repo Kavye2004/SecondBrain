@@ -1,6 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import type { CreateItemInput } from "@second-brain/shared";
 import { createItem, listItems } from "../services/items.js";
+import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
+
+// Module-level, not created fresh per request: `createAuthPreHandler()`
+// with no arguments just wires up the real `authenticateRequest` once.
+// Production registration (index.ts's `app.register(itemsRoute)`, no
+// options) always gets this. Tests override it via `deps.authenticate`.
+const defaultAuthenticate = createAuthPreHandler();
 
 // Phase 0 scope (shared/src/types/item.ts): only text captures are
 // accepted by POST /items. `source_type` is restricted to the literal
@@ -29,6 +36,7 @@ const createItemBodySchema = {
 export interface ItemsRouteDeps {
   createItem: typeof createItem;
   listItems: typeof listItems;
+  authenticate: AuthPreHandler;
 }
 
 export async function itemsRoute(
@@ -37,12 +45,17 @@ export async function itemsRoute(
 ) {
   const create = deps.createItem ?? createItem;
   const list = deps.listItems ?? listItems;
+  const authenticate = deps.authenticate ?? defaultAuthenticate;
 
   app.post<{ Body: CreateItemInput }>(
     "/items",
-    { schema: { body: createItemBodySchema } },
+    { schema: { body: createItemBodySchema }, preHandler: authenticate },
     async (request, reply) => {
-      const result = await create(request.body);
+      // Non-null assertion is safe here: `authenticate` either sets
+      // `request.user` and lets the handler run, or replies 401 itself and
+      // returns before Fastify ever invokes this handler (see
+      // plugins/auth.ts). There is no path to this line with `user` unset.
+      const result = await create(request.body, request.user!.id);
 
       if (!result.ok) {
         // CODING_STANDARDS.md Error Handling Rules: never swallow an
@@ -58,16 +71,20 @@ export async function itemsRoute(
     }
   );
 
-  app.get("/items", async (request, reply) => {
-    const result = await list();
+  app.get(
+    "/items",
+    { preHandler: authenticate },
+    async (request, reply) => {
+      const result = await list(request.user!.id);
 
-    if (!result.ok) {
-      request.log.error({ err: result.error }, "Failed to list items");
-      return reply.code(500).send({
-        error: { code: "DB_ERROR", message: "Failed to list items." },
-      });
+      if (!result.ok) {
+        request.log.error({ err: result.error }, "Failed to list items");
+        return reply.code(500).send({
+          error: { code: "DB_ERROR", message: "Failed to list items." },
+        });
+      }
+
+      return reply.send(result.items);
     }
-
-    return reply.send(result.items);
-  });
+  );
 }

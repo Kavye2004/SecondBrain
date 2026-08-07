@@ -41,7 +41,11 @@
 - `Project.id` on `Item.project_id` → `ON DELETE SET NULL` (deleting a project shouldn't delete its items)
 
 ## Migration History
-- `0001_create_item_table.sql` (written July 19, 2026, **not yet applied**) — enables `pgcrypto` + `vector` extensions, creates `item` with the columns/indexes below. `user_id` is nullable for now (no auth system yet — see Decision #6 and `HANDOVER.md`). `project_id` has no FK constraint yet (no `project` table exists — Phase 2 per PRD Section 16).
+- `0001_create_item_table.sql` (written July 19, 2026, **confirmed applied** — per developer status ahead of the authentication step: `POST`/`GET /items` validated end-to-end against Supabase) — enables `pgcrypto` + `vector` extensions, creates `item` with the columns/indexes below. `project_id` has no FK constraint yet (no `project` table exists — Phase 2 per PRD Section 16).
+- **Planned, not yet written:** a follow-up migration to tighten `item.user_id` from nullable to `not null references auth.users(id)`, now that authentication exists (Decision #12; `adr/0008-single-user-authentication.md`). Deliberately deferred rather than done as part of the auth step itself — it needs an actual `auth.users` row to reference (the developer's own account, created as part of this step's Manual Tests) and a decision on what to do with any pre-auth rows that currently have `user_id = null`. Tracked in `AI_MEMORY/TASK_CONTEXT.md`.
+
+## Known Limitations
+- `item.user_id` is application-enforced but not yet database-enforced: every row inserted through `POST /items` since Decision #12 has a real `user_id` (taken from the verified auth token), and `GET /items` filters on it, but the column itself is still nullable at the database level — see the planned migration above. Any item rows inserted before authentication existed have `user_id = null` and will no longer appear in `GET /items` (which now filters by the caller's id); if you want that old test data to show up again, backfill it manually in the Supabase SQL editor: `update item set user_id = '<your-auth-user-id>' where user_id is null;`, using the id shown for your account under Authentication → Users in the Supabase dashboard.
 
 ## Normalization / Optimization Notes
 None yet — revisit once real query patterns exist (premature indexing/normalization before there's real usage data is wasted effort).
