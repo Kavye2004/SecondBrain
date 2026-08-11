@@ -132,3 +132,4 @@ record is the entire point.
 | [0006](0006-npm-workspaces.md) | npm Workspaces for the Monorepo | Accepted |
 | [0007](0007-documentation-driven-development.md) | Documentation-Driven Development | Accepted |
 | [0008](0008-single-user-authentication.md) | Single-User Authentication via Supabase Auth | Accepted |
+| [0009](0009-capture-pipeline-job-architecture.md) | Capture Pipeline Job Architecture | Accepted |

@@ -32,7 +32,7 @@
 
 ## Indexes (to add during implementation)
 - `Item.user_id` — every query is scoped to a user — **added in `0001_create_item_table.sql`** (`item_user_id_idx`)
-- `Item.status` — background workers poll for `processing` items — **added in `0001_create_item_table.sql`** (`item_status_idx`)
+- `Item.status` — **added in `0001_create_item_table.sql`** (`item_status_idx`). Originally written expecting workers to *poll* this column for `processing` items; as of Decision #13, dispatch is push-based (BullMQ), not poll-based — this index's actual current use is smaller (admin/debug queries like "show me everything stuck processing"), with its originally-intended use (a periodic sweep for items whose job was lost entirely) planned but not yet built — see Known Limitations, below.
 - `Embedding.item_id`
 - Vector index on `Embedding.vector` (pgvector: `ivfflat` or `hnsw`, choose based on read-vs-write pattern once real data volume is known)
 
@@ -46,6 +46,7 @@
 
 ## Known Limitations
 - `item.user_id` is application-enforced but not yet database-enforced: every row inserted through `POST /items` since Decision #12 has a real `user_id` (taken from the verified auth token), and `GET /items` filters on it, but the column itself is still nullable at the database level — see the planned migration above. Any item rows inserted before authentication existed have `user_id = null` and will no longer appear in `GET /items` (which now filters by the caller's id); if you want that old test data to show up again, backfill it manually in the Supabase SQL editor: `update item set user_id = '<your-auth-user-id>' where user_id is null;`, using the id shown for your account under Authentication → Users in the Supabase dashboard.
+- **No reconciliation sweep for stuck items** (Decision #13; `adr/0009-capture-pipeline-job-architecture.md`): if a `process-item` job is lost entirely — a Redis restart without persistence, a worker crash between picking up a job and BullMQ's own stalled-job detection kicking in — the corresponding item is left at `status: "processing"` forever, with nothing currently checking for that. `item_status_idx` already exists and is the natural index for a future periodic sweep (`select id from item where status = 'processing' and created_at < now() - interval 'N minutes'`), but no such sweep is built yet. A real, currently-open gap, not a hidden one.
 
 ## Normalization / Optimization Notes
 None yet — revisit once real query patterns exist (premature indexing/normalization before there's real usage data is wasted effort).

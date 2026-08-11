@@ -175,3 +175,288 @@ UI, the extraction/OCR/transcription pipeline, and the AI tagging/summary
 step — the first code in `worker/`, which so far has only a placeholder
 entry point. That'll be Volume 03's next entries, alongside Volume 05 (AI
 Pipeline) once that work starts.
+
+## 3.6 — Two Processes, One Queue: What a Message Queue Actually Buys You
+
+**Date:** August 8, 2026
+
+Phase 0 closed with a confirmed, working `POST /items`. Phase 1 opens with
+a question that sounds simple and isn't: once an item is saved, *something*
+needs to extract its content, tag it, summarize it, and embed it — and
+none of that can happen inside the same request that created the item.
+PRD Section 15 says capture should be "the fastest action in the whole
+app"; PRD Section 9 gives a processing budget of up to 60 seconds for a
+10-minute video. Nothing that takes a minute belongs inside a
+request-response cycle a user is sitting there waiting on.
+
+The fix is to have two separate programs instead of one. `backend/`
+(the Fastify API you already know) keeps doing exactly what it did before
+— validate, insert, respond, fast. A *second* process, `worker/`, does the
+slow part, on its own schedule, in its own time. The two don't talk to
+each other directly (no HTTP calls between them, no shared memory) — they
+communicate through Redis, using a library called BullMQ that turns Redis
+into a durable to-do list: backend adds a note ("here's an item that needs
+processing"); worker picks notes off that list one at a time and acts on
+each.
+
+This is what "queue" means here, concretely — not a queue Second Brain
+built, but a proven pattern (job queue / message queue) that solves a
+problem every system with slow background work eventually hits. What it
+buys you, specifically:
+
+- **The API stays fast no matter how slow processing gets.** Adding a note
+  to a list takes milliseconds, regardless of whether the work described
+  in that note takes one second or one minute.
+- **Work survives a crash.** If `worker/` crashes mid-job, the job data is
+  still sitting in Redis — it doesn't vanish with the crashed process's
+  memory the way an in-memory queue would.
+- **The two processes can fail independently.** If Redis is briefly down,
+  `backend/` can still accept new items (see 3.7 for exactly how) — it's
+  the enqueue *attempt* that fails, not item creation itself.
+
+## 3.7 — The Producer Side: Enqueueing Without Blocking the Response
+
+`backend/src/queue/item-processing.ts` is the *producer* — the half that
+adds jobs to the queue, never processes them (hence the folder-tree note
+in `ARCHITECTURE.md` Section 2: `backend/` does queue *production*, never
+job *processing*). Structurally, it looks a lot like `db/items.ts`:
+
+```ts
+export interface ItemProcessingQueue {
+  enqueueProcessItem(data: ProcessItemJobData): Promise<EnqueueResult>;
+}
+```
+
+A narrow interface, a real BullMQ-backed implementation behind it, and —
+this is the part worth pausing on — the exact same "lazy construction"
+idea `db/supabase.ts` already established, applied to a new kind of
+resource:
+
+```ts
+let cachedQueue: Queue<ProcessItemJobData> | null = null;
+
+async function getQueue(): Promise<Queue<ProcessItemJobData>> {
+  if (cachedQueue) return cachedQueue;
+  const REDIS_URL = process.env.REDIS_URL;
+  if (!REDIS_URL) { throw new Error("Missing REDIS_URL. ..."); }
+  const connection = new IORedis(REDIS_URL, { maxRetriesPerRequest: null });
+  cachedQueue = new Queue<ProcessItemJobData>(ITEM_PROCESSING_QUEUE, { connection, ... });
+  return cachedQueue;
+}
+```
+
+Why not just construct the `Queue` once, at the top of the file, the way
+you might expect? Because that would mean merely *importing* this file —
+which happens every time `services/items.ts` loads, which happens every
+time the test suite loads `routes/items.ts` — tries to open a Redis
+connection. `db/supabase.ts` already taught this lesson once (Section
+3.4): a real backing service has to stay unconstructed until something
+actually needs it, or the entire test suite quietly starts depending on
+that service being available. `getQueue()` is that lesson applied again,
+this time to Redis instead of Postgres — check for the env var, construct
+lazily, cache the result so it's one connection per running process, not
+one per request.
+
+One thing genuinely new here, worth noticing precisely because it looks
+almost the same as `insertItem`'s `{ data, error }` shape but isn't:
+`services/items.ts`'s `createItem` calls the queue *after* the database
+insert already succeeded —
+
+```ts
+const { data, error } = await repo.insertItem({ ... });
+if (error || !data) { return { ok: false, error: ... }; }
+
+const enqueueResult = await queue.enqueueProcessItem({ itemId: data.id, userId });
+if (!enqueueResult.ok) {
+  return { ok: true, item: data, enqueueError: enqueueResult.error };
+}
+return { ok: true, item: data };
+```
+
+— and if the enqueue fails, the function still returns `ok: true`. The
+item is genuinely, safely created; only the "please process this" note
+failed to get added to the list. PRD Section 9 is explicit that a
+processing failure must never mean losing the raw captured item — and
+"the queue was briefly unavailable" is exactly the kind of failure that
+must never turn into "the user's paste vanished." `routes/items.ts` logs
+`enqueueError` server-side (so it's not silently lost either) and still
+returns `201` with the item. This is a small piece of code with a real
+product requirement behind every line of it.
+
+## 3.8 — The Consumer Side: A Pipeline With Zero Stages (For Now)
+
+`worker/` is a *second, separate npm workspace* — not a folder inside
+`backend/`, an entirely different `package.json`, its own `node_modules`
+resolution, its own entrypoint that gets run as its own OS process
+(`npm run dev --workspace=worker`, alongside, not instead of,
+`npm run dev --workspace=backend`). That separation is what makes "the
+API stays fast no matter how slow processing gets" (3.6) actually true —
+if worker code lived inside the backend process, a stuck job could still
+starve the event loop the API needs to answer requests on.
+
+Because it's a separate package, `worker/` needed its own copy of two
+things `backend/` already had: its own Supabase client
+(`worker/src/db/supabase.ts` — same shape as `backend/src/db/supabase.ts`,
+deliberately not imported from it) and its own `.env`-loading fix
+(`worker/src/config/load-env.ts`, an exact mirror of
+`backend/src/config/load-env.ts`, for the identical npm-workspace-cwd
+reason Section 3.4's Volume 01 counterpart already covered). Why
+duplicate ~40 lines twice instead of sharing one copy? Because `shared/`
+— the one workspace both packages *do* depend on — is deliberately
+types-only (no runtime code at all), specifically so that `backend/` and
+`worker/` stay two genuinely independent, independently-deployable
+programs. A shared runtime helper would be exactly the kind of coupling
+that boundary exists to prevent. Two small files is a real cost, paid
+once, in exchange for that independence staying true rather than aspirational.
+
+The actual job-processing logic lives in its own file, deliberately
+separate from the BullMQ wiring that invokes it:
+
+```ts
+// worker/src/jobs/process-item.ts
+type Stage = (data: ProcessItemJobData) => Promise<void>;
+const PIPELINE_STAGES: Stage[] = [];
+
+export async function processItemJob(
+  data: ProcessItemJobData,
+  repo: ItemsRepository = itemsRepository
+): Promise<ProcessItemResult> {
+  try {
+    for (const stage of PIPELINE_STAGES) {
+      await stage(data);
+    }
+    const { error } = await repo.updateItemStatus(data.itemId, "ready");
+    if (error) throw new Error(error);
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    try {
+      await repo.updateItemStatus(data.itemId, "failed");
+    } catch { /* best-effort — see the file's own comment */ }
+    return { ok: false, error: message };
+  }
+}
+```
+
+Read that with fresh eyes and it looks almost too simple to be worth its
+own file — there's *nothing in the loop*. That's the point, and it's
+worth sitting with rather than rushing past: this function's entire job,
+right now, is to prove the *lifecycle* works, with no actual content
+processing yet. A job that reaches `processItemJob` always ends with the
+item's `status` at `"ready"` or `"failed"` — never silently stuck at
+`"processing"` because something threw before either write happened.
+`PIPELINE_STAGES` being an empty array isn't a placeholder comment saying
+"stuff goes here later" — it's a real, typed, already-wired extension
+point. The very first time a real stage gets built (most likely text
+extraction, per `PROJECT_STATE.md`'s Next Milestone), it becomes one line
+— `PIPELINE_STAGES.push(extractContent)` — and every single line of the
+orchestration around it (the loop, the try/catch, both status writes)
+stays exactly as it is today, unchanged.
+
+`worker/src/queue/item-processing.ts` is the thin wiring layer that
+connects this function to a real, running BullMQ `Worker`:
+
+```ts
+const worker = new Worker<ProcessItemJobData>(
+  ITEM_PROCESSING_QUEUE,
+  async (job) => {
+    const result = await processItemJob(job.data);
+    if (!result.ok) throw new Error(result.error);
+  },
+  { connection, concurrency: 1 }
+);
+```
+
+Throwing when `result.ok` is `false` looks almost redundant —
+`processItemJob` already wrote `status: "failed"` to the database itself,
+so why throw too? Because two different systems are keeping two different
+kinds of records here, and both matter. The item's `status` column is
+what the rest of *this app* reads (an eventual frontend, `GET /items`).
+BullMQ's own job-failure bookkeeping — attempts used, `failedReason`, the
+`"failed"` event this file also listens for — is what a future
+retry/monitoring feature would build on, entirely separate from anything
+in Postgres. Throwing is what tells BullMQ "this one didn't work," in
+BullMQ's own vocabulary, on top of the item already recording that fact in
+its own.
+
+Notice, too, what's *not* tested here: `worker/src/queue/item-processing.ts`
+itself — the file with the real `Worker` and the real Redis connection —
+has no test file, on purpose, the same way `db/supabase.ts` never got one
+either (Section 3.4). It's "real infrastructure wiring," not business
+logic. `processItemJob`, the function that actually decides what happens,
+is what's fully unit-tested (`jobs/process-item.test.ts`, three cases: the
+happy path, a failure that falls back to marking the item failed, and —
+worth having explicitly — a fallback write that *itself* throws, confirmed
+not to mask the original error). The split between "thin wiring, untested"
+and "real logic, thoroughly tested" is the same one `routes/items.ts` vs.
+`services/items.ts` already drew in Sections 3.2–3.3; this is that same
+idea, one layer further into a completely different part of the system.
+
+## 3.9 — Why the Queue Name Lives in `shared/` as a Type, Not a Value
+
+One detail easy to miss on a first read of either queue file:
+
+```ts
+const ITEM_PROCESSING_QUEUE: QueueName = "item-processing";
+```
+
+appears, verbatim, in *both* `backend/src/queue/item-processing.ts` and
+`worker/src/queue/item-processing.ts` — two separate constants in two
+separate files in two separate npm workspaces, that must contain the
+exact same string, or BullMQ jobs get added to a queue nothing is
+listening to, with no error, no warning — just an item that stays at
+`status: "processing"` forever with an entirely mysterious cause.
+
+The obvious fix is the one Section 3.8 just explained why this project
+*doesn't* do: put one `export const ITEM_PROCESSING_QUEUE = "item-processing"`
+in `shared/` and have both packages import the same value. That would
+absolutely work, and it's what a lot of codebases do. This project's
+`shared/` is deliberately types-only, though — no runtime exports, on
+purpose — so instead, `shared/src/types/job.ts` exports a *type*, not a
+value:
+
+```ts
+export type QueueName = "item-processing";
+```
+
+That's a TypeScript string literal type — not "any string," but *exactly*
+this one string, at the type level. Each package still writes out its own
+local `const`, but types it against `QueueName`. Try to typo it —
+`"item-proccessing"`, an extra letter — in either file, and TypeScript
+rejects it at compile time: the string you wrote isn't assignable to the
+type `QueueName`, because that type only has one valid value. Two files,
+two independent packages, zero shared runtime code, and a typo in either
+one fails the build instead of failing silently in production three weeks
+from now. That's the trade this project keeps making, over and over —
+`db/auth.ts`'s repository interfaces, `services/auth.ts`'s error-reason
+unions, and now this — lean on TypeScript's type system to make a whole
+category of mistake impossible to write, rather than trusting two humans
+(or two AI sessions) to keep two copies of a string in perfect sync by
+memory.
+
+## 3.10 — What's Deliberately Not Here Yet
+
+Three things this session left open on purpose, not by oversight, each
+already tracked in `AI_MEMORY/`:
+
+- **No real processing stage.** `PIPELINE_STAGES` is empty. Every item
+  currently reaches `"ready"` almost instantly, with no actual extraction,
+  tagging, summary, or embedding having happened — see `API_SPEC.md`'s
+  explicit warning not to mistake `"ready"` for "processed" until that
+  changes.
+- **No reconciliation sweep.** If a job is lost entirely — Redis restarts
+  without persistence, or the worker crashes in the narrow window before
+  BullMQ's own stalled-job detection kicks in — the item sits at
+  `"processing"` forever, and nothing currently notices. `item_status_idx`
+  (from the very first migration, Section 3.4's era) is already sitting
+  there, unused for this purpose, waiting for that future sweep.
+- **An untuned retry policy.** `attempts: 3` with exponential backoff is a
+  reasonable-sounding default, not a measured one — there's no real stage
+  yet whose actual failure modes (a rate-limited LLM call behaves nothing
+  like a flaky network read) could have informed a better number.
+
+None of these are hidden — each has its own paragraph in
+`adr/0009-capture-pipeline-job-architecture.md`'s Consequences and
+Tradeoffs sections, written at the same time as the code, not
+retrofitted after the fact. The next real step, once a specific processing
+stage gets picked, is Volume 05's first entry.

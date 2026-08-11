@@ -109,6 +109,27 @@ test("POST /items: happy path returns 201 with the created item", async () => {
   await app.close();
 });
 
+test("POST /items: enqueue failure still returns 201 with the created item (logged, not client-facing)", async () => {
+  const app = buildTestApp({
+    authenticate: fakeAuthenticate,
+    createItem: async () => ({
+      ok: true,
+      item: fakeItem,
+      enqueueError: "redis unreachable",
+    }),
+  });
+
+  const response = await app.inject({
+    method: "POST",
+    url: "/items",
+    payload: { source_type: "text", text: "hello world" },
+  });
+
+  assert.equal(response.statusCode, 201);
+  assert.deepEqual(response.json(), fakeItem);
+  await app.close();
+});
+
 test("POST /items: service failure returns 500 with consistent error shape", async () => {
   const app = buildTestApp({
     authenticate: fakeAuthenticate,

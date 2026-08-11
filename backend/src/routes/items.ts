@@ -67,6 +67,17 @@ export async function itemsRoute(
         });
       }
 
+      if (result.enqueueError) {
+        // The item itself was created fine (see services/items.ts's
+        // reasoning) — only the processing job failed to enqueue. Still a
+        // 201, still the created item; this is visibility for the
+        // developer, not a client-facing failure.
+        request.log.error(
+          { err: result.enqueueError, itemId: result.item.id },
+          "Item created but failed to enqueue for processing"
+        );
+      }
+
       return reply.code(201).send(result.item);
     }
   );

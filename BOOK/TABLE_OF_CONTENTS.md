@@ -28,6 +28,11 @@ Planned: Next.js fundamentals, component architecture, the capture UI, the chat 
 - 3.3 The Service Layer: Business Logic, With a Trapdoor for Tests
 - 3.4 The Data Access Layer: A Narrow Repository, and a Timing Trap
 - 3.5 What's Next
+- 3.6 Two Processes, One Queue: What a Message Queue Actually Buys You
+- 3.7 The Producer Side: Enqueueing Without Blocking the Response
+- 3.8 The Consumer Side: A Pipeline With Zero Stages (For Now)
+- 3.9 Why the Queue Name Lives in `shared/` as a Type, Not a Value
+- 3.10 What's Deliberately Not Here Yet
 
 ## Volume 04 — Database
 *(not yet written)*

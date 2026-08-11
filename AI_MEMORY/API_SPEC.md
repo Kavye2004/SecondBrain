@@ -32,7 +32,7 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
 
 ---
 
-## `POST /items` — Implemented (Phase 0, text-only — July 20, 2026; auth added August 6, 2026)
+## `POST /items` — Implemented (Phase 0, text-only — July 20, 2026; auth added August 6, 2026; enqueues processing as of August 8, 2026)
 **Purpose:** Create a new item. Phase 0 scope: text captures only — URL/file capture is Phase 1.
 **Request:** `application/json`
 ```json
@@ -45,10 +45,12 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
   "id": "…", "user_id": "…", "source_type": "text",
   "source_url": null, "raw_file_ref": null, "title": null,
   "extracted_text": "the pasted text", "summary": null, "tags": [],
-  "project_id": null, "created_at": "2026-08-06T…", "status": "processing"
+  "project_id": null, "created_at": "2026-08-08T…", "status": "processing"
 }
 ```
-`user_id` is the authenticated caller's Supabase Auth id (see Authentication, above) — taken from the verified token, never from the request body. `status` is left at the migration's default (`"processing"`) — it won't move to `"ready"` until the Phase 1 tagging/summary/embedding pipeline exists; see `PROJECT_STATE.md` → Known Limitations.
+`user_id` is the authenticated caller's Supabase Auth id (see Authentication, above) — taken from the verified token, never from the request body. `status` starts at `"processing"` and, per Decision #13, immediately gets enqueued to `worker/` for processing — but since no real processing stage exists yet (extraction/tagging/embedding are all future Phase 1 steps; see `adr/0009-capture-pipeline-job-architecture.md`), it currently flips straight to `"ready"` within moments, with no actual change to `extracted_text`/`summary`/`tags`. Don't read `"ready"` as "fully processed" until those stages actually exist — right now it only means "the (currently empty) pipeline ran without error." See `PROJECT_STATE.md` → Known Limitations.
+
+**Enqueue failure never fails this request** (PRD Section 9 — never lose the raw captured item): if the processing job fails to enqueue, this still returns `201` with the item exactly as shown above; the failure is logged server-side only (`backend/src/routes/items.ts`), not surfaced in the response. There is currently no client-visible way to tell that this happened — the item is simply left at `status: "processing"` indefinitely (see `DATABASE_SCHEMA.md` → Known Limitations on the not-yet-built reconciliation sweep for exactly this case).
 **Validation:** Fastify JSON Schema on the route (`backend/src/routes/items.ts`) — no separate validation library. See Decision #11. Auth runs as a `preHandler`, which Fastify executes *after* schema validation — so a request with both a missing/invalid body and no `Authorization` header gets `400`, not `401`. Accepted default for a single-developer local tool; see `adr/0008-single-user-authentication.md`.
 **Auth:** Required — see Authentication, above.
 **Possible Errors:** `400` (schema validation — missing `text`, `source_type` other than `"text"`, or an unexpected field), `401` (missing/invalid/unauthorized credentials — see Authentication, above), `500` (`{ "error": { "code": "DB_ERROR", "message": "Failed to create item." } }` — DB error, logged server-side, not exposed to the client).

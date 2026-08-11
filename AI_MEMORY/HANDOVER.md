@@ -4,55 +4,48 @@
 
 ---
 
-**Current milestone:** Phase 0 — Project Setup (PRD Section 16: "Project setup, auth, DB schema, basic item CRUD"). All four deliverables now have implementations. The last one, authentication, is this session's work — sandbox-validated, pending the developer's local confirmation.
+**Current milestone:** Phase 0 confirmed complete by the developer at the start of this session. Phase 1 (MVP) has begun — this session is its first step.
 
-**Current feature:** Authentication (Supabase Auth bearer tokens; see `adr/0008-single-user-authentication.md` and `AI_MEMORY/DECISIONS.md` Decision #12).
+**Current feature:** Capture pipeline foundation (`adr/0009-capture-pipeline-job-architecture.md`; `AI_MEMORY/DECISIONS.md` Decision #13) — BullMQ queue registration, job types, and the item processing lifecycle, with zero real processing stages implemented yet.
 
-**Current architecture:** `ARCHITECTURE.md` Section 8 (Authentication Flow) and Section 10 (Design Patterns Used) were both filled in this session — previously "not yet designed"/"TBD." Everything else unchanged.
+**Current architecture:** `ARCHITECTURE.md` Section 7 (Queue System) was filled in this session with the concrete job design — previously deferred pending "when the processing pipeline is actually built." Section 2's folder tree updated for the new `backend/src/queue/` and `worker/src/{config,db,jobs,queue}/` folders.
 
-**Catching up on two prior sessions this file never reflected** (found stale at the start of this session — flagging per `CLAUDE_WORKFLOW.md` Section 4, catching up now rather than compounding it further):
-1. **Item CRUD** — `POST /items` + `GET /items` were built, layered (`routes → services → db`), tested, and — per the developer's own status report at the start of this session — validated end-to-end against a real Supabase project. This file still described the pre-CRUD database-migration step until now.
-2. **`load-env.ts` fix** — the `verify-connection.ts`-specific fix this file last described was generalized into a shared `backend/src/config/load-env.ts` module (per the developer's report), used by `index.ts`. This file never recorded that generalization happening.
+**Files modified this session (August 8, 2026):** see `TASK_CONTEXT.md` → Files changed for the complete list (code, tests, `AI_MEMORY/`, `adr/`, `BOOK/`).
 
-Both are now reflected in `PROJECT_STATE.md`'s Completed Features and Status by Layer. `CHANGELOG.md` has one new entry marking this catch-up plus this session's actual work — it does not retroactively rewrite the entries that already existed for the database-migration session.
-
-**Files modified this session (August 6, 2026, authentication):** see `TASK_CONTEXT.md` → Files changed for the complete list (code, tests, `AI_MEMORY/`, `adr/`, `BOOK/`). Not repeated here to avoid the same file drifting out of sync with `TASK_CONTEXT.md` the way it did last time.
-
-**What actually happened this session:** Read the full repo state (all `AI_MEMORY/`, `.meta/`, `adr/`, `PRD/`, `BOOK/` files, plus the actual current code — not just the stale docs) per `CLAUDE_WORKFLOW.md`'s required first step. Found the documentation drift described above. Designed and implemented authentication per the developer's explicit requirements: Supabase Auth, single-user model, layered architecture, existing item routes protected without breaking their shape, tests added, docs updated. Everything below "Sandbox validation" was run and confirmed in the AI's own sandbox copy of this repository — **none of it has been run on the developer's actual machine yet.**
+**What actually happened this session:** Read the full repo state (all `AI_MEMORY/`, `.meta/`, `adr/`, `PRD/`, `BOOK/` files, plus the actual current code) per `CLAUDE_WORKFLOW.md`'s required first step. Confirmed Phase 0 complete per the developer's explicit status report. Designed and implemented the capture pipeline foundation per the developer's explicit requirements: worker job architecture, queue registration, job types, item processing lifecycle, status transitions — infrastructure only, no real processing stages. Everything below "Sandbox validation" was run and confirmed in the AI's own sandbox copy of this repository — **none of it has been run on the developer's actual machine yet.**
 
 **Current TODO:**
-1. ~~Answer PRD Section 20 open questions~~ ✅ Done July 18, 2026 — Decisions #1–#7.
-2. ~~Scaffold repo~~ ✅ Done July 18, 2026 — Decision #8.
-3. ~~Set up database, create `item` table~~ ✅ Confirmed by developer (per status report at the start of this session).
-4. ~~Build `POST /items` + `GET /items`~~ ✅ Confirmed end-to-end against real Supabase by the developer (per status report at the start of this session).
-5. **Authentication** — implemented and sandbox-validated this session. **Needs the developer's local confirmation** (commands in this session's delivered response) before Phase 0 is marked fully done.
-6. Once #5 is confirmed: decide, as its own future step, whether/when to write the deferred `item.user_id` `NOT NULL`/FK migration (see `DATABASE_SCHEMA.md` → Migration History).
-7. Continue `BOOK/` — `Volume_07_Authentication.md` was written this session (see `TABLE_OF_CONTENTS.md`); still-unwritten volumes are listed there.
+1. ~~Phase 0: monorepo, governance, ADRs, AI_MEMORY, BOOK, Supabase integration, authentication, item CRUD, layered architecture, tests, documentation~~ ✅ Confirmed complete by the developer at the start of this session.
+2. **Capture pipeline foundation** — implemented and sandbox-validated this session. **Needs the developer's local confirmation** (commands below) — specifically, running `backend/` and `worker/` together against real Supabase + Redis and confirming an item's `status` actually flips to `"ready"`.
+3. Once #2 is confirmed: pick and implement the first real processing stage (most likely text extraction for URL captures — simplest, most PRD-central per FR-1/FR-7) as its own future step. Not started, not planned in detail.
+4. Still deferred from the authentication step, untouched this session: the `item.user_id` `NOT NULL`/FK migration (see `DATABASE_SCHEMA.md` → Migration History).
+5. Still not built, tracked as a known gap: a reconciliation sweep for items stuck at `status: "processing"` if their job is lost entirely (see `DATABASE_SCHEMA.md` → Known Limitations).
+6. Continue `BOOK/` — this session added sections 3.6–3.10 to Volume 03 (Backend). Volume 05 (AI Pipeline) is the next volume to start once a real processing stage exists.
 
-**Known Bugs:** None open. Nothing new found this session — this was a clean implementation against already-established patterns, not a bug-fix session.
+**Known Bugs:** None open. One technical gotcha hit and fixed this session, not a bug in the design: ioredis's default export loses its TypeScript construct signature under this project's `moduleResolution: NodeNext` — fixed by importing the named `Redis` export instead. See `PROJECT_STATE.md` → Lessons Learned and `backend/src/queue/item-processing.ts`'s import comment.
 
-**Next exact step:** Developer runs this session's commands (typecheck/build/test, then the manual auth flow — create the one Supabase Auth user, get a token, confirm both item endpoints enforce it) and shares real terminal output. Once confirmed, update `PROJECT_STATE.md`'s Current Milestone/Definition-of-Done checkboxes in `TASK_CONTEXT.md`, and Phase 0 is complete.
+**Next exact step:** Developer runs this session's commands (typecheck/build/test, then starts `backend/` and `worker/` together against real Supabase + a running Redis instance, creates an item via `POST /items`, confirms its `status` flips to `"ready"` and the worker logs `"item processed"`) and shares real terminal output. Once confirmed, update `TASK_CONTEXT.md`'s Definition-of-Done checkboxes, and begin planning the first real processing stage as its own future step.
 
-**Commands to run:** See this session's delivered response → Commands for me to run. Summary: `npm install` (if not already done since the last session), `npm run typecheck`, `npm run build`, `npm run test` from the repo root, then the manual Supabase Auth + curl steps.
+**Commands to run:** See this session's delivered response → Commands to run. Summary: `npm install`, `npm run typecheck`, `npm run build`, `npm run test` from the repo root, then start Redis locally, then `npm run dev --workspace=worker` and `npm run dev --workspace=backend` together, then the manual `POST /items` test.
 
 **Current branch:** `main` (assumed default — confirm locally with `git branch`).
 
-**Current dependencies:** Unchanged this session — no new package added (see Decision #12).
+**Current dependencies:** `bullmq` + `ioredis` added to `backend/package.json`; `@supabase/supabase-js` added to `worker/package.json`. Both extend already-decided dependencies to a second package — no new technology introduced this session (see Decision #13).
 
-**Things NOT to change:** The PRD (`PRD/second-brain-app-PRD.md`) is the source of truth for scope. This session's scope was authentication only, per explicit instruction — `backend/src/index.ts`, `db/supabase.ts`, `db/verify-connection.ts`, `routes/health.*`, and `database/migrations/0001_create_item_table.sql` were all deliberately left untouched (see `TASK_CONTEXT.md` → Files that must NOT be modified for why each one specifically didn't need a change).
+**Things NOT to change:** The PRD (`PRD/second-brain-app-PRD.md`) is the source of truth for scope. This session's scope was the capture pipeline *foundation* only, per explicit instruction — no embeddings, chat, semantic search, AI summarization, OCR, or transcription. `database/migrations/0001_create_item_table.sql`, `backend/src/db/auth.ts`, `backend/src/plugins/auth.ts`, `backend/src/routes/health.*`, and `backend/src/index.ts` were all deliberately left untouched.
 
-**Warnings:** Don't build any automated scraping against Instagram/TikTok/YouTube — PRD Section 17 flags this as a Terms-of-Service risk. Capture stays user-initiated. The Supabase **service-role** key (`SUPABASE_SERVICE_ROLE_KEY`) bypasses Row Level Security — it belongs in `backend/`/`worker/` `.env` only, never in `frontend/` or anything shipped to a browser; this session also uses it (not the anon key) to verify incoming bearer tokens, so that constraint now applies to one more code path (`backend/src/db/auth.ts`). New this session: if `AUTH_ALLOWED_EMAIL` is left unset in `.env`, the single-user model relies entirely on the Supabase dashboard's sign-up toggle being set correctly — that dashboard setting is outside this repo and outside anything an automated test can confirm; see this session's Manual Tests.
+**Warnings:** Same Instagram/TikTok/YouTube scraping warning as before (PRD Section 17) — still applies once URL/file capture is built. New this session: the Supabase **service-role** key is now used by `worker/`'s own client (`worker/src/db/supabase.ts`) in addition to `backend/`'s — same never-send-to-frontend constraint applies to this second code path. `REDIS_URL` is now load-bearing (was previously reserved/unused) — both `backend/` and `worker/` need it set for the capture flow to actually work end-to-end; without it, `POST /items` still succeeds (enqueue failure doesn't fail the request — see Decision #13) but the item never leaves `status: "processing"`.
 
-**Latest successful build (confirmed by developer, real machine):** July 19, 2026 — `npm run typecheck --workspaces` (all 4 packages), `npm run build --workspace=backend`. Per the developer's status report at the start of this session, item CRUD's typecheck/build/test have also since passed on their machine, but no specific date/output for that was recorded in this file before now — noted here as reported, not independently re-verified.
+**Latest successful build (developer-confirmed, real machine):** Per the developer's status report at the start of this session, Phase 0 in its entirety (including authentication) is confirmed complete and validated locally — no specific date/output recorded in this file for that confirmation beyond the report itself.
 
-**Latest successful test (confirmed by developer, real machine):** July 19, 2026 — `backend/src/routes/health.test.ts`, 2/2 passing. Same caveat as above for item CRUD's later, developer-reported test run.
+**Latest successful test (developer-confirmed, real machine):** Same as above — Phase 0 confirmed complete, no specific per-test output recorded here.
 
-**This session's sandbox validation (informational — still needs the developer's own confirmation):** `npm install`, `npm run typecheck` (4/4 workspaces clean), `npm run build` (4/4 workspaces clean, including frontend/worker builds untouched by this session), `npm run test` (27/27 backend tests passing, run from a bare Fastify instance per test file with fake dependencies — no live Supabase project, no `.env`, involved).
+**This session's sandbox validation (informational — still needs the developer's own confirmation):** `npm install`, `npm run typecheck` (4/4 workspaces clean), `npm run build` (4/4 workspaces clean), `npm run test` (33/33 — 30 backend, 3 worker — all run with no `REDIS_URL`/Supabase credentials present anywhere in the sandbox, confirming the credential-free test design actually holds).
 
-**Latest database schema:** `database/migrations/0001_create_item_table.sql`, confirmed applied (per developer status report). No migration change this session — see `DATABASE_SCHEMA.md` for the planned, deferred follow-up migration.
+**Latest database schema:** `database/migrations/0001_create_item_table.sql`, confirmed applied. No migration this session — `worker/` writes to the existing `item.status` column via its own Supabase client, no schema change needed.
 
-**Current environment variables:** Root `.env` only (from the prior session's fix — still true). New this session: `AUTH_ALLOWED_EMAIL` (optional). Removed this session: `SESSION_SECRET` (stale placeholder for an approach that was never built — see `.env.example`).
+**Current environment variables:** Root `.env` only. `REDIS_URL` moved from reserved/unused to actually load-bearing this session. No new env vars added or removed — `AUTH_ALLOWED_EMAIL`, `SUPABASE_*`, `DATABASE_URL`, `PORT` all unchanged.
 
-**Current AI pipeline:** Not built. Planned: extraction → LLM tagging/summary → embedding (PRD Section 10) — Phase 1, which now starts only after the developer confirms this session's authentication work and Phase 0 is formally closed out.
+**Current AI pipeline:** Still not built — this session built the infrastructure it will run inside of (`PIPELINE_STAGES` in `worker/src/jobs/process-item.ts`), not the pipeline itself. Planned: extraction → LLM tagging/summary → embedding (PRD Section 10), each as its own future step.
 
-**Remaining roadmap:** Full PRD Sections 7.1–7.3 (MVP → V2 → V3). Immediately: confirm this session's work, close out Phase 0. Then Phase 1 (capture UI + processing pipeline) — not started, not planned in detail yet, deliberately out of scope for this session per explicit instruction.
+**Remaining roadmap:** Full PRD Sections 7.1–7.3 (MVP → V2 → V3). Immediately next: confirm this session's work, then implement the first real processing stage. This session deliberately did not start on any of Phase 1's actual AI/processing work — infrastructure first, per explicit instruction.

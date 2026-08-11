@@ -59,16 +59,24 @@ SecondBrain/
 │   ├── TABLE_OF_CONTENTS.md
 │   └── Volume_01_Foundation.md, Volume_02_Frontend.md, ... (underscore-separated, written incrementally)
 ├── frontend/                # Next.js app (App Router) + Tailwind + PWA manifest
-├── backend/                 # Fastify API: routing, services, data access — no queue logic here
+├── backend/                 # Fastify API: routing, services, data access, queue *production* — no job processing here
 │   └── src/
 │       ├── index.ts          # server entrypoint (buildServer + listen)
+│       ├── config/            # load-env.ts (repo-root .env resolution, npm-workspace-cwd-safe)
 │       ├── routes/
 │       ├── services/
 │       ├── db/               # Supabase client, query helpers
-│       └── plugins/          # Fastify plugins (auth, error handling, etc.)
+│       ├── plugins/          # Fastify plugins (auth, error handling, etc.)
+│       └── queue/             # BullMQ *producer* — enqueues jobs, never processes them (Decision #13)
 ├── worker/                   # BullMQ background workers: extraction, OCR, transcription, tagging, embedding
+│   └── src/
+│       ├── index.ts          # worker entrypoint (starts the BullMQ Worker, graceful shutdown)
+│       ├── config/            # load-env.ts — worker's own copy, same fix as backend's, see Section 7
+│       ├── db/               # worker's own Supabase client + narrow items repository (status updates only)
+│       ├── queue/             # BullMQ *consumer* — registers the Worker, wires jobs/ as the processor
+│       └── jobs/               # the actual per-job business logic (e.g. process-item.ts) — this is what's unit-tested
 ├── database/                 # SQL migrations (Supabase CLI), seed scripts
-├── shared/                   # TypeScript types/interfaces shared between frontend, backend, worker
+├── shared/                   # TypeScript types/interfaces shared between frontend, backend, worker — types only, no runtime code (Decision #13)
 ├── tests/                    # cross-cutting integration tests (unit tests live next to their code per CODING_STANDARDS.md)
 ├── assets/                   # static assets not served by the frontend build (logos, design source files)
 └── docs/                     # human-facing docs (reserved, empty for now — not the assistant's memory)
@@ -76,7 +84,7 @@ SecondBrain/
 
 `scripts/` (one-off dev/ops scripts — db reset, local seed data, etc.) is referenced in earlier planning but doesn't exist in the repository yet, with not even a placeholder — removed from the tree above rather than left as a stale entry. Add it (with a `.gitkeep` if it starts out empty) the first time an actual dev/ops script is written; until then this note is the only record of the intent.
 
-`backend/src/services/` and `backend/src/plugins/` are shown above because they're where that code belongs per `CODING_STANDARDS.md` folder conventions, but neither has any files yet — `services/` gets its first real use once item CRUD is implemented, and `plugins/` once something (e.g. auth, or the current inline error handler in `index.ts`) actually gets extracted into a Fastify plugin.
+`backend/src/services/`, `backend/src/plugins/`, and `backend/src/queue/` all now have real files (items/auth business logic, the auth preHandler, and the item-processing queue producer, respectively) — the original note here (explaining why these appeared in the tree while still empty) no longer applies and has been removed as part of this update, rather than left describing a state that's no longer true.
 
 ## 3. Component Hierarchy (frontend)
 Not yet designed — fill in once Phase 1 (capture UI) begins.
@@ -91,7 +99,38 @@ See `DATABASE_SCHEMA.md` for the entity model (Item, Embedding, Project, ChatSes
 Capture → extraction (readability/OCR/transcription) → LLM tagging & summarization → embedding → vector store, as defined in PRD Sections 8.2 and 10. Fill in concrete model/provider choices here once `DECISIONS.md` locks them in.
 
 ## 7. Queue System
-**Confirmed: BullMQ** (Redis-backed), following from Decision #5 (Node/Fastify backend). Workers live in `worker/`, separate from `backend/` so the API process never blocks on processing — enqueue-and-return-instantly is required by CODING_STANDARDS.md's performance guideline. Concrete queue/job design (job names, retry policy, concurrency) to be filled in when the processing pipeline is actually built (Phase 1).
+**Confirmed and implemented (Decision #13; full reasoning in `adr/0009-capture-pipeline-job-architecture.md`).** BullMQ (Redis-backed), following from Decision #5 (Node/Fastify backend). Workers live in `worker/`, separate from `backend/`, so the API process never blocks on processing — enqueue-and-return-instantly, per PRD Section 15's capture-must-feel-instant guideline.
+
+**One queue, one job type, one job per item:**
+```
+Queue name:  "item-processing"   (QueueName, shared/src/types/job.ts)
+Job type:    "process-item"       (JobType, shared/src/types/job.ts)
+Job payload: { itemId: string; userId: string }   (ProcessItemJobData)
+```
+
+```
+backend/src/services/items.ts (createItem)
+        │  insert succeeds
+        ▼
+backend/src/queue/item-processing.ts
+        │  queue.add("process-item", { itemId, userId })
+        ▼
+        Redis ("item-processing" queue)
+        ▼
+worker/src/queue/item-processing.ts
+        │  BullMQ Worker picks up the job
+        ▼
+worker/src/jobs/process-item.ts (processItemJob)
+        │  runs PIPELINE_STAGES in order (empty for now — Phase 1 stages land here later)
+        ▼
+        item.status = "ready"  (or "failed", if any stage/write throws)
+```
+
+**Where a future stage plugs in:** `worker/src/jobs/process-item.ts`'s `PIPELINE_STAGES` array. Extraction, OCR, transcription, tagging, and embedding each become one entry in that array, in the order they should run — no other file in this system needs to change when a stage is added.
+
+**Reliability (PRD Section 9 — "should be retryable, not silently dropped"):** an enqueue failure never fails the item's creation (`POST /items` still returns `201`; see `API_SPEC.md`). A processing failure sets `item.status = "failed"` and is separately recorded as a failed job by BullMQ itself (`attempts: 3`, exponential backoff — see the ADR's Tradeoffs for why this is a conservative, untested-against-real-failure-modes default). Not yet built: a reconciliation sweep for items that get stuck at `status: "processing"` because their job was lost entirely — see `DATABASE_SCHEMA.md`'s Known Limitations.
+
+**Package independence:** `backend/` and `worker/` do not import each other's code. Each has its own Supabase client (`db/supabase.ts`) and its own copy of the repo-root `.env` loading fix (`config/load-env.ts`) — deliberate duplication, not an oversight; see the ADR's Consequences.
 
 ## 8. Authentication Flow
 **Confirmed** (Decision #12; full reasoning in `adr/0008-single-user-authentication.md`). Supabase Auth, bearer tokens, verified server-side — no JWT secret, no session cookies, no backend-owned login endpoint.
