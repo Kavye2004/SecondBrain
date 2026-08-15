@@ -133,3 +133,4 @@ record is the entire point.
 | [0007](0007-documentation-driven-development.md) | Documentation-Driven Development | Accepted |
 | [0008](0008-single-user-authentication.md) | Single-User Authentication via Supabase Auth | Accepted |
 | [0009](0009-capture-pipeline-job-architecture.md) | Capture Pipeline Job Architecture | Accepted |
+| [0010](0010-llm-provider-for-tagging-and-summarization.md) | LLM Provider and Integration Approach for Item Tagging & Summarization | Accepted |

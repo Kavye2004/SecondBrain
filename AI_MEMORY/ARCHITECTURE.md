@@ -72,9 +72,13 @@ SecondBrain/
 │   └── src/
 │       ├── index.ts          # worker entrypoint (starts the BullMQ Worker, graceful shutdown)
 │       ├── config/            # load-env.ts — worker's own copy, same fix as backend's, see Section 7
-│       ├── db/               # worker's own Supabase client + narrow items repository (status updates only)
+│       ├── db/               # worker's own Supabase client + narrow items repository (status + content updates)
+│       ├── llm/               # AI provider integration (llm/client.ts) — see Section 6
 │       ├── queue/             # BullMQ *consumer* — registers the Worker, wires jobs/ as the processor
-│       └── jobs/               # the actual per-job business logic (e.g. process-item.ts) — this is what's unit-tested
+│       └── jobs/               # the actual per-job business logic — this is what's unit-tested
+│           ├── process-item.ts   # orchestration: runs PIPELINE_STAGES in order, handles success/failure
+│           ├── types.ts          # the Stage type, split out to avoid a circular import with stages/
+│           └── stages/            # one file per pipeline stage (e.g. generate-summary-and-tags.ts)
 ├── database/                 # SQL migrations (Supabase CLI), seed scripts
 ├── shared/                   # TypeScript types/interfaces shared between frontend, backend, worker — types only, no runtime code (Decision #13)
 ├── tests/                    # cross-cutting integration tests (unit tests live next to their code per CODING_STANDARDS.md)
@@ -96,7 +100,11 @@ Not yet designed — fill in once the stack is confirmed. Should cover: routing 
 See `DATABASE_SCHEMA.md` for the entity model (Item, Embedding, Project, ChatSession, ChatMessage — as defined in PRD Section 11).
 
 ## 6. AI Pipeline
-Capture → extraction (readability/OCR/transcription) → LLM tagging & summarization → embedding → vector store, as defined in PRD Sections 8.2 and 10. Fill in concrete model/provider choices here once `DECISIONS.md` locks them in.
+Capture → extraction (readability/OCR/transcription) → LLM tagging & summarization → embedding → vector store, as defined in PRD Sections 8.2 and 10.
+
+**LLM tagging & summarization: confirmed and implemented (Decision #14; full reasoning in `adr/0010-llm-provider-for-tagging-and-summarization.md`).** The first real `PIPELINE_STAGES` entry (`worker/src/jobs/stages/generate-summary-and-tags.ts`) calls the Anthropic Messages API directly over HTTP (`worker/src/llm/client.ts`, no SDK dependency) to generate FR-11(a)/(b)'s summary and tags for every item with `extracted_text`. Default model `claude-haiku-4-5-20251001`, overridable via `LLM_MODEL`. Input truncated to 12,000 characters (cost control, PRD Section 17). FR-11(c) (suggested category/project) is **not implemented** — no `project` table exists yet (Phase 2, PRD Section 16) — and no title is generated (not requested by FR-11).
+
+**Extraction, OCR, transcription, embedding: still not built.** Each remains a future `PIPELINE_STAGES` entry, in that order, per PRD Section 8.2. Text captures need no extraction stage — the text *is* the content — so the summary/tagging stage above already runs against real content for every item Phase 1 can currently create.
 
 ## 7. Queue System
 **Confirmed and implemented (Decision #13; full reasoning in `adr/0009-capture-pipeline-job-architecture.md`).** BullMQ (Redis-backed), following from Decision #5 (Node/Fastify backend). Workers live in `worker/`, separate from `backend/`, so the API process never blocks on processing — enqueue-and-return-instantly, per PRD Section 15's capture-must-feel-instant guideline.
@@ -121,12 +129,14 @@ worker/src/queue/item-processing.ts
         │  BullMQ Worker picks up the job
         ▼
 worker/src/jobs/process-item.ts (processItemJob)
-        │  runs PIPELINE_STAGES in order (empty for now — Phase 1 stages land here later)
+        │  runs PIPELINE_STAGES in order (one real stage today — see Section 6)
         ▼
         item.status = "ready"  (or "failed", if any stage/write throws)
 ```
 
-**Where a future stage plugs in:** `worker/src/jobs/process-item.ts`'s `PIPELINE_STAGES` array. Extraction, OCR, transcription, tagging, and embedding each become one entry in that array, in the order they should run — no other file in this system needs to change when a stage is added.
+**Where a future stage plugs in:** `worker/src/jobs/process-item.ts`'s `PIPELINE_STAGES` array — `generateSummaryAndTags` (Section 6) is the first entry, added exactly as this section originally anticipated: an ordinary async function, in its own file under `jobs/stages/`, pushed onto the array, with no change to the orchestration loop around it. Extraction, OCR, transcription, and embedding remain future entries, in that order.
+
+`processItemJob` also takes an optional third `stages` parameter, defaulted to `PIPELINE_STAGES` — added in the same step as the first real stage, so `process-item.test.ts` can test the orchestration loop itself (ordering, failure handling) against fake stages, independent of whatever a real stage's own real dependencies (a live LLM API, a live database) would do. Each real stage is unit-tested separately, against its own fakes — see `worker/src/jobs/stages/generate-summary-and-tags.test.ts`.
 
 **Reliability (PRD Section 9 — "should be retryable, not silently dropped"):** an enqueue failure never fails the item's creation (`POST /items` still returns `201`; see `API_SPEC.md`). A processing failure sets `item.status = "failed"` and is separately recorded as a failed job by BullMQ itself (`attempts: 3`, exponential backoff — see the ADR's Tradeoffs for why this is a conservative, untested-against-real-failure-modes default). Not yet built: a reconciliation sweep for items that get stuck at `status: "processing"` because their job was lost entirely — see `DATABASE_SCHEMA.md`'s Known Limitations.
 

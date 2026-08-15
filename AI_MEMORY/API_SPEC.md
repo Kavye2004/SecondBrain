@@ -39,7 +39,7 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
 { "source_type": "text", "text": "the pasted text" }
 ```
 `source_type` must be exactly `"text"`; `text` must be a non-empty string. `additionalProperties: false` — anything else in the body (including `source_url`) is rejected, not silently dropped.
-**Response (201):** the full inserted `item` row (`Item` type from `shared/`), e.g.:
+**Response (201):** the full inserted `item` row (`Item` type from `shared/`), reflecting its state *at creation* — before the worker has had a chance to run, e.g.:
 ```json
 {
   "id": "…", "user_id": "…", "source_type": "text",
@@ -48,7 +48,7 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
   "project_id": null, "created_at": "2026-08-08T…", "status": "processing"
 }
 ```
-`user_id` is the authenticated caller's Supabase Auth id (see Authentication, above) — taken from the verified token, never from the request body. `status` starts at `"processing"` and, per Decision #13, immediately gets enqueued to `worker/` for processing — but since no real processing stage exists yet (extraction/tagging/embedding are all future Phase 1 steps; see `adr/0009-capture-pipeline-job-architecture.md`), it currently flips straight to `"ready"` within moments, with no actual change to `extracted_text`/`summary`/`tags`. Don't read `"ready"` as "fully processed" until those stages actually exist — right now it only means "the (currently empty) pipeline ran without error." See `PROJECT_STATE.md` → Known Limitations.
+`user_id` is the authenticated caller's Supabase Auth id (see Authentication, above) — taken from the verified token, never from the request body. `status` starts at `"processing"` and, per Decision #13, immediately gets enqueued to `worker/` for processing. As of Decision #14 (August 12, 2026), the worker's pipeline now does real work before flipping `status` to `"ready"`: it calls an LLM to fill in `summary` and `tags` (see `adr/0010-llm-provider-for-tagging-and-summarization.md`) — so a `GET /items` call shortly after creation should show a non-null `summary` and a non-empty `tags` array once `status` is `"ready"`, not just an empty pipeline having run. `title` and `project_id` are **not** filled in by this stage and stay `null` — see that ADR for why (no title-generation or category-suggestion logic exists yet). Extraction, OCR, transcription, and embedding are still future Phase 1 steps.
 
 **Enqueue failure never fails this request** (PRD Section 9 — never lose the raw captured item): if the processing job fails to enqueue, this still returns `201` with the item exactly as shown above; the failure is logged server-side only (`backend/src/routes/items.ts`), not surfaced in the response. There is currently no client-visible way to tell that this happened — the item is simply left at `status: "processing"` indefinitely (see `DATABASE_SCHEMA.md` → Known Limitations on the not-yet-built reconciliation sweep for exactly this case).
 **Validation:** Fastify JSON Schema on the route (`backend/src/routes/items.ts`) — no separate validation library. See Decision #11. Auth runs as a `preHandler`, which Fastify executes *after* schema validation — so a request with both a missing/invalid body and no `Authorization` header gets `400`, not `401`. Accepted default for a single-developer local tool; see `adr/0008-single-user-authentication.md`.

@@ -39,8 +39,15 @@ Planned: Next.js fundamentals, component architecture, the capture UI, the chat 
 Planned: relational modeling fundamentals, migrations, the `Item` table, indexes, and later pgvector fundamentals.
 
 ## Volume 05 — AI Pipeline
-*(not yet written)*
-Planned: text extraction, OCR, transcription (Whisper), summarization/tagging prompts, cost considerations.
+*(in progress — started August 12, 2026)*
+- 5.1 The First Stage, and Why It Isn't Extraction
+- 5.2 What FR-11 Actually Asks For — and What This Chapter Deliberately Skips
+- 5.3 A Narrow Interface for "Ask an LLM Something"
+- 5.4 Why This Client Skips the SDK
+- 5.5 Getting Structured Data Out of a Model That Talks in Prose
+- 5.6 Retries and the Cost of Doing Something Twice
+- 5.7 A Bug That Was Hiding in Plain Sight
+- 5.8 What This Sets Up, and What's Deliberately Left Undone
 
 ## Volume 06 — RAG (Retrieval-Augmented Generation)
 *(not yet written)*
@@ -69,4 +76,4 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 
 ---
 
-**Status:** Volumes 01 and 03 are in progress; Volume 07 is complete (see above). Volumes 02, 04–06, 08–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.
+**Status:** Volumes 01, 03, and 05 are in progress; Volume 07 is complete (see above). Volumes 02, 04, 06, 08–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.

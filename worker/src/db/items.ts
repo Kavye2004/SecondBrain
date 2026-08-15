@@ -14,8 +14,26 @@ export interface DbResult<T> {
 // here — see db/supabase.ts's comment for why. Duplicating this small a
 // shape is a smaller cost than coupling two packages meant to be
 // independently deployable.
+// `getItem` and `updateItemContent` were added alongside this project's
+// first real pipeline stage (jobs/stages/generate-summary-and-tags.ts) —
+// see adr/0009-capture-pipeline-job-architecture.md's Consequences, which
+// anticipated stages needing to "look up their own item and re-derive
+// context from Postgres" (shared/src/types/job.ts's own comment on
+// ProcessItemJobData says the same). Kept just as narrow as
+// updateItemStatus below: exactly the two operations a content-writing
+// stage needs, nothing from the wider Supabase client surface.
+export interface ItemContentUpdate {
+  summary: string;
+  tags: string[];
+}
+
 export interface ItemsRepository {
   updateItemStatus(itemId: string, status: ItemStatus): Promise<DbResult<Item>>;
+  getItem(itemId: string): Promise<DbResult<Item>>;
+  updateItemContent(
+    itemId: string,
+    content: ItemContentUpdate
+  ): Promise<DbResult<Item>>;
 }
 
 // `./supabase.js` is imported dynamically inside the method, not statically
@@ -29,6 +47,29 @@ export const itemsRepository: ItemsRepository = {
     const { data, error } = await supabase
       .from("item")
       .update({ status })
+      .eq("id", itemId)
+      .select()
+      .single();
+
+    return { data: (data as Item) ?? null, error: error?.message ?? null };
+  },
+
+  async getItem(itemId) {
+    const { supabase } = await import("./supabase.js");
+    const { data, error } = await supabase
+      .from("item")
+      .select("*")
+      .eq("id", itemId)
+      .single();
+
+    return { data: (data as Item) ?? null, error: error?.message ?? null };
+  },
+
+  async updateItemContent(itemId, content) {
+    const { supabase } = await import("./supabase.js");
+    const { data, error } = await supabase
+      .from("item")
+      .update({ summary: content.summary, tags: content.tags })
       .eq("id", itemId)
       .select()
       .single();
