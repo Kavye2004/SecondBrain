@@ -1,6 +1,7 @@
 import type { ProcessItemJobData } from "@second-brain/shared";
 import { itemsRepository, type ItemsRepository } from "../db/items.js";
 import type { Stage } from "./types.js";
+import { extractArticleText } from "./stages/extract-article-text.js";
 import { generateSummaryAndTags } from "./stages/generate-summary-and-tags.js";
 
 export type { Stage };
@@ -9,14 +10,28 @@ export type ProcessItemResult = { ok: true } | { ok: false; error: string };
 // The full future pipeline (PRD Sections 8.2 and 10; ARCHITECTURE.md
 // Section 6): extract -> tag/summarize -> embed. `generateSummaryAndTags`
 // (added August 12, 2026 — see adr/0010-llm-provider-for-tagging-and-summarization.md)
-// is the first real entry. Exactly as this comment originally promised
-// when the array was empty: adding it meant writing an ordinary async
-// function (jobs/stages/generate-summary-and-tags.ts) and pushing it here
-// — nothing about the orchestration logic below (the loop, the try/catch,
-// the status-transition calls) changed to make room for it. Extraction,
-// OCR, transcription, and embedding remain future entries, in that order,
-// per ARCHITECTURE.md Section 6.
-const PIPELINE_STAGES: Stage[] = [generateSummaryAndTags];
+// was the first real entry; `extractArticleText` (added August 15, 2026 —
+// see adr/0011-readability-extraction-for-article-capture.md) is the
+// second, and runs *first* in the array — it fills in `extracted_text`
+// for article/URL captures, which generateSummaryAndTags already knows
+// how to wait for (it no-ops on empty `extracted_text`, unchanged since
+// the step that built it). Exactly as this comment originally promised
+// when the array was empty: adding each stage meant writing an ordinary
+// async function and pushing it here — nothing about the orchestration
+// logic below (the loop, the try/catch, the status-transition calls)
+// changed to make room for either one. OCR, transcription, and embedding
+// remain future entries, per ARCHITECTURE.md Section 6.
+//
+// Exported (not just a local const) so process-item.test.ts can assert
+// this array is actually wired up correctly — right order, right
+// functions — as a cheap, network-free regression check, without
+// exercising what any real stage's own real dependencies would do (see
+// the `stages` parameter's own comment, below, for why that's a separate
+// concern from this array's *contents*).
+export const PIPELINE_STAGES: Stage[] = [
+  extractArticleText,
+  generateSummaryAndTags,
+];
 
 // One job = one item's full pipeline, start to finish (see the ADR for
 // why this is a single job type rather than one BullMQ job per stage).

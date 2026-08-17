@@ -1,4 +1,4 @@
-import { itemsRepository, type ItemsRepository } from "../db/items.js";
+import { itemsRepository, type ItemsRepository, type NewItemRow } from "../db/items.js";
 import { itemProcessingQueue, type ItemProcessingQueue } from "../queue/item-processing.js";
 import type { CreateItemInput, Item } from "@second-brain/shared";
 
@@ -13,11 +13,17 @@ export type ListItemsResult =
   | { ok: true; items: Item[] }
   | { ok: false; error: string };
 
-// Phase 0 scope (see shared/src/types/item.ts and PRD Section 16): only
-// text captures are accepted here. The route schema already rejects any
-// `source_type` other than "text" before this runs, and requires `text` to
-// be a non-empty string — so `input.text` is guaranteed present by the time
-// this is called. url/file capture + the extraction pipeline are Phase 1.
+// Two variants as of this step (see shared/src/types/item.ts and
+// adr/0011-readability-extraction-for-article-capture.md): "text"
+// (unchanged since Phase 0) and "article" (new — a URL capture, whose
+// actual content the worker's extraction stage fills in later). The route
+// schema (routes/items.ts) already guarantees exactly one of these two
+// shapes reaches here — `input.text` is a non-empty string for a "text"
+// request, `input.source_url` is a non-empty string for an "article"
+// request — so this function's job is just choosing which row shape to
+// build, not re-validating what the schema already enforced. File/PDF/
+// image/audio capture remain unimplemented — any other `source_type` is
+// already rejected before this function is ever called.
 //
 // `userId` comes from the authenticated request (routes/items.ts, set by
 // plugins/auth.ts's preHandler) — added once authentication existed to
@@ -31,12 +37,23 @@ export async function createItem(
   repo: ItemsRepository = itemsRepository,
   queue: ItemProcessingQueue = itemProcessingQueue
 ): Promise<CreateItemResult> {
-  const { data, error } = await repo.insertItem({
-    source_type: "text",
-    title: null,
-    extracted_text: input.text as string,
-    user_id: userId,
-  });
+  const row: NewItemRow =
+    input.source_type === "article"
+      ? {
+          source_type: "article",
+          title: null,
+          extracted_text: null,
+          source_url: input.source_url as string,
+          user_id: userId,
+        }
+      : {
+          source_type: "text",
+          title: null,
+          extracted_text: input.text as string,
+          user_id: userId,
+        };
+
+  const { data, error } = await repo.insertItem(row);
 
   if (error || !data) {
     return { ok: false, error: error ?? "Insert returned no data." };

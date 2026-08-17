@@ -19,6 +19,17 @@ export interface SummaryAndTags {
 }
 
 export interface LLMClient {
+  // Added so a caller (generateSummaryAndTags) can check availability
+  // *before* attempting a call, rather than only finding out via a thrown
+  // error — see that stage's own comment for why this distinction matters
+  // now that LLM enrichment is optional rather than required (the
+  // developer running this without a funded Anthropic API key yet;
+  // AI_MEMORY/DECISIONS.md's log entry for this change). Deliberately a
+  // separate method, not a parameter on `generateSummaryAndTags` itself —
+  // "is this configured" is a property of the client, the same way a
+  // database client's connection state would be, not something the caller
+  // should have to already know and pass in.
+  isConfigured(): boolean;
   generateSummaryAndTags(text: string): Promise<SummaryAndTags>;
 }
 
@@ -113,6 +124,15 @@ export function parseSummaryAndTagsResponse(rawText: string): SummaryAndTags {
 }
 
 export const llmClient: LLMClient = {
+  // Same truthiness check `generateSummaryAndTags` below already used
+  // before throwing — factored out here so a caller can ask the question
+  // instead of triggering (and having to catch) the throw. Whitespace-only
+  // values aren't specially handled, matching the check this replaces
+  // exactly — not a behavior change, just exposing it as its own method.
+  isConfigured() {
+    return Boolean(process.env.LLM_API_KEY);
+  },
+
   async generateSummaryAndTags(text) {
     // Checked here, at call time, not at module load — the same reasoning
     // db/supabase.ts documents for its own env check: merely importing

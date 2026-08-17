@@ -10,6 +10,22 @@ const PORT = Number(process.env.PORT ?? 4000);
 export function buildServer() {
   const app = Fastify({
     logger: true, // pino — CODING_STANDARDS.md: no console.log in committed code
+    // Fastify's own default (`@fastify/ajv-compiler`'s default-ajv-options.js)
+    // is `removeAdditional: true` — found while adding the "article" capture
+    // shape this step (adr/0011-readability-extraction-for-article-capture.md):
+    // combined with `additionalProperties: false` on a route schema, ajv
+    // silently *strips* unexpected fields from `request.body` rather than
+    // rejecting the request, even though `additionalProperties: false` reads
+    // like a hard rejection rule. This was already true for the original
+    // text-only `POST /items` schema — its own comment ("anything else in
+    // the body... is rejected, not silently dropped") was inaccurate the
+    // whole time; nothing had ever sent a request that would have exposed
+    // it before this step's `oneOf`-based validation needed genuine
+    // rejection to work at all (see routes/items.ts). `removeAdditional:
+    // false` restores the behavior every existing schema comment in this
+    // codebase already assumed: `additionalProperties: false` means 400,
+    // not a silent, sanitized 2xx.
+    ajv: { customOptions: { removeAdditional: false } },
   });
 
   // CODING_STANDARDS.md: consistent error shape { error: { code, message } }

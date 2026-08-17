@@ -1,19 +1,31 @@
 import type { Item } from "@second-brain/shared";
 
-// Row shape this phase is allowed to insert. Phase 0 scope (see
-// shared/src/types/item.ts): source_type is always "text" — url/file
-// capture lands in Phase 1 alongside the extraction pipeline.
+// Row shape this phase is allowed to insert. Two variants as of this step
+// (adr/0011-readability-extraction-for-article-capture.md): a text
+// capture, with its content already in `extracted_text`; and an article
+// (URL) capture, with `source_url` set and `extracted_text`/`title` left
+// `null` for the worker's extraction stage to fill in later. File/PDF/
+// image/audio capture remain unimplemented — not a third variant here yet.
 //
-// user_id is now required here (it wasn't before authentication existed —
+// user_id is required here (it wasn't before authentication existed —
 // see AI_MEMORY/DECISIONS.md Decision #12). The value comes from the
 // verified auth token in routes/items.ts via services/items.ts, never from
 // the request body — a client cannot set another user's id by sending one.
-export interface NewItemRow {
-  source_type: "text";
-  title: string | null;
-  extracted_text: string;
-  user_id: string;
-}
+export type NewItemRow =
+  | {
+      source_type: "text";
+      title: string | null;
+      extracted_text: string;
+      source_url?: null;
+      user_id: string;
+    }
+  | {
+      source_type: "article";
+      title: string | null;
+      extracted_text: string | null;
+      source_url: string;
+      user_id: string;
+    };
 
 export interface DbResult<T> {
   data: T | null;
@@ -50,9 +62,18 @@ export interface ItemsRepository {
 export const itemsRepository: ItemsRepository = {
   async insertItem(row) {
     const { supabase } = await import("./supabase.js");
+    // `row as any`: same "no generated Database types wired in" gap the
+    // read-side cast below already documents (Decision #9 — no ORM), but
+    // hitting it from the other direction. supabase-js's own `.insert()`
+    // typing can't cleanly resolve a *union* argument type (NewItemRow's
+    // two variants) without a generated `Database` schema to check it
+    // against — this is a TypeScript/supabase-js inference limitation,
+    // not a runtime concern; `NewItemRow`'s own definition above is what
+    // actually keeps this call honest, checked at every call site in
+    // services/items.ts that builds a row to pass in here.
     const { data, error } = await supabase
       .from("item")
-      .insert(row)
+      .insert(row as any)
       .select()
       .single();
 

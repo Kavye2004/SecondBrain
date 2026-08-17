@@ -27,12 +27,28 @@ export interface ItemContentUpdate {
   tags: string[];
 }
 
+// Added alongside this project's second real pipeline stage
+// (jobs/stages/extract-article-text.ts) — the same narrow shape as
+// ItemContentUpdate above: exactly the two fields that stage produces,
+// nothing else. `title` is nullable because Readability doesn't always
+// find one; `extracted_text` is not, because the stage itself already
+// treats "no text extracted" as a failure (see that file) rather than
+// writing an empty result.
+export interface ItemExtractionUpdate {
+  title: string | null;
+  extracted_text: string;
+}
+
 export interface ItemsRepository {
   updateItemStatus(itemId: string, status: ItemStatus): Promise<DbResult<Item>>;
   getItem(itemId: string): Promise<DbResult<Item>>;
   updateItemContent(
     itemId: string,
     content: ItemContentUpdate
+  ): Promise<DbResult<Item>>;
+  updateItemExtraction(
+    itemId: string,
+    extraction: ItemExtractionUpdate
   ): Promise<DbResult<Item>>;
 }
 
@@ -70,6 +86,21 @@ export const itemsRepository: ItemsRepository = {
     const { data, error } = await supabase
       .from("item")
       .update({ summary: content.summary, tags: content.tags })
+      .eq("id", itemId)
+      .select()
+      .single();
+
+    return { data: (data as Item) ?? null, error: error?.message ?? null };
+  },
+
+  async updateItemExtraction(itemId, extraction) {
+    const { supabase } = await import("./supabase.js");
+    const { data, error } = await supabase
+      .from("item")
+      .update({
+        title: extraction.title,
+        extracted_text: extraction.extracted_text,
+      })
       .eq("id", itemId)
       .select()
       .single();

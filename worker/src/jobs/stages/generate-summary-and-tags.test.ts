@@ -27,12 +27,18 @@ function makeRepo(overrides: Partial<ItemsRepository> = {}): ItemsRepository {
     },
     getItem: async () => ({ data: fakeItem, error: null }),
     updateItemContent: async () => ({ data: fakeItem, error: null }),
+    updateItemExtraction: async () => {
+      throw new Error(
+        "updateItemExtraction should not be called by this stage"
+      );
+    },
     ...overrides,
   };
 }
 
 function makeLLM(overrides: Partial<LLMClient> = {}): LLMClient {
   return {
+    isConfigured: () => true,
     generateSummaryAndTags: async () => ({
       summary: "A summary.",
       tags: ["notes", "productivity"],
@@ -40,6 +46,45 @@ function makeLLM(overrides: Partial<LLMClient> = {}): LLMClient {
     ...overrides,
   };
 }
+
+test("generateSummaryAndTags: skips cleanly when the LLM client isn't configured (no LLM_API_KEY) — no item fetch, no LLM call, no write, no throw", async () => {
+  let getItemCalled = false;
+  let llmCalled = false;
+  let writeCalled = false;
+
+  const repo = makeRepo({
+    getItem: async () => {
+      getItemCalled = true;
+      return { data: fakeItem, error: null };
+    },
+    updateItemContent: async () => {
+      writeCalled = true;
+      return { data: fakeItem, error: null };
+    },
+  });
+  const llm = makeLLM({
+    isConfigured: () => false,
+    generateSummaryAndTags: async () => {
+      llmCalled = true;
+      return { summary: "x", tags: [] };
+    },
+  });
+
+  // The whole point: this must resolve, not reject — an unconfigured LLM
+  // is not this item's problem, and must never fail the job. process-item.ts's
+  // loop moving on to `updateItemStatus(..., "ready")` after this resolves
+  // is what actually gets the item to "ready"; this test only needs to
+  // confirm the stage itself doesn't throw and doesn't touch anything.
+  await generateSummaryAndTags(
+    { itemId: fakeItem.id, userId: fakeItem.user_id },
+    repo,
+    llm
+  );
+
+  assert.equal(getItemCalled, false);
+  assert.equal(llmCalled, false);
+  assert.equal(writeCalled, false);
+});
 
 test("generateSummaryAndTags: happy path writes the LLM's summary and tags", async () => {
   const contentWrites: Array<{ itemId: string; content: ItemContentUpdate }> =

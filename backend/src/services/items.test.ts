@@ -57,6 +57,79 @@ test("createItem: happy path returns the inserted item, scoped to the caller's u
   }
 });
 
+test("createItem: article capture builds a row with source_url set and extracted_text/title null", async () => {
+  const fakeArticleItem: Item = {
+    ...fakeItem,
+    id: "00000000-0000-0000-0000-000000000003",
+    source_type: "article",
+    source_url: "https://example.com/blog/second-brains",
+    extracted_text: null,
+  };
+  const fakeRepo: ItemsRepository = {
+    insertItem: async (row) => {
+      assert.equal(row.source_type, "article");
+      assert.equal(row.title, null);
+      assert.equal(row.extracted_text, null);
+      if (row.source_type === "article") {
+        assert.equal(row.source_url, "https://example.com/blog/second-brains");
+      }
+      assert.equal(row.user_id, fakeUserId);
+      return { data: fakeArticleItem, error: null };
+    },
+    listItems: async () => ({ data: [], error: null }),
+  };
+
+  const result = await createItem(
+    {
+      source_type: "article",
+      source_url: "https://example.com/blog/second-brains",
+    },
+    fakeUserId,
+    fakeRepo,
+    fakeQueue
+  );
+
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.deepEqual(result.item, fakeArticleItem);
+  }
+});
+
+test("createItem: article capture enqueues a process-item job, same as text (extraction happens in the worker)", async () => {
+  const fakeArticleItem: Item = {
+    ...fakeItem,
+    id: "00000000-0000-0000-0000-000000000003",
+    source_type: "article",
+    source_url: "https://example.com/blog/second-brains",
+    extracted_text: null,
+  };
+  const fakeRepo: ItemsRepository = {
+    insertItem: async () => ({ data: fakeArticleItem, error: null }),
+    listItems: async () => ({ data: [], error: null }),
+  };
+  const enqueueCalls: unknown[] = [];
+  const trackingQueue: ItemProcessingQueue = {
+    enqueueProcessItem: async (data) => {
+      enqueueCalls.push(data);
+      return { ok: true };
+    },
+  };
+
+  await createItem(
+    {
+      source_type: "article",
+      source_url: "https://example.com/blog/second-brains",
+    },
+    fakeUserId,
+    fakeRepo,
+    trackingQueue
+  );
+
+  assert.deepEqual(enqueueCalls, [
+    { itemId: fakeArticleItem.id, userId: fakeUserId },
+  ]);
+});
+
 test("createItem: failure path surfaces the repository error", async () => {
   const fakeRepo: ItemsRepository = {
     insertItem: async () => ({ data: null, error: "connection refused" }),

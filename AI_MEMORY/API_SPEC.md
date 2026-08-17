@@ -28,18 +28,30 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
 { "error": { "code": "UNAUTHORIZED", "message": "Missing, invalid, or unauthorized credentials. Expected: Authorization: Bearer <token>." } }
 ```
 
+**Diagnosing a 401 when the token itself is genuinely valid:** the response body above is deliberately generic on the wire (see the ADR — that's on purpose, not a gap). Server-side, `backend/src/plugins/auth.ts` logs a `reason` (`missing_token` / `invalid_token` / `forbidden_user`) plus, as of August 15, 2026, the underlying `error` message when one exists — check the backend's own logs first. A `reason: "invalid_token"` with an `error` message like `"fetch failed"` means the backend's own request *to Supabase's Auth server* failed — a network/connectivity problem between the backend process and Supabase, not Supabase rejecting the token — and is typically slow (several seconds) rather than the near-instant response a genuine rejection produces. Compare that against an `error` message that's actually one of Supabase's own rejection texts (e.g., referencing an expired or malformed JWT), which returns fast. See `AI_MEMORY/PROJECT_STATE.md` → Lessons Learned for the full diagnostic account of one such case, including why `supabase.auth.getUser()`'s own SDK also prints the raw underlying error via `console.error` directly to the backend process's console on a network failure — worth checking that raw output too, not just the structured log line, since it carries more detail (e.g. the specific DNS/connection error) than what gets forwarded into the structured `error` field.
+
 **Single-user enforcement:** primarily, disable sign-ups on the Supabase project (dashboard setting, outside this repo). Optionally, set `AUTH_ALLOWED_EMAIL` in `.env` to also reject any *other* valid Supabase Auth account at the application level — see `.env.example`.
 
 ---
 
-## `POST /items` — Implemented (Phase 0, text-only — July 20, 2026; auth added August 6, 2026; enqueues processing as of August 8, 2026)
-**Purpose:** Create a new item. Phase 0 scope: text captures only — URL/file capture is Phase 1.
-**Request:** `application/json`
+## `POST /items` — Implemented (Phase 0 text-only — July 20, 2026; auth added August 6, 2026; enqueues processing as of August 8, 2026; article/URL capture added August 15, 2026)
+**Purpose:** Create a new item. Two accepted request shapes as of this step (see `adr/0011-readability-extraction-for-article-capture.md`): a text capture and an article (URL) capture. File/PDF/image/audio capture remain unimplemented.
+
+**Request (text):** `application/json`
 ```json
 { "source_type": "text", "text": "the pasted text" }
 ```
-`source_type` must be exactly `"text"`; `text` must be a non-empty string. `additionalProperties: false` — anything else in the body (including `source_url`) is rejected, not silently dropped.
-**Response (201):** the full inserted `item` row (`Item` type from `shared/`), reflecting its state *at creation* — before the worker has had a chance to run, e.g.:
+`source_type` must be exactly `"text"`; `text` must be a non-empty string.
+
+**Request (article):** `application/json`
+```json
+{ "source_type": "article", "source_url": "https://example.com/some-post" }
+```
+`source_type` must be exactly `"article"`; `source_url` must be a non-empty string. Deeper URL validation (well-formedness, http/https-only) happens in the worker's extraction stage, not here — a malformed or unreachable URL is a *processing failure* (item created, then marked `"failed"`), the same as any other pipeline failure, not a `400` at capture time. See `adr/0011`'s Decision for why that split is deliberate.
+
+**Mutual exclusivity, both directions:** each shape is validated as its own closed schema (`oneOf`, each branch `additionalProperties: false`) — sending `source_url` alongside `source_type: "text"`, or `text` alongside `source_type: "article"`, matches neither shape and is rejected with `400`, not silently merged or partially accepted. This — and the original single-shape schema's own `additionalProperties: false` — genuinely rejects unexpected fields with `400` as of this step; **before this step, it did not** (see the note on the `removeAdditional` fix, below) — this section's own wording used to claim behavior that wasn't actually true.
+
+**Response (201):** the full inserted `item` row (`Item` type from `shared/`), reflecting its state *at creation* — before the worker has had a chance to run. Text example:
 ```json
 {
   "id": "…", "user_id": "…", "source_type": "text",
@@ -48,12 +60,23 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
   "project_id": null, "created_at": "2026-08-08T…", "status": "processing"
 }
 ```
-`user_id` is the authenticated caller's Supabase Auth id (see Authentication, above) — taken from the verified token, never from the request body. `status` starts at `"processing"` and, per Decision #13, immediately gets enqueued to `worker/` for processing. As of Decision #14 (August 12, 2026), the worker's pipeline now does real work before flipping `status` to `"ready"`: it calls an LLM to fill in `summary` and `tags` (see `adr/0010-llm-provider-for-tagging-and-summarization.md`) — so a `GET /items` call shortly after creation should show a non-null `summary` and a non-empty `tags` array once `status` is `"ready"`, not just an empty pipeline having run. `title` and `project_id` are **not** filled in by this stage and stay `null` — see that ADR for why (no title-generation or category-suggestion logic exists yet). Extraction, OCR, transcription, and embedding are still future Phase 1 steps.
+Article example — note `extracted_text` and `title` both start `null`; the worker's extraction stage fills them in, same as `summary`/`tags` get filled in later for every item type:
+```json
+{
+  "id": "…", "user_id": "…", "source_type": "article",
+  "source_url": "https://example.com/some-post", "raw_file_ref": null, "title": null,
+  "extracted_text": null, "summary": null, "tags": [],
+  "project_id": null, "created_at": "2026-08-15T…", "status": "processing"
+}
+```
+`user_id` is the authenticated caller's Supabase Auth id (see Authentication, above) — taken from the verified token, never from the request body. `status` starts at `"processing"` and, per Decision #13, immediately gets enqueued to `worker/` for processing. As of Decision #15 (August 15, 2026), an article item gets `extracted_text`/`title` filled in first, by fetching `source_url` and running it through a readability parser (`adr/0011-readability-extraction-for-article-capture.md`) — this always runs, independent of any LLM credentials. As of Decision #14 (August 12, 2026) and Decision #16 (August 17, 2026: LLM enrichment made optional), the worker's pipeline *additionally* calls an LLM to fill in `summary` and `tags` (`adr/0010-llm-provider-for-tagging-and-summarization.md`) **only if `LLM_API_KEY` is configured** — if it isn't, that step is silently skipped (no error, no failed item) and `summary`/`tags` stay `null`/`[]`. So a `GET /items` call on an article item, once `status` is `"ready"`, should always show non-null `extracted_text` and `title` (if the page had a detectable one) — but `summary`/`tags` are only populated if the deployment has a funded Anthropic key; otherwise they remain empty *by design*, not as a sign of failure. `project_id` is **not** filled in by any stage — see `adr/0010` for why (no category-suggestion logic exists yet). Text items never get a `title` (not requested by FR-11 for that source type). Extraction currently only runs a plain `fetch` against `source_url` — pages whose readable content is built client-side with JavaScript won't extract well; see `adr/0011`'s Tradeoffs. OCR, transcription, and embedding are still future Phase 1 steps.
+
+**A real, pre-existing validation bug found and fixed this step, not specific to article capture:** Fastify's default ajv option `removeAdditional: true` was silently *stripping* fields `additionalProperties: false` was supposed to reject, rather than returning `400` for them — true since this endpoint's original Phase 0 text-only schema, never previously exercised by a request that would expose it (nothing had ever sent `text` capture with an extra field before this step's own testing tried it). Fixed by setting `removeAdditional: false` on the Fastify instance (`backend/src/index.ts`). Before this fix, e.g. `{ "source_type": "text", "text": "hello", "source_url": "https://sneaky.example.com" }` would have silently had `source_url` stripped and still returned `201` — not the `400` this document, and the route's own code comment, had always claimed. See `AI_MEMORY/CHANGELOG.md` for the full account of how this was found.
 
 **Enqueue failure never fails this request** (PRD Section 9 — never lose the raw captured item): if the processing job fails to enqueue, this still returns `201` with the item exactly as shown above; the failure is logged server-side only (`backend/src/routes/items.ts`), not surfaced in the response. There is currently no client-visible way to tell that this happened — the item is simply left at `status: "processing"` indefinitely (see `DATABASE_SCHEMA.md` → Known Limitations on the not-yet-built reconciliation sweep for exactly this case).
 **Validation:** Fastify JSON Schema on the route (`backend/src/routes/items.ts`) — no separate validation library. See Decision #11. Auth runs as a `preHandler`, which Fastify executes *after* schema validation — so a request with both a missing/invalid body and no `Authorization` header gets `400`, not `401`. Accepted default for a single-developer local tool; see `adr/0008-single-user-authentication.md`.
 **Auth:** Required — see Authentication, above.
-**Possible Errors:** `400` (schema validation — missing `text`, `source_type` other than `"text"`, or an unexpected field), `401` (missing/invalid/unauthorized credentials — see Authentication, above), `500` (`{ "error": { "code": "DB_ERROR", "message": "Failed to create item." } }` — DB error, logged server-side, not exposed to the client).
+**Possible Errors:** `400` (schema validation — missing `text`/`source_url` for the given `source_type`, `source_type` other than `"text"`/`"article"`, or mixing fields across the two shapes), `401` (missing/invalid/unauthorized credentials — see Authentication, above), `500` (`{ "error": { "code": "DB_ERROR", "message": "Failed to create item." } }` — DB error, logged server-side, not exposed to the client).
 **Status Codes:** `201` created, `400` invalid body, `401` unauthenticated, `500` DB failure.
 
 ## `GET /items` — Implemented (Phase 0 — July 20, 2026; auth added August 6, 2026)

@@ -1,0 +1,101 @@
+import type { FastifyInstance } from "fastify";
+import type { CreateItemInput } from "@second-brain/shared";
+import { createItem, listItems } from "../services/items.js";
+import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
+
+// Module-level, not created fresh per request: `createAuthPreHandler()`
+// with no arguments just wires up the real `authenticateRequest` once.
+// Production registration (index.ts's `app.register(itemsRoute)`, no
+// options) always gets this. Tests override it via `deps.authenticate`.
+const defaultAuthenticate = createAuthPreHandler();
+
+// Phase 0 scope (shared/src/types/item.ts): only text captures are
+// accepted by POST /items. `source_type` is restricted to the literal
+// "text" here — url/file support, and the fields that go with it
+// (source_url, raw_file_ref), land in Phase 1 alongside the extraction
+// pipeline. additionalProperties: false rejects anything not explicitly
+// listed (e.g. sending source_url alongside source_type: "text") rather
+// than silently ignoring it.
+const createItemBodySchema = {
+  type: "object",
+  required: ["source_type", "text"],
+  additionalProperties: false,
+  properties: {
+    source_type: { const: "text" },
+    text: { type: "string", minLength: 1 },
+  },
+} as const;
+
+// Injectable service functions, defaulting to the real ones. Fastify passes
+// its second plugin argument through from `app.register(itemsRoute, opts)`;
+// index.ts calls `app.register(itemsRoute)` with no options, so production
+// always gets the real `createItem`/`listItems` (which in turn default to
+// the real, Supabase-backed repository — see services/items.ts). Tests can
+// register with fakes instead, exercising schema validation and
+// status/response mapping without a live database.
+export interface ItemsRouteDeps {
+  createItem: typeof createItem;
+  listItems: typeof listItems;
+  authenticate: AuthPreHandler;
+}
+
+export async function itemsRoute(
+  app: FastifyInstance,
+  deps: Partial<ItemsRouteDeps> = {}
+) {
+  const create = deps.createItem ?? createItem;
+  const list = deps.listItems ?? listItems;
+  const authenticate = deps.authenticate ?? defaultAuthenticate;
+
+  app.post<{ Body: CreateItemInput }>(
+    "/items",
+    { schema: { body: createItemBodySchema }, preHandler: authenticate },
+    async (request, reply) => {
+      // Non-null assertion is safe here: `authenticate` either sets
+      // `request.user` and lets the handler run, or replies 401 itself and
+      // returns before Fastify ever invokes this handler (see
+      // plugins/auth.ts). There is no path to this line with `user` unset.
+      const result = await create(request.body, request.user!.id);
+
+      if (!result.ok) {
+        // CODING_STANDARDS.md Error Handling Rules: never swallow an
+        // error silently — logged with full context, user gets a generic
+        // message (the DB error string may contain internal detail).
+        request.log.error({ err: result.error }, "Failed to create item");
+        return reply.code(500).send({
+          error: { code: "DB_ERROR", message: "Failed to create item." },
+        });
+      }
+
+      if (result.enqueueError) {
+        // The item itself was created fine (see services/items.ts's
+        // reasoning) — only the processing job failed to enqueue. Still a
+        // 201, still the created item; this is visibility for the
+        // developer, not a client-facing failure.
+        request.log.error(
+          { err: result.enqueueError, itemId: result.item.id },
+          "Item created but failed to enqueue for processing"
+        );
+      }
+
+      return reply.code(201).send(result.item);
+    }
+  );
+
+  app.get(
+    "/items",
+    { preHandler: authenticate },
+    async (request, reply) => {
+      const result = await list(request.user!.id);
+
+      if (!result.ok) {
+        request.log.error({ err: result.error }, "Failed to list items");
+        return reply.code(500).send({
+          error: { code: "DB_ERROR", message: "Failed to list items." },
+        });
+      }
+
+      return reply.send(result.items);
+    }
+  );
+}

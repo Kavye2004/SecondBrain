@@ -35,8 +35,15 @@ const fakeAuthenticate: AuthPreHandler = async (request) => {
 // Minimal server: just the items plugin, not the full app (so these tests
 // stay focused on items.ts's own behavior, and don't need index.ts's error
 // handler for anything except what Fastify sets up by default).
+// `ajv.customOptions.removeAdditional: false` matches index.ts's own
+// `buildServer()` — Fastify's default (`removeAdditional: true`) silently
+// strips fields `additionalProperties: false` was supposed to reject
+// instead of rejecting the request; see index.ts's comment for the full
+// story of how this step's own tests caught that. Without this override
+// here too, these tests would validate against a differently-configured
+// ajv instance than the one that actually runs in production.
 function buildTestApp(deps: Parameters<typeof itemsRoute>[1] = {}) {
-  const app = Fastify();
+  const app = Fastify({ ajv: { customOptions: { removeAdditional: false } } });
   app.register(itemsRoute, deps);
   return app;
 }
@@ -53,15 +60,91 @@ test("POST /items: missing text returns 400", async () => {
   await app.close();
 });
 
-test("POST /items: source_type other than 'text' returns 400 (Phase 0 restriction)", async () => {
+test("POST /items: source_type other than 'text' or 'article' returns 400 (unsupported source type)", async () => {
   const app = buildTestApp({ authenticate: fakeAuthenticate });
   const response = await app.inject({
     method: "POST",
     url: "/items",
-    payload: { source_type: "url", text: "hello" },
+    payload: { source_type: "pdf", text: "hello" },
   });
 
   assert.equal(response.statusCode, 400);
+  await app.close();
+});
+
+test("POST /items: article capture missing source_url returns 400", async () => {
+  const app = buildTestApp({ authenticate: fakeAuthenticate });
+  const response = await app.inject({
+    method: "POST",
+    url: "/items",
+    payload: { source_type: "article" },
+  });
+
+  assert.equal(response.statusCode, 400);
+  await app.close();
+});
+
+test("POST /items: mixing 'text' source_type with a source_url field returns 400 (matches neither shape)", async () => {
+  const app = buildTestApp({ authenticate: fakeAuthenticate });
+  const response = await app.inject({
+    method: "POST",
+    url: "/items",
+    payload: {
+      source_type: "text",
+      text: "hello",
+      source_url: "https://example.com",
+    },
+  });
+
+  assert.equal(response.statusCode, 400);
+  await app.close();
+});
+
+test("POST /items: mixing 'article' source_type with a text field returns 400 (matches neither shape)", async () => {
+  const app = buildTestApp({ authenticate: fakeAuthenticate });
+  const response = await app.inject({
+    method: "POST",
+    url: "/items",
+    payload: {
+      source_type: "article",
+      source_url: "https://example.com",
+      text: "hello",
+    },
+  });
+
+  assert.equal(response.statusCode, 400);
+  await app.close();
+});
+
+test("POST /items: article capture happy path returns 201 with the created item", async () => {
+  const fakeArticleItem: Item = {
+    ...fakeItem,
+    id: "00000000-0000-0000-0000-000000000003",
+    source_type: "article",
+    source_url: "https://example.com/blog/second-brains",
+    extracted_text: null,
+  };
+  const app = buildTestApp({
+    authenticate: fakeAuthenticate,
+    createItem: async (input, userId) => {
+      assert.equal(input.source_type, "article");
+      assert.equal(input.source_url, "https://example.com/blog/second-brains");
+      assert.equal(userId, fakeUserId);
+      return { ok: true, item: fakeArticleItem };
+    },
+  });
+
+  const response = await app.inject({
+    method: "POST",
+    url: "/items",
+    payload: {
+      source_type: "article",
+      source_url: "https://example.com/blog/second-brains",
+    },
+  });
+
+  assert.equal(response.statusCode, 201);
+  assert.deepEqual(response.json(), fakeArticleItem);
   await app.close();
 });
 

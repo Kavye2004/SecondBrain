@@ -1,0 +1,230 @@
+# ARCHITECTURE.md — Second Brain
+
+> Complete architecture reference. Update whenever an architectural decision is made — cross-reference `DECISIONS.md` for the *why* behind each choice.
+
+---
+
+## 1. High-Level System Diagram
+
+```
+┌─────────────┐      ┌──────────────────┐      ┌───────────────────┐
+│  Frontend    │─────▶│   API Backend     │─────▶│  Processing Queue  │
+│ (Web/PWA)    │      │ (auth, CRUD,      │      │  (async workers)   │
+│              │◀─────│  chat orchestr.)  │◀─────│                    │
+└─────────────┘      └──────────────────┘      └───────────────────┘
+                              │                          │
+                 ┌────────────┼────────────┐      ┌──────┴───────┐
+                 ▼            ▼            ▼      ▼              ▼
+          ┌───────────┐ ┌───────────┐ ┌────────┐ ┌─────────┐ ┌──────────┐
+          │ Postgres  │ │ Vector DB │ │ Object │ │Transcribe│ │  LLM API │
+          │ (metadata)│ │(embeddings)│ │ Storage│ │ Service  │ │(chat/tag)│
+          └───────────┘ └───────────┘ └────────┘ └─────────┘ └──────────┘
+```
+
+Full narrative walkthrough (capture flow, chat/RAG flow) lives in the PRD, Section 10 — don't duplicate it here; link to it and only restate parts that change during implementation.
+
+## 2. Folder Structure
+
+**Status: CONFIRMED (July 18, 2026); tree re-verified against the actual repository (July 20, 2026 — see `CHANGELOG.md`).** Supersedes the earlier `src/backend` + `src/frontend` + `docs/`-as-memory proposal. The repo already had top-level service folders scaffolded (`.gitkeep` only) before the stack decision — that layout is adopted as-is because it already matches the PRD's Section 10 architecture (frontend / API backend / processing queue as distinct components) better than the original proposal did. `docs/` is reserved for human-facing/product documentation, separate from `AI_MEMORY/` (this assistant's working memory).
+
+```
+SecondBrain/
+├── .meta/                  # governance: how an AI assistant and the developer work together (not the product) — see .meta/README.md
+│   ├── README.md
+│   ├── CLAUDE_WORKFLOW.md
+│   └── PROJECT_PRINCIPLES.md
+├── AI_MEMORY/              # this assistant's working memory (source of truth for "where things stand")
+│   ├── PROJECT_STATE.md
+│   ├── ARCHITECTURE.md          (this file)
+│   ├── CODING_STANDARDS.md
+│   ├── API_SPEC.md
+│   ├── DATABASE_SCHEMA.md
+│   ├── TASK_CONTEXT.md
+│   ├── DECISIONS.md
+│   ├── HANDOVER.md
+│   └── CHANGELOG.md
+├── PRD/
+│   └── second-brain-app-PRD.md
+├── adr/                    # Architecture Decision Records — the full write-up for decisions substantial enough to warrant one; see adr/README.md
+│   ├── README.md
+│   ├── TEMPLATE.md
+│   ├── 0001-use-monorepo.md
+│   ├── 0002-api-first-architecture.md
+│   ├── 0003-fastify-backend.md
+│   ├── 0004-nextjs-frontend.md
+│   ├── 0005-typescript-everywhere.md
+│   ├── 0006-npm-workspaces.md
+│   └── 0007-documentation-driven-development.md
+├── BOOK/                   # the STEPS.md textbook, one volume per topic
+│   ├── TABLE_OF_CONTENTS.md
+│   └── Volume_01_Foundation.md, Volume_02_Frontend.md, ... (underscore-separated, written incrementally)
+├── frontend/                # Next.js app (App Router) + Tailwind + PWA manifest
+├── backend/                 # Fastify API: routing, services, data access, queue *production* — no job processing here
+│   └── src/
+│       ├── index.ts          # server entrypoint (buildServer + listen)
+│       ├── config/            # load-env.ts (repo-root .env resolution, npm-workspace-cwd-safe)
+│       ├── routes/
+│       ├── services/
+│       ├── db/               # Supabase client, query helpers
+│       ├── plugins/          # Fastify plugins (auth, error handling, etc.)
+│       └── queue/             # BullMQ *producer* — enqueues jobs, never processes them (Decision #13)
+├── worker/                   # BullMQ background workers: extraction, OCR, transcription, tagging, embedding
+│   └── src/
+│       ├── index.ts          # worker entrypoint (starts the BullMQ Worker, graceful shutdown)
+│       ├── config/            # load-env.ts — worker's own copy, same fix as backend's, see Section 7
+│       ├── db/               # worker's own Supabase client + narrow items repository (status + content updates)
+│       ├── llm/               # AI provider integration (llm/client.ts) — see Section 6
+│       ├── queue/             # BullMQ *consumer* — registers the Worker, wires jobs/ as the processor
+│       └── jobs/               # the actual per-job business logic — this is what's unit-tested
+│           ├── process-item.ts   # orchestration: runs PIPELINE_STAGES in order, handles success/failure
+│           ├── types.ts          # the Stage type, split out to avoid a circular import with stages/
+│           └── stages/            # one file per pipeline stage (e.g. generate-summary-and-tags.ts)
+├── database/                 # SQL migrations (Supabase CLI), seed scripts
+├── shared/                   # TypeScript types/interfaces shared between frontend, backend, worker — types only, no runtime code (Decision #13)
+├── tests/                    # cross-cutting integration tests (unit tests live next to their code per CODING_STANDARDS.md)
+├── assets/                   # static assets not served by the frontend build (logos, design source files)
+└── docs/                     # human-facing docs (reserved, empty for now — not the assistant's memory)
+```
+
+`scripts/` (one-off dev/ops scripts — db reset, local seed data, etc.) is referenced in earlier planning but doesn't exist in the repository yet, with not even a placeholder — removed from the tree above rather than left as a stale entry. Add it (with a `.gitkeep` if it starts out empty) the first time an actual dev/ops script is written; until then this note is the only record of the intent.
+
+`backend/src/services/`, `backend/src/plugins/`, and `backend/src/queue/` all now have real files (items/auth business logic, the auth preHandler, and the item-processing queue producer, respectively) — the original note here (explaining why these appeared in the tree while still empty) no longer applies and has been removed as part of this update, rather than left describing a state that's no longer true.
+
+## 3. Component Hierarchy (frontend)
+Not yet designed — fill in once Phase 1 (capture UI) begins.
+
+## 4. Backend Architecture
+Not yet designed — fill in once the stack is confirmed. Should cover: routing layer, service layer, data access layer, background worker separation.
+
+## 5. Database Architecture
+See `DATABASE_SCHEMA.md` for the entity model (Item, Embedding, Project, ChatSession, ChatMessage — as defined in PRD Section 11).
+
+## 6. AI Pipeline
+Capture → extraction (readability/OCR/transcription) → LLM tagging & summarization → embedding → vector store, as defined in PRD Sections 8.2 and 10.
+
+**LLM tagging & summarization: confirmed and implemented (Decision #14; full reasoning in `adr/0010-llm-provider-for-tagging-and-summarization.md`).** The first real `PIPELINE_STAGES` entry (`worker/src/jobs/stages/generate-summary-and-tags.ts`) calls the Anthropic Messages API directly over HTTP (`worker/src/llm/client.ts`, no SDK dependency) to generate FR-11(a)/(b)'s summary and tags for every item with `extracted_text`. Default model `claude-haiku-4-5-20251001`, overridable via `LLM_MODEL`. Input truncated to 12,000 characters (cost control, PRD Section 17). FR-11(c) (suggested category/project) is **not implemented** — no `project` table exists yet (Phase 2, PRD Section 16) — and no title is generated (not requested by FR-11).
+
+**Extraction, OCR, transcription, embedding: still not built.** Each remains a future `PIPELINE_STAGES` entry, in that order, per PRD Section 8.2. Text captures need no extraction stage — the text *is* the content — so the summary/tagging stage above already runs against real content for every item Phase 1 can currently create.
+
+## 7. Queue System
+**Confirmed and implemented (Decision #13; full reasoning in `adr/0009-capture-pipeline-job-architecture.md`).** BullMQ (Redis-backed), following from Decision #5 (Node/Fastify backend). Workers live in `worker/`, separate from `backend/`, so the API process never blocks on processing — enqueue-and-return-instantly, per PRD Section 15's capture-must-feel-instant guideline.
+
+**One queue, one job type, one job per item:**
+```
+Queue name:  "item-processing"   (QueueName, shared/src/types/job.ts)
+Job type:    "process-item"       (JobType, shared/src/types/job.ts)
+Job payload: { itemId: string; userId: string }   (ProcessItemJobData)
+```
+
+```
+backend/src/services/items.ts (createItem)
+        │  insert succeeds
+        ▼
+backend/src/queue/item-processing.ts
+        │  queue.add("process-item", { itemId, userId })
+        ▼
+        Redis ("item-processing" queue)
+        ▼
+worker/src/queue/item-processing.ts
+        │  BullMQ Worker picks up the job
+        ▼
+worker/src/jobs/process-item.ts (processItemJob)
+        │  runs PIPELINE_STAGES in order (one real stage today — see Section 6)
+        ▼
+        item.status = "ready"  (or "failed", if any stage/write throws)
+```
+
+**Where a future stage plugs in:** `worker/src/jobs/process-item.ts`'s `PIPELINE_STAGES` array — `generateSummaryAndTags` (Section 6) is the first entry, added exactly as this section originally anticipated: an ordinary async function, in its own file under `jobs/stages/`, pushed onto the array, with no change to the orchestration loop around it. Extraction, OCR, transcription, and embedding remain future entries, in that order.
+
+`processItemJob` also takes an optional third `stages` parameter, defaulted to `PIPELINE_STAGES` — added in the same step as the first real stage, so `process-item.test.ts` can test the orchestration loop itself (ordering, failure handling) against fake stages, independent of whatever a real stage's own real dependencies (a live LLM API, a live database) would do. Each real stage is unit-tested separately, against its own fakes — see `worker/src/jobs/stages/generate-summary-and-tags.test.ts`.
+
+**Reliability (PRD Section 9 — "should be retryable, not silently dropped"):** an enqueue failure never fails the item's creation (`POST /items` still returns `201`; see `API_SPEC.md`). A processing failure sets `item.status = "failed"` and is separately recorded as a failed job by BullMQ itself (`attempts: 3`, exponential backoff — see the ADR's Tradeoffs for why this is a conservative, untested-against-real-failure-modes default). Not yet built: a reconciliation sweep for items that get stuck at `status: "processing"` because their job was lost entirely — see `DATABASE_SCHEMA.md`'s Known Limitations.
+
+**Package independence:** `backend/` and `worker/` do not import each other's code. Each has its own Supabase client (`db/supabase.ts`) and its own copy of the repo-root `.env` loading fix (`config/load-env.ts`) — deliberate duplication, not an oversight; see the ADR's Consequences.
+
+## 8. Authentication Flow
+**Confirmed** (Decision #12; full reasoning in `adr/0008-single-user-authentication.md`). Supabase Auth, bearer tokens, verified server-side — no JWT secret, no session cookies, no backend-owned login endpoint.
+
+```
+Client                          This backend                    Supabase Auth
+  |                                   |                                |
+  | 1. sign in directly against      |                                |
+  |    Supabase (dashboard today;    |                                |
+  |    supabase-js from the          |                                |
+  |    frontend once Phase 1 exists) |                                |
+  |---------------------------------------------------------------->  |
+  |                                   |                                |
+  |                    <---- access_token (JWT) --------------------- |
+  |                                   |                                |
+  | 2. POST/GET /items                |                                |
+  |    Authorization: Bearer <token> |                                |
+  |---------------------------------->|                                |
+  |                                   | 3. supabase.auth.getUser(token)|
+  |                                   |------------------------------->|
+  |                                   |     <---- { id, email } -------|
+  |                                   |                                |
+  |                                   | 4. request.user = { id, email }|
+  |                                   |    route handler runs,         |
+  |                                   |    scoped to request.user.id   |
+  |    <---- 200/201 + JSON ----------|                                |
+```
+
+If step 1 is skipped (no header) or step 3 fails (invalid/expired token, or
+the account doesn't match `AUTH_ALLOWED_EMAIL` when that's set), step 4
+never happens — the client gets `401 UNAUTHORIZED` before any route handler
+or database query runs.
+
+**Layering** (mirrors items — see Decision #11 and Section 10, below):
+- `backend/src/db/auth.ts` — the only file that calls
+  `supabase.auth.getUser()`. Exposes one narrow method, `verifyToken`.
+- `backend/src/services/auth.ts` — bearer-token extraction plus the
+  single-user allowlist check (`AUTH_ALLOWED_EMAIL`). No Fastify types here.
+- `backend/src/plugins/auth.ts` — the Fastify-facing preHandler
+  (`createAuthPreHandler`) that routes register. Sets `request.user` or
+  replies 401. This is the file `ARCHITECTURE.md` Section 2 and
+  [ADR-0003](../adr/0003-fastify-backend.md) both anticipated when they
+  described `plugins/` as being for "auth, error handling, etc." once
+  something actually landed there.
+
+**Protected today:** `POST /items`, `GET /items` (both via
+`preHandler: authenticate` in `routes/items.ts`). **Not protected, and
+shouldn't be:** `GET /health` — a liveness check that itself requires
+credentials defeats its own purpose.
+
+**Getting a token without a frontend yet** (Phase 0 has no login UI):
+either the Supabase dashboard (Authentication → Users), or a direct call to
+Supabase's own `/auth/v1/token?grant_type=password` endpoint. See this
+step's Manual Tests in `AI_MEMORY/HANDOVER.md` for exact commands.
+
+## 9. API Flow / Deployment Architecture
+See `API_SPEC.md` and PRD Section 13 for the initial endpoint list. **Confirmed:** Supabase hosts Postgres (+pgvector) + Auth + Object Storage (Decision #4). Frontend deployment target (Vercel) and worker hosting (Railway/Render/Fly.io) are deferred — not needed until Phase 1+ when there's something to deploy; Phase 0 runs entirely locally.
+
+## 10. Design Patterns Used
+
+**Repository pattern** (Decision #11) — every backend feature that touches
+the database splits into three layers: `db/` (a narrow repository
+interface plus a real Supabase-backed implementation, with `supabase.ts`
+imported dynamically inside each method rather than statically at the top
+of the file), `services/` (business logic, with the repository injected as
+a parameter that defaults to the real one), and `routes/` (thin Fastify
+routing, with the service functions injected the same way as a plugin
+option). First introduced for items (`db/items.ts` / `services/items.ts` /
+`routes/items.ts`); auth follows the identical shape (`db/auth.ts` /
+`services/auth.ts` / `plugins/auth.ts`). The payoff: every layer above the
+real Supabase call can be unit-tested with a plain fake object — no live
+database, no experimental Node mocking flags — which is what lets
+`npm test` stay fast and credential-free per `CODING_STANDARDS.md`'s
+Testing Standards.
+
+**Fastify preHandler for cross-cutting route concerns** — authentication
+is implemented as an injectable `preHandler` (`plugins/auth.ts`'s
+`createAuthPreHandler`), not as route-handler-body logic repeated in every
+protected route. Any future cross-cutting concern that needs to run before
+a handler and can short-circuit the response (rate limiting, request
+logging enrichment) fits the same shape.
+
+Worker/queue pattern for async processing: not yet introduced (Phase 1,
+per Section 7 above).
+
+## 11. Reasons for Architectural Decisions
+Don't duplicate here — every decision with its reasoning belongs in `DECISIONS.md` (fast, chronological log) and, for decisions substantial enough to warrant one, a full standalone record in `adr/` (see `adr/README.md` for which decisions qualify). This file describes *what* the architecture is; `DECISIONS.md` and `adr/` explain *why*.

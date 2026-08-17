@@ -2,6 +2,9 @@ import type { ProcessItemJobData } from "@second-brain/shared";
 import type { Stage } from "../types.js";
 import { itemsRepository, type ItemsRepository } from "../../db/items.js";
 import { llmClient, type LLMClient } from "../../llm/client.js";
+import pino from "pino";
+
+const logger = pino({ name: "worker:generate-summary-and-tags" });
 
 // The first real entry in PIPELINE_STAGES (process-item.ts) — see that
 // file's comment and adr/0009-capture-pipeline-job-architecture.md for how
@@ -22,6 +25,22 @@ import { llmClient, type LLMClient } from "../../llm/client.js";
 // See TASK_CONTEXT.md's Known Issues for both, tracked explicitly rather
 // than silently done.
 //
+// LLM enrichment is OPTIONAL, not required (AI_MEMORY/DECISIONS.md — the
+// developer running this without a funded Anthropic API key yet, expected
+// to remain the case for an extended period). Everything upstream of this
+// stage — capture, article extraction — must keep working with zero LLM
+// credentials configured; this stage is where that boundary is enforced.
+// When `LLM_API_KEY` isn't set, this is a clean no-op: the item still
+// reaches `status: "ready"` (process-item.ts's loop just moves on to
+// "nothing left to run, mark ready" — nothing about that orchestration
+// needed to change), with `title`/`extracted_text` intact from whatever
+// ran before this stage, and `summary`/`tags` left in their existing
+// empty/null state. This is genuinely different from every other failure
+// this stage can hit (a missing item, a write failure, a bad LLM
+// response) — those are real problems with *this specific item* and
+// correctly fail the job; an absent API key is a standing fact about the
+// deployment, true for every item, and not this item's fault.
+//
 // `repo` and `llm` are optional, defaulted to the real implementations —
 // the same DI shape every service/route/other stage in this codebase
 // uses (CODING_STANDARDS.md Testability / Dependency Injection) — so this
@@ -33,6 +52,21 @@ export async function generateSummaryAndTags(
   repo: ItemsRepository = itemsRepository,
   llm: LLMClient = llmClient
 ): Promise<void> {
+  // Checked first, before even fetching the item — if there's no LLM to
+  // call, the outcome is the same no-op regardless of what state the item
+  // is in, so there's nothing worth a database read to find out. Every
+  // other guard below (item not found, already summarized, no text yet)
+  // stays exactly as it was; this is a new, separate, earlier check, not
+  // a replacement for any of them.
+  if (!llm.isConfigured()) {
+    logger.info(
+      { itemId: data.itemId },
+      "LLM enrichment skipped: LLM_API_KEY is not configured. " +
+        "Item will still reach status \"ready\" with summary/tags left empty."
+    );
+    return;
+  }
+
   // Re-fetches the item fresh from the DB rather than trusting anything
   // beyond itemId/userId from the job payload — ProcessItemJobData's own
   // comment (shared/src/types/job.ts) says why: never act on a stale

@@ -44,7 +44,28 @@ export function createAuthPreHandler(
     // this response distinguishes the three failure reasons from each
     // other on the wire; that distinction exists for server-side logging
     // and for this preHandler's own tests, not for the client.
-    request.log.warn({ reason: result.reason }, "Authentication failed");
+    //
+    // `result.error`, when present, is included in the log line — added
+    // after a manual-validation session (see AI_MEMORY/CHANGELOG.md, the
+    // entry investigating a slow-then-401 report) where this line's
+    // previous form (just `{ reason: result.reason }`) made it impossible
+    // to tell, from the server's own log, whether a given `invalid_token`
+    // meant "Supabase said this token is invalid/expired" or "the request
+    // to Supabase's Auth server itself failed" (a network/connectivity
+    // problem — db/auth.ts's `verifyToken` surfaces whatever message
+    // `supabase.auth.getUser()` returns either way, and those two cases
+    // produce very different messages: Supabase's own rejection text
+    // versus something like "fetch failed" from a connection that never
+    // completed). Both cases were being logged identically as `reason:
+    // "invalid_token"` with no way to tell them apart without reproducing
+    // the request outside this backend. This doesn't change what gets
+    // sent to the client (still the same generic 401 body, on purpose —
+    // see the comment above) or how any failure is classified — only what
+    // ends up in this backend's own logs.
+    request.log.warn(
+      { reason: result.reason, ...(result.error ? { error: result.error } : {}) },
+      "Authentication failed"
+    );
     reply.code(401).send({
       error: {
         code: "UNAUTHORIZED",

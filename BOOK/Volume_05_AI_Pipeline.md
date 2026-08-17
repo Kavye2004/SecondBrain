@@ -264,3 +264,284 @@ to make room for it. What *did* change was one new parameter
 (`processItemJob`'s `stages` argument, Section 5.3's testing story
 depends on it) — a small, deliberate adaptation, not a redesign, and one
 worth naming rather than leaving implicit.
+
+---
+
+## 5.9 The Second Stage Arrives, and the First One Doesn't Notice
+
+Section 5.1 promised something specific: that extraction and tagging would
+turn out to be separable, and that once a real source type existed to
+extract *from*, adding an extraction stage would mean writing one more file
+and pushing it onto `PIPELINE_STAGES` — nothing more. This section is that
+promise getting tested for real, not just asserted.
+
+`worker/src/jobs/stages/extract-article-text.ts` is the second real entry
+in the array, and it runs *first*:
+
+```typescript
+export const PIPELINE_STAGES: Stage[] = [
+  extractArticleText,
+  generateSummaryAndTags,
+];
+```
+
+The interesting part isn't the new file — it's the file that *didn't
+change*. `generateSummaryAndTags` (Section 5.1 onward) already had exactly
+the check this composition needed, written for a completely different
+reason months earlier: it re-fetches the item fresh from the database and
+no-ops if `extracted_text` isn't there yet. That check existed to guard
+against a text item somehow reaching this stage before its content was
+set — an edge case that, at the time, could never actually happen (text
+items get their `extracted_text` at creation). Now it does something it
+was never written for: it's the exact mechanism that lets a brand-new
+source type slot into the pipeline months later, without anyone opening
+`generate-summary-and-tags.ts` to teach it about "article" items at all.
+That stage still has no idea articles exist. It just knows how to wait for
+text, and text is what it gets, eventually, whichever stage put it there.
+
+This is worth sitting with, because it's easy to build a defensive check
+like that and never learn whether the defense was actually load-bearing.
+Here, it was — not by design foresight exactly, but by the shape of the
+architecture making the "right" defensive check also the "necessary"
+compositional one. `adr/0009`'s original bet (stages are ordinary
+functions, pushed onto an array, and the array's *order* is the entire
+coordination mechanism between them) held up under its first real test
+with an actual ordering dependency between two stages.
+
+## 5.10 Why Extraction Needed a Real Library, and the LLM Client Didn't
+
+Section 5.4 explained, at some length, why the LLM client calls Anthropic's
+API directly rather than pulling in the official SDK — the task was one
+simple request/response call, and a whole SDK would have been solving
+problems this codebase didn't have yet. It would be easy to walk into this
+chapter assuming the same instinct applies here: avoid the dependency,
+write a simpler version by hand. It doesn't, and the reason why is worth
+being precise about, because "prefer fewer dependencies" is a real
+principle this project follows — right up until the point where the thing
+being avoided *is* the actual work being asked for.
+
+FR-7 doesn't say "get some text off the page." It says "extract clean text
+(strip ads/nav) using a readability-style parser." That's not incidental
+plumbing around a simple task — figuring out which part of an arbitrary
+web page is the article, and which part is navigation, a related-posts
+widget, a comment section, or a newsletter signup footer, is a genuinely
+hard problem with no clean shortcut. A regex-based stripper, or a naive
+"grab the biggest `<div>`" heuristic, wouldn't be a smaller version of
+FR-7 — it would be a different, much worse feature that happens to share
+a name with it, silently failing at the one thing the requirement actually
+asks for while looking, at a glance, like it's done.
+
+So `worker/src/extraction/article-extractor.ts` reaches for Mozilla's own
+Readability library — not a random third-party package, but the literal
+engine behind Firefox's Reader Mode, maintained by the organization that
+also maintains the browser it ships in. It needs a real DOM to operate on
+(it was written to run against a browser's own `document`, not a raw
+string), so `jsdom` comes along with it, giving Node something to hand it.
+Two new dependencies, where the previous chapter added zero — a real
+change in posture, and `adr/0011` says so explicitly rather than quietly
+treating "add a library" and "don't add a library" as the same instinct
+applied twice.
+
+## 5.11 A Test That Contradicted Its Own Assumption
+
+`article-extractor.test.ts` was written with a specific expectation:
+Readability either finds a real article and returns it, or it finds
+nothing and returns `null`. That's the natural mental model — "found
+something" or "found nothing" — and the first version of
+`parseReadableArticle` was written to match it.
+
+A test built to check the "found nothing" branch — a bare page with just a
+`<nav>` and one link, no article anywhere — didn't confirm that
+assumption. It contradicted it. Readability returned an "article" whose
+entire `textContent` was `"Home"` — the nav link's own label, parsed as if
+it were the page's content, because *something* in the document technically
+qualified as "the most article-like thing here" by whatever internal
+scoring the library uses, even though nothing article-like actually
+existed.
+
+This is exactly the value of testing against a real library with a real
+fixture instead of only testing against fakes that return whatever a test
+author expects them to return. A fake `ArticleExtractor` (used in
+`extract-article-text.test.ts`, Section 5.12) can only ever behave the way
+someone imagined it would — it can't surprise you. `parseReadableArticle`'s
+own test, run against the real library, did surprise the very person who
+wrote both the code and the test, in the same sitting. The fix is a single
+added condition:
+
+```typescript
+if (
+  !article ||
+  !article.textContent ||
+  article.textContent.trim().length < MIN_EXTRACTED_TEXT_LENGTH
+) {
+  return { title: null, text: null };
+}
+```
+
+`MIN_EXTRACTED_TEXT_LENGTH` is deliberately blunt — 200 characters, chosen
+because a real extracted article is essentially always much longer than
+that, not because 200 is some principled boundary between "real content"
+and "noise." It's the same category of constant as `MAX_INPUT_CHARS` back
+in Section 5.6: a reasonable guess standing in for a measurement nobody
+has the real-world data to make yet.
+
+## 5.12 Two Kinds of "No Network," and Why Both Matter Here
+
+This chapter's tests split cleanly into two groups, and the split isn't
+arbitrary — it mirrors a distinction the LLM chapter already drew
+(Section 5.3), applied to a case where it matters slightly differently.
+
+`extract-article-text.test.ts` tests the *stage* — the orchestration:
+does it fetch the item, does it skip source types it doesn't handle, does
+it skip items already extracted, does it propagate a failure correctly.
+Every one of these tests hands the stage a fake `ArticleExtractor` — an
+object that returns canned `{ title, text }` values instantly, never
+touching a real URL. This is the same shape `generate-summary-and-tags.test.ts`
+uses for its fake `LLMClient`.
+
+`article-extractor.test.ts` tests something the LLM chapter's equivalent
+file (`llm/client.test.ts`) doesn't have an analogue for: it runs the
+*real* parsing library, for real, against real (if small) HTML strings.
+Not a fake standing in for Readability — actual Readability, actual jsdom,
+actually building a DOM and actually scoring which part of it looks like
+an article. This is possible, and safe to put in an automated test suite
+that must never touch the network, only because `parseReadableArticle`
+takes HTML as a plain string argument rather than fetching it itself — the
+fixture strings in the test file are typed by hand, not downloaded. The
+network-touching part (`articleExtractor.extract`, which calls `fetch`) is
+deliberately *not* unit-tested at all, for the same reason `llmClient`'s
+own `fetch` call isn't: it's "real infrastructure wiring," the same
+category `db/supabase.ts` has occupied since Volume 03, tested by running
+the actual system, not by a unit test pretending to be one.
+
+Put together: one file proves the parsing logic actually works, using the
+real library, with zero network access. The other file proves the stage's
+own control flow is correct, using a fake, with zero dependency on whether
+Readability's real behavior happens to be right that day. Neither file
+could substitute for the other — a fake extractor can't catch what Section
+5.11 caught; real HTML fixtures can't test what happens when `getItem`
+returns an error.
+
+## 5.13 A Second Bug, Found the Same Way the First One Was
+
+Section 5.7 (the previous chapter) ended with a lesson about not trusting
+a tool's apparent behavior without checking it directly. This chapter
+needed that lesson again, sooner than expected, in a different tool
+entirely.
+
+Building this step's request-validation schema required something the
+original text-only schema never had to do: express "exactly one of these
+two shapes, not a mix" — reject a request that sends `source_url`
+alongside `source_type: "text"`, or `text` alongside `source_type:
+"article"`. JSON Schema's `oneOf`, combined with `additionalProperties:
+false` on each branch, reads like precisely the right tool for this:
+
+```typescript
+const createItemBodySchema = {
+  oneOf: [textItemBodySchema, articleItemBodySchema],
+};
+```
+
+A payload mixing both shapes' fields should match neither branch —
+`additionalProperties: false` should reject the extra field on whichever
+branch it's tested against — and `oneOf` requires exactly one match. It
+came back valid anyway. Not "valid with a confusing error" — actually
+valid, `201`, item created.
+
+The investigation that followed is worth walking through, because each
+step ruled out a specific, plausible suspect before landing on the real
+one. First suspect: the schema logic itself, tested against plain `ajv`
+(the copy hoisted at the repository's root) — it correctly rejected the
+mixed payload. Not the schema, then. Second suspect: a version mismatch —
+Fastify doesn't actually use that hoisted `ajv`; it bundles its own,
+resolved from inside `@fastify/ajv-compiler`'s own `node_modules`. Testing
+*that* exact `ajv` instance, compiled directly, against the same schema
+and payload — also correctly rejected it. Not ajv's validation logic
+either, in either version. That left one place: not ajv itself, but how
+Fastify *configures* the ajv instance it hands requests to. A minimal
+reproduction — an actual `Fastify()` app, the real schema, `app.inject()`
+— finally reproduced the bug, and printing `request.body` back in the
+response showed why: `{"source_type":"text"}`. Both `text` and
+`source_url` had been silently removed from the object before validation
+ever finished, leaving behind only the one field common to both shapes.
+
+Fastify's ajv compiler defaults to `removeAdditional: true` — an option
+that, on its own, sounds reasonable (sanitize unexpected input rather than
+reject it). Combined with `oneOf`, it interacts badly: ajv doesn't know
+which branch's property set is "the" correct one to keep, since the
+payload doesn't unambiguously match either, so it appears to strip
+whatever isn't common to all branches — and, in current ajv, the mutation
+happens as a side effect *during* the same validation pass that's still
+deciding whether the (already-mutated) result should even satisfy the
+schema, rather than being consistently applied before or after that
+decision. It doesn't reject the sanitized result; it just quietly hands
+the handler a smaller object than what was actually sent.
+
+## 5.14 The Bug Was Older Than This Chapter
+
+The natural next question — does this affect the *original*, text-only
+schema too, the one that's existed since Phase 0? — had an uncomfortable
+answer. Testing the exact original schema, unmodified, against a payload
+sending `text` plus one extra field, reproduced the identical pattern: the
+extra field vanished, and the request still succeeded.
+
+That schema's own code comment, written back in Volume 03, had said:
+"anything else in the body (including `source_url`) is rejected, not
+silently dropped." That sentence had been wrong the entire time it existed
+— not because anyone tested it and got it wrong, but because nothing had
+ever sent a request that would have exposed the gap between what the
+schema *looked* like it guaranteed and what it actually did. A test
+suite's absence of a failing test isn't the same claim as a feature
+working correctly; it can just as easily mean nobody wrote the test that
+would have caught it.
+
+The fix is one line, in `backend/src/index.ts`, at the point where the
+Fastify instance itself gets created:
+
+```typescript
+const app = Fastify({
+  logger: true,
+  ajv: { customOptions: { removeAdditional: false } },
+});
+```
+
+`removeAdditional: false` doesn't change what's *possible* to express in a
+schema — `additionalProperties: false` already said "reject this." It
+changes what Fastify actually *does* when that rule is violated: reject,
+instead of quietly repairing the request and letting it through anyway.
+The same option needed setting a second time, in `items.test.ts`'s own
+`buildTestApp` helper — that file builds its own minimal `Fastify()`
+instance for testing the items route in isolation, entirely separate from
+`index.ts`'s `buildServer()`, so fixing production code alone would have
+left the test suite validating against a differently-configured, and now
+inaccurately lenient, ajv instance than the one that actually runs.
+
+The general shape of this lesson, worth carrying forward past this
+specific bug: a schema that *reads* as strict is only as strict as the
+validator's actual runtime configuration, and that configuration is easy
+to never look at directly, because most of the time — as it happened to
+here, for every request this endpoint had ever received before this
+chapter — the difference between "strict" and "strict-looking, secretly
+lenient" simply never gets tested.
+
+## 5.15 What This Sets Up, and What's Deliberately Left Undone
+
+**Two real source types can now flow through the same pipeline
+unmodified.** An item's `source_type` decides which stages actually do
+anything to it — `extractArticleText` acts only on `article` items,
+`generateSummaryAndTags` acts on whichever item, of either type, has
+`extracted_text` waiting for it. Neither stage needed to learn about the
+other's existence.
+
+**Not built yet, and not guessed at:** JavaScript-rendered pages (this
+chapter's extraction is a plain `fetch` — nothing runs a page's own
+scripts, so content that only appears after the page executes won't be
+seen at all), author/publish-date/hero-image capture (FR-1 mentions all
+three; `item` has a column for none of them beyond `title` — a gap that
+predates this chapter and isn't closed by it), PDF/image/audio capture and
+their own extraction/OCR/transcription stages, and everything past
+extraction in the diagram Section 5.1 first drew: embedding, vector
+search, chat. Each remains exactly where this project's own architecture
+says it should: a real entry waiting to be written, in its own file,
+pushed onto an array that — twice now, under real conditions — has proven
+it doesn't need to change shape to receive one.

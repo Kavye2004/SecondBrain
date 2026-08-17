@@ -48,6 +48,13 @@ Planned: relational modeling fundamentals, migrations, the `Item` table, indexes
 - 5.6 Retries and the Cost of Doing Something Twice
 - 5.7 A Bug That Was Hiding in Plain Sight
 - 5.8 What This Sets Up, and What's Deliberately Left Undone
+- 5.9 The Second Stage Arrives, and the First One Doesn't Notice
+- 5.10 Why Extraction Needed a Real Library, and the LLM Client Didn't
+- 5.11 A Test That Contradicted Its Own Assumption
+- 5.12 Two Kinds of "No Network," and Why Both Matter Here
+- 5.13 A Second Bug, Found the Same Way the First One Was
+- 5.14 The Bug Was Older Than This Chapter
+- 5.15 What This Sets Up, and What's Deliberately Left Undone
 
 ## Volume 06 — RAG (Retrieval-Augmented Generation)
 *(not yet written)*

@@ -134,3 +134,4 @@ record is the entire point.
 | [0008](0008-single-user-authentication.md) | Single-User Authentication via Supabase Auth | Accepted |
 | [0009](0009-capture-pipeline-job-architecture.md) | Capture Pipeline Job Architecture | Accepted |
 | [0010](0010-llm-provider-for-tagging-and-summarization.md) | LLM Provider and Integration Approach for Item Tagging & Summarization | Accepted |
+| [0011](0011-readability-extraction-for-article-capture.md) | Readability-Based Extraction for Article (URL) Capture | Accepted |

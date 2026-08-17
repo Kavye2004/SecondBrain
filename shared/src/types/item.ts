@@ -1,7 +1,10 @@
 // Matches AI_MEMORY/DATABASE_SCHEMA.md — Item entity.
-// Phase 0 scope: only `status`, `source_type`, and text-only fields are populated
-// by the initial POST /items. `extracted_text`, `summary`, and `tags` are filled
-// in later by the processing pipeline (Phase 1) — keep them optional/nullable here.
+// `extracted_text`, `title`, `summary`, and `tags` may all be `null`/empty
+// at creation time and filled in later by the worker's processing
+// pipeline (Phase 1) — for a text item, `extracted_text` is set
+// immediately (the pasted text is already "extracted"); for an article
+// item, it starts `null` and is filled in by the extraction stage
+// (adr/0011). Keep these optional/nullable here regardless of source type.
 
 export type SourceType = "article" | "pdf" | "video" | "audio" | "image" | "text";
 
@@ -22,7 +25,15 @@ export interface Item {
   status: ItemStatus;
 }
 
-// Shape accepted by POST /items (Phase 0: text-only; url/file added in Phase 1).
+// Shape accepted by POST /items. Two variants as of this step (August 15,
+// 2026 — adr/0011-readability-extraction-for-article-capture.md):
+// `{ source_type: "text", text }` (unchanged since Phase 0) and
+// `{ source_type: "article", source_url }` (new). `source_url` and `text`
+// are both optional here because this one type covers both variants —
+// backend/src/routes/items.ts's JSON schema is what actually enforces
+// "exactly one of these two shapes, not a mix." File/PDF/image/audio
+// capture remain unimplemented; sending any other SourceType is rejected
+// by that same schema.
 export interface CreateItemInput {
   source_type: SourceType;
   source_url?: string;

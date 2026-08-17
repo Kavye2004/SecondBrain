@@ -9,14 +9,17 @@ import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
 // options) always gets this. Tests override it via `deps.authenticate`.
 const defaultAuthenticate = createAuthPreHandler();
 
-// Phase 0 scope (shared/src/types/item.ts): only text captures are
-// accepted by POST /items. `source_type` is restricted to the literal
-// "text" here — url/file support, and the fields that go with it
-// (source_url, raw_file_ref), land in Phase 1 alongside the extraction
-// pipeline. additionalProperties: false rejects anything not explicitly
-// listed (e.g. sending source_url alongside source_type: "text") rather
-// than silently ignoring it.
-const createItemBodySchema = {
+// Two request shapes as of this step (shared/src/types/item.ts;
+// adr/0011-readability-extraction-for-article-capture.md): a "text"
+// capture (unchanged since Phase 0) and an "article" (URL) capture —
+// FR-1/FR-7. `oneOf` — not a flat property list — so a request must match
+// exactly one shape: each branch's own `additionalProperties: false`
+// means sending `source_url` alongside `source_type: "text"` (or `text`
+// alongside `source_type: "article"`) matches neither branch and is
+// rejected, the same strictness the original text-only schema already
+// had for any unexpected field. File/PDF/image/audio capture remain
+// unimplemented — any other `source_type` value matches neither branch.
+const textItemBodySchema = {
   type: "object",
   required: ["source_type", "text"],
   additionalProperties: false,
@@ -24,6 +27,31 @@ const createItemBodySchema = {
     source_type: { const: "text" },
     text: { type: "string", minLength: 1 },
   },
+} as const;
+
+// `source_url` is checked for well-formedness (http/https only) by the
+// worker's extraction stage (worker/src/extraction/article-extractor.ts),
+// not here — deliberately: a malformed or unreachable URL is a processing
+// *failure* (item created, then marked "failed" once the worker actually
+// tries it), the same NFR (PRD Section 9: "should not lose the raw
+// captured item — it should be retryable, not silently dropped") that
+// already governs every other processing failure in this pipeline. This
+// schema only checks that *something* was sent — `minLength: 1`, no
+// `format: "uri"` (Fastify's default ajv instance doesn't ship format
+// validation, and adding a plugin for one field is more machinery than
+// this needs when the real check has to live in the worker regardless).
+const articleItemBodySchema = {
+  type: "object",
+  required: ["source_type", "source_url"],
+  additionalProperties: false,
+  properties: {
+    source_type: { const: "article" },
+    source_url: { type: "string", minLength: 1 },
+  },
+} as const;
+
+const createItemBodySchema = {
+  oneOf: [textItemBodySchema, articleItemBodySchema],
 } as const;
 
 // Injectable service functions, defaulting to the real ones. Fastify passes

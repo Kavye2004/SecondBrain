@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { processItemJob, type Stage } from "./process-item.js";
+import { processItemJob, PIPELINE_STAGES, type Stage } from "./process-item.js";
+import { extractArticleText } from "./stages/extract-article-text.js";
+import { generateSummaryAndTags } from "./stages/generate-summary-and-tags.js";
 import type { ItemsRepository } from "../db/items.js";
 import type { Item, ItemStatus } from "@second-brain/shared";
 
@@ -38,7 +40,26 @@ const unusedRepoMethods = {
   }> => {
     throw new Error("updateItemContent should not be called in these tests");
   },
+  updateItemExtraction: async (): Promise<{
+    data: Item | null;
+    error: string | null;
+  }> => {
+    throw new Error(
+      "updateItemExtraction should not be called in these tests"
+    );
+  },
 };
+
+test("PIPELINE_STAGES: contains extractArticleText followed by generateSummaryAndTags, in that order", () => {
+  // A cheap, network-free regression check that the array is actually
+  // wired up correctly — right stages, right order — without calling
+  // either one (which would reach for real Supabase/LLM/network access
+  // by default; see the `stages` parameter's own comment on
+  // processItemJob for why exercising that is a separate concern from
+  // this array's *contents*). Comparing function references directly
+  // works because these are the same imported values, not re-created.
+  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, generateSummaryAndTags]);
+});
 
 test("processItemJob: happy path (no pipeline stages) marks the item ready", async () => {
   const calls: Array<{ itemId: string; status: ItemStatus }> = [];
