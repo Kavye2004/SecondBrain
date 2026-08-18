@@ -57,3 +57,9 @@ __pycache__/
 # ==========================
 *.tmp
 *.swp
+
+# Generated backup directories
+.*-backup-*/
+
+# Redis persistence
+dump.rdb
