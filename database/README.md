@@ -17,4 +17,5 @@ Two ways — pick whichever is easier locally, both do the same thing:
 After applying, verify it worked with `npm run verify:db --workspace=backend`.
 
 ## Status
-- `0001_create_item_table.sql` — written, **not yet applied** anywhere. Enables `pgcrypto` + `vector` (pgvector) extensions and creates the `item` table. See `AI_MEMORY/DATABASE_SCHEMA.md`.
+- `0001_create_item_table.sql` enables `pgcrypto` and `vector` and creates the `item` table. Project records disagree about where it was applied. Verify the target's migration history and schema.
+- `0002_pdf_upload.sql` adds file size metadata and enforces server-only access to the item table. Apply it before enabling PDF uploads. See [the PDF setup guide](../docs/pdf-upload.md).

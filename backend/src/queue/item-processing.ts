@@ -35,7 +35,7 @@ export interface EnqueueResult {
 // fix. `services/items.ts` depends on this interface, not on BullMQ
 // directly, so it's unit-testable with a plain fake object.
 export interface ItemProcessingQueue {
-  enqueueProcessItem(data: ProcessItemJobData): Promise<EnqueueResult>;
+  enqueueProcessItem(data: ProcessItemJobData, jobId?: string): Promise<EnqueueResult>;
 }
 
 // `bullmq`/`ioredis` are imported dynamically, inside getQueue() below —
@@ -47,11 +47,19 @@ export interface ItemProcessingQueue {
 // the loadRootEnv() call above, this removes any dependency on *when*,
 // relative to index.ts's own top-level code, this file happens to be
 // evaluated — the same guarantee db/supabase.ts already relies on.
-let cachedQueue: import("bullmq").Queue<ProcessItemJobData> | null = null;
+let queuePromise: ReturnType<typeof createQueue> | undefined;
 
-async function getQueue(): Promise<import("bullmq").Queue<ProcessItemJobData>> {
-  if (cachedQueue) return cachedQueue;
+async function getQueue() {
+  queuePromise ??= createQueue();
+  try {
+    return (await queuePromise).queue;
+  } catch (error) {
+    queuePromise = undefined;
+    throw error;
+  }
+}
 
+async function createQueue() {
   const REDIS_URL = process.env.REDIS_URL;
   if (!REDIS_URL) {
     throw new Error(
@@ -72,20 +80,18 @@ async function getQueue(): Promise<import("bullmq").Queue<ProcessItemJobData>> {
     import("ioredis"),
   ]);
 
-  // BullMQ requires `maxRetriesPerRequest: null` on any connection it's
-  // given directly — it manages retries for its own blocking commands
-  // itself, and ioredis's default retry behavior conflicts with that.
-  // Documented BullMQ requirement, not a stylistic choice.
-  const connection = new IORedis(REDIS_URL, { maxRetriesPerRequest: null });
+  // This is a request-path producer. The separate worker keeps its own
+  // retrying connection. PDF capture also bounds its acknowledgement wait.
+  const connection = new IORedis(REDIS_URL, {
+    maxRetriesPerRequest: 1,
+    enableOfflineQueue: false,
+    commandTimeout: 5_000,
+  });
 
-  cachedQueue = new Queue<ProcessItemJobData>(ITEM_PROCESSING_QUEUE, {
+  const queue = new Queue<ProcessItemJobData>(ITEM_PROCESSING_QUEUE, {
     connection,
     defaultJobOptions: {
-      // Conservative and deliberately not tuned yet — there's no real
-      // processing stage yet to have observed actual failure modes for.
-      // This satisfies PRD Section 9's "should be retryable, not silently
-      // dropped" with a boring default; revisit once a real stage
-      // (extraction, an LLM call) shows what policy it actually needs.
+      // Shared retry and backoff policy for the item-processing worker.
       attempts: 3,
       backoff: { type: "exponential", delay: 1000 },
       // Bounded history so Redis doesn't grow without limit over the life
@@ -95,17 +101,41 @@ async function getQueue(): Promise<import("bullmq").Queue<ProcessItemJobData>> {
     },
   });
 
-  return cachedQueue;
+  return { queue, connection };
 }
 
 export const itemProcessingQueue: ItemProcessingQueue = {
-  async enqueueProcessItem(data) {
+  async enqueueProcessItem(data, jobId) {
     try {
       const queue = await getQueue();
-      await queue.add(PROCESS_ITEM_JOB, data);
+      await queue.add(PROCESS_ITEM_JOB, data, { jobId });
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
   },
 };
+
+export async function requeuePdfJob(data: ProcessItemJobData): Promise<string> {
+  const queue = await getQueue();
+  const jobId = `pdf-${data.itemId}`;
+  const job = await queue.getJob(jobId);
+  if (!job) {
+    await queue.add(PROCESS_ITEM_JOB, data, { jobId });
+    return "Queued";
+  }
+  const state = await job.getState();
+  if (state === "failed" || state === "completed") {
+    await job.retry(state, { resetAttemptsMade: true, resetAttemptsStarted: true });
+    return "Requeued";
+  }
+  return `Existing job is ${state}`;
+}
+
+export async function closeItemProcessingQueue(): Promise<void> {
+  if (!queuePromise) return;
+  const { queue, connection } = await queuePromise;
+  queuePromise = undefined;
+  connection.disconnect();
+  await queue.close();
+}

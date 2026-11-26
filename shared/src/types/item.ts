@@ -16,6 +16,7 @@ export interface Item {
   source_type: SourceType;
   source_url: string | null;
   raw_file_ref: string | null;
+  file_size_bytes?: number | null;
   title: string | null;
   extracted_text: string | null;
   summary: string | null;
@@ -31,8 +32,7 @@ export interface Item {
 // `{ source_type: "article", source_url }` (new). `source_url` and `text`
 // are both optional here because this one type covers both variants —
 // backend/src/routes/items.ts's JSON schema is what actually enforces
-// "exactly one of these two shapes, not a mix." File/PDF/image/audio
-// capture remain unimplemented; sending any other SourceType is rejected
+// "exactly one of these two shapes, not a mix." File uploads use separate endpoints; sending any other SourceType is rejected
 // by that same schema.
 export interface CreateItemInput {
   source_type: SourceType;

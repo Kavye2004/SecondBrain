@@ -4,11 +4,13 @@ loadRootEnv();
 import Fastify, { type FastifyError } from "fastify";
 import { healthRoute } from "./routes/health.js";
 import { itemsRoute } from "./routes/items.js";
+import { pdfUploadRoute } from "./routes/pdf-upload.js";
 
 const PORT = Number(process.env.PORT ?? 4000);
 
 export function buildServer() {
   const app = Fastify({
+    requestTimeout: 60_000,
     logger: true, // pino — CODING_STANDARDS.md: no console.log in committed code
     // Fastify's own default (`@fastify/ajv-compiler`'s default-ajv-options.js)
     // is `removeAdditional: true` — found while adding the "article" capture
@@ -48,6 +50,7 @@ export function buildServer() {
 
   app.register(healthRoute);
   app.register(itemsRoute);
+  app.register(pdfUploadRoute);
 
   return app;
 }

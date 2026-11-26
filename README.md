@@ -14,6 +14,7 @@ Under Development
 
 See:
 
+- [PDF upload setup and smoke test](docs/pdf-upload.md)
 - `AI_MEMORY/PROJECT_STATE.md`
 - `AI_MEMORY/ARCHITECTURE.md`
 - `BOOK/`
