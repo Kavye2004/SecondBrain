@@ -1,5 +1,5 @@
 import type { ProcessItemJobData, QueueName } from "@second-brain/shared";
-import { Worker } from "bullmq";
+import { UnrecoverableError, Worker } from "bullmq";
 // Named import, not the default export — see
 // backend/src/queue/item-processing.ts's comment on this same line for why.
 import { Redis as IORedis } from "ioredis";
@@ -45,6 +45,7 @@ export async function startItemProcessingWorker() {
         // processItemJob. BullMQ's bookkeeping is what a future
         // retry/monitoring feature would build on; the item's `status`
         // column is what the rest of this app actually reads.
+        if (result.retryable === false) throw new UnrecoverableError(result.error);
         throw new Error(result.error);
       }
     },

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { processItemJob, PIPELINE_STAGES, type Stage } from "./process-item.js";
+import { makeTextPdf } from "../extraction/pdf-fixture.js";
+import { extractPdfText } from "./stages/extract-pdf-text.js";
 import { extractArticleText } from "./stages/extract-article-text.js";
 import { generateSummaryAndTags } from "./stages/generate-summary-and-tags.js";
 import type { ItemsRepository } from "../db/items.js";
@@ -50,7 +52,7 @@ const unusedRepoMethods = {
   },
 };
 
-test("PIPELINE_STAGES: contains extractArticleText followed by generateSummaryAndTags, in that order", () => {
+test("PIPELINE_STAGES: runs article and PDF extraction before enrichment", () => {
   // A cheap, network-free regression check that the array is actually
   // wired up correctly — right stages, right order — without calling
   // either one (which would reach for real Supabase/LLM/network access
@@ -58,7 +60,7 @@ test("PIPELINE_STAGES: contains extractArticleText followed by generateSummaryAn
   // processItemJob for why exercising that is a separate concern from
   // this array's *contents*). Comparing function references directly
   // works because these are the same imported values, not re-created.
-  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, generateSummaryAndTags]);
+  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, extractPdfText, generateSummaryAndTags]);
 });
 
 test("processItemJob: happy path (no pipeline stages) marks the item ready", async () => {
@@ -208,11 +210,13 @@ test("article and PDF captures reach ready without an LLM key", async (t) => {
     });
   });
 
+  const pdf = makeTextPdf(["Readable PDF text."]);
   for (const sourceType of ["article", "pdf"] as const) {
     const item: Item = {
       ...fakeItem, source_type: sourceType, extracted_text: null,
       source_url: sourceType === "article" ? url : null,
       raw_file_ref: sourceType === "pdf" ? `${fakeItem.user_id}/${fakeItem.id}.pdf` : null,
+      file_size_bytes: sourceType === "pdf" ? pdf.length : null,
     };
     const repo: ItemsRepository = {
       ...unusedRepoMethods,
@@ -230,7 +234,11 @@ test("article and PDF captures reach ready without an LLM key", async (t) => {
     const result = await processItemJob(
       { itemId: item.id, userId: item.user_id },
       repo,
-      [(job) => extractArticleText(job, repo), (job) => generateSummaryAndTags(job, repo)],
+      [
+        (job) => extractArticleText(job, repo),
+        (job) => extractPdfText(job, repo, async () => pdf),
+        (job) => generateSummaryAndTags(job, repo),
+      ],
     );
     assert.deepEqual(result, { ok: true });
     assert.equal(item.status, "ready");
@@ -240,7 +248,7 @@ test("article and PDF captures reach ready without an LLM key", async (t) => {
       assert.match(item.extracted_text ?? "", /Paper records/);
       assert.equal(item.title, "Notes");
     } else {
-      assert.equal(item.extracted_text, null);
+      assert.equal(item.extracted_text, "Readable PDF text.");
     }
   }
   assert.equal(fetch.mock.callCount(), 1);

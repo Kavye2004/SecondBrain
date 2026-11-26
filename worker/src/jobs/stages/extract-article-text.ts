@@ -31,7 +31,7 @@ export async function extractArticleText(
   // beyond itemId/userId from the job payload — same reasoning
   // generateSummaryAndTags documents, from ProcessItemJobData's own
   // comment (shared/src/types/job.ts): never act on a stale snapshot.
-  const { data: item, error } = await repo.getItem(data.itemId);
+  const { data: item, error } = await repo.getItem(data.itemId, data.userId);
 
   if (error) {
     throw new Error(error);
@@ -72,7 +72,8 @@ export async function extractArticleText(
 
   const { error: writeError } = await repo.updateItemExtraction(
     data.itemId,
-    { title, extracted_text: text }
+    { title, extracted_text: text },
+    data.userId
   );
 
   if (writeError) {
