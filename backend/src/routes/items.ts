@@ -17,8 +17,7 @@ const defaultAuthenticate = createAuthPreHandler();
 // means sending `source_url` alongside `source_type: "text"` (or `text`
 // alongside `source_type: "article"`) matches neither branch and is
 // rejected, the same strictness the original text-only schema already
-// had for any unexpected field. File/PDF/image/audio capture remain
-// unimplemented — any other `source_type` value matches neither branch.
+// had for any unexpected field. PDF uses the separate multipart route.
 const textItemBodySchema = {
   type: "object",
   required: ["source_type", "text"],

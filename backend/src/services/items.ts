@@ -21,9 +21,8 @@ export type ListItemsResult =
 // shapes reaches here — `input.text` is a non-empty string for a "text"
 // request, `input.source_url` is a non-empty string for an "article"
 // request — so this function's job is just choosing which row shape to
-// build, not re-validating what the schema already enforced. File/PDF/
-// image/audio capture remain unimplemented — any other `source_type` is
-// already rejected before this function is ever called.
+// build. The JSON route rejects all other source types before this
+// function is called.
 //
 // `userId` comes from the authenticated request (routes/items.ts, set by
 // plugins/auth.ts's preHandler) — added once authentication existed to

@@ -1,11 +1,11 @@
 import type { Item } from "@second-brain/shared";
 
-// Row shape this phase is allowed to insert. Two variants as of this step
+// Row shape the JSON capture route is allowed to insert. Two variants as of this step
 // (adr/0011-readability-extraction-for-article-capture.md): a text
 // capture, with its content already in `extracted_text`; and an article
 // (URL) capture, with `source_url` set and `extracted_text`/`title` left
-// `null` for the worker's extraction stage to fill in later. File/PDF/
-// image/audio capture remain unimplemented — not a third variant here yet.
+// `null` for the worker's extraction stage to fill in later. PDF upload
+// has its own reservation and confirmation operations.
 //
 // user_id is required here (it wasn't before authentication existed —
 // see AI_MEMORY/DECISIONS.md Decision #12). The value comes from the
@@ -90,6 +90,8 @@ export const itemsRepository: ItemsRepository = {
       .from("item")
       .select("*")
       .eq("user_id", userId)
+      // A reserved PDF is visible only after the upload is confirmed or fails.
+      .or("source_type.neq.pdf,raw_file_ref.not.is.null,status.neq.processing")
       .order("created_at", { ascending: false });
 
     return { data: (data as Item[]) ?? null, error: error?.message ?? null };

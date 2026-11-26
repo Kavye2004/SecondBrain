@@ -9,9 +9,11 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "NODE_ENV=test node --import tsx --test 'src/**/*.test.ts'",
+    "requeue:pdf": "tsx src/queue/requeue-pdf.ts",
     "verify:db": "tsx src/db/verify-connection.ts"
   },
   "dependencies": {
+    "@fastify/busboy": "^3.2.6",
     "@second-brain/shared": "*",
     "@supabase/supabase-js": "^2.110.0",
     "bullmq": "^5.28.1",

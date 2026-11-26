@@ -190,3 +190,58 @@ test("processItemJob: fallback failed-status write itself throwing doesn't mask 
     assert.equal(result.error, "connection refused");
   }
 });
+
+test("article and PDF captures reach ready without an LLM key", async (t) => {
+  const key = process.env.LLM_API_KEY;
+  delete process.env.LLM_API_KEY;
+  t.after(() => {
+    if (key === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = key;
+  });
+
+  const url = "https://example.com/notes";
+  const paragraph = "Paper records and digital notes are easier to retrieve when they carry clear titles and enough context to identify their sources. ";
+  const fetch = t.mock.method(globalThis, "fetch", async (requested: string) => {
+    assert.equal(requested, url);
+    return new Response(`<html><head><title>Notes</title></head><body><article><h1>Notes</h1><p>${paragraph.repeat(3)}</p></article></body></html>`, {
+      headers: { "content-type": "text/html" },
+    });
+  });
+
+  for (const sourceType of ["article", "pdf"] as const) {
+    const item: Item = {
+      ...fakeItem, source_type: sourceType, extracted_text: null,
+      source_url: sourceType === "article" ? url : null,
+      raw_file_ref: sourceType === "pdf" ? `${fakeItem.user_id}/${fakeItem.id}.pdf` : null,
+    };
+    const repo: ItemsRepository = {
+      ...unusedRepoMethods,
+      getItem: async () => ({ data: item, error: null }),
+      updateItemExtraction: async (_id, extraction) => {
+        Object.assign(item, extraction);
+        return { data: item, error: null };
+      },
+      updateItemStatus: async (_id, status) => {
+        item.status = status;
+        return { data: item, error: null };
+      },
+    };
+
+    const result = await processItemJob(
+      { itemId: item.id, userId: item.user_id },
+      repo,
+      [(job) => extractArticleText(job, repo), (job) => generateSummaryAndTags(job, repo)],
+    );
+    assert.deepEqual(result, { ok: true });
+    assert.equal(item.status, "ready");
+    assert.equal(item.summary, null);
+    assert.deepEqual(item.tags, []);
+    if (sourceType === "article") {
+      assert.match(item.extracted_text ?? "", /Paper records/);
+      assert.equal(item.title, "Notes");
+    } else {
+      assert.equal(item.extracted_text, null);
+    }
+  }
+  assert.equal(fetch.mock.callCount(), 1);
+});

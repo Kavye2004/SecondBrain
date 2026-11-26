@@ -35,7 +35,7 @@ curl -X POST '<SUPABASE_URL>/auth/v1/token?grant_type=password' \
 ---
 
 ## `POST /items` — Implemented (Phase 0 text-only — July 20, 2026; auth added August 6, 2026; enqueues processing as of August 8, 2026; article/URL capture added August 15, 2026)
-**Purpose:** Create a new item. Two accepted request shapes as of this step (see `adr/0011-readability-extraction-for-article-capture.md`): a text capture and an article (URL) capture. File/PDF/image/audio capture remain unimplemented.
+**Purpose:** Create a new item. Two accepted request shapes as of this step (see `adr/0011-readability-extraction-for-article-capture.md`): a text capture and an article (URL) capture. PDF capture uses the multipart endpoint below.
 
 **Request (text):** `application/json`
 ```json
@@ -78,6 +78,14 @@ Article example — note `extracted_text` and `title` both start `null`; the wor
 **Auth:** Required — see Authentication, above.
 **Possible Errors:** `400` (schema validation — missing `text`/`source_url` for the given `source_type`, `source_type` other than `"text"`/`"article"`, or mixing fields across the two shapes), `401` (missing/invalid/unauthorized credentials — see Authentication, above), `500` (`{ "error": { "code": "DB_ERROR", "message": "Failed to create item." } }` — DB error, logged server-side, not exposed to the client).
 **Status Codes:** `201` created, `400` invalid body, `401` unauthenticated, `500` DB failure.
+
+## `POST /items/pdf` — Implemented (PDF upload, Part 1)
+
+Submit an authenticated `multipart/form-data` request with a single part named `file`. The file must be at most 6 MiB and have a `.pdf` extension, `application/pdf` media type, and a PDF header. The API starts with a reserved row and publishes its private Storage key only after upload succeeds.
+
+A `201` body is the item with `source_type: "pdf"`, its original filename as `title`, `file_size_bytes`, and the private `raw_file_ref`. `X-Processing-Queue: unconfirmed` indicates that enqueueing could not be confirmed. `ready` means capture processing is complete. PDF extraction is a subsequent milestone. `GET /items` excludes in-progress reservations until the upload is confirmed or marked failed.
+
+Errors include `400` (invalid multipart), `401` (authentication), `413` (size), `415` (media or PDF header), `429` (upload capacity), and `503` (capture not confirmed, with an `item_id` for checking). See [setup and recovery](../docs/pdf-upload.md).
 
 ## `GET /items` — Implemented (Phase 0 — July 20, 2026; auth added August 6, 2026)
 **Purpose:** List all items belonging to the authenticated user, newest first.
