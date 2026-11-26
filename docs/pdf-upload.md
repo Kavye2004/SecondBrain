@@ -1,6 +1,6 @@
 # PDF upload, Part 1
 
-The Fastify API accepts authenticated PDF uploads up to 6 MiB. It saves the original filename as the item title, records the byte count and private object path, and queues the item for the existing worker. A PDF is `ready` once capture processing has finished. Its extracted text and summary are null and its tags are empty. PDF extraction is Part 2.
+The Fastify API accepts authenticated PDF uploads up to 6 MiB. It saves the original filename as the item title, records the byte count and private object path, and queues the item for the existing worker. A PDF is `ready` once capture processing has finished. Its extracted text and summary are null and its tags are empty. For worker extraction behavior after upgrading, see [PDF text extraction, Part 2](pdf-text-extraction.md).
 
 ## Set up the development environment
 

@@ -71,7 +71,7 @@ export async function generateSummaryAndTags(
   // beyond itemId/userId from the job payload — ProcessItemJobData's own
   // comment (shared/src/types/job.ts) says why: never act on a stale
   // snapshot captured when the job was enqueued.
-  const { data: item, error } = await repo.getItem(data.itemId);
+  const { data: item, error } = await repo.getItem(data.itemId, data.userId);
 
   if (error) {
     throw new Error(error);
@@ -110,7 +110,7 @@ export async function generateSummaryAndTags(
   const { error: writeError } = await repo.updateItemContent(data.itemId, {
     summary,
     tags,
-  });
+  }, data.userId);
 
   if (writeError) {
     throw new Error(writeError);

@@ -83,7 +83,7 @@ Article example — note `extracted_text` and `title` both start `null`; the wor
 
 Submit an authenticated `multipart/form-data` request with a single part named `file`. The file must be at most 6 MiB and have a `.pdf` extension, `application/pdf` media type, and a PDF header. The API starts with a reserved row and publishes its private Storage key only after upload succeeds.
 
-A `201` body is the item with `source_type: "pdf"`, its original filename as `title`, `file_size_bytes`, and the private `raw_file_ref`. `X-Processing-Queue: unconfirmed` indicates that enqueueing could not be confirmed. `ready` means capture processing is complete. PDF extraction is a subsequent milestone. `GET /items` excludes in-progress reservations until the upload is confirmed or marked failed.
+A `201` body is the item with `source_type: "pdf"`, its original filename as `title`, `file_size_bytes`, and the private `raw_file_ref`. `X-Processing-Queue: unconfirmed` indicates that enqueueing could not be confirmed. `ready` means capture processing is complete. The Part 2 worker extracts embedded PDF text before marking new items `ready`. For older Part 1 items and extraction failures, see [PDF text extraction](../docs/pdf-text-extraction.md). `GET /items` excludes in-progress reservations until the upload is confirmed or marked failed.
 
 Errors include `400` (invalid multipart), `401` (authentication), `413` (size), `415` (media or PDF header), `429` (upload capacity), and `503` (capture not confirmed, with an `item_id` for checking). See [setup and recovery](../docs/pdf-upload.md).
 

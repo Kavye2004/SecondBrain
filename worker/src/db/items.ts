@@ -40,15 +40,18 @@ export interface ItemExtractionUpdate {
 }
 
 export interface ItemsRepository {
-  updateItemStatus(itemId: string, status: ItemStatus): Promise<DbResult<Item>>;
-  getItem(itemId: string): Promise<DbResult<Item>>;
+  updateItemStatus(itemId: string, status: ItemStatus, userId: string): Promise<DbResult<Item>>;
+  getItem(itemId: string, userId: string): Promise<DbResult<Item>>;
   updateItemContent(
     itemId: string,
-    content: ItemContentUpdate
+    content: ItemContentUpdate,
+    userId: string
   ): Promise<DbResult<Item>>;
   updateItemExtraction(
     itemId: string,
-    extraction: ItemExtractionUpdate
+    extraction: ItemExtractionUpdate,
+    userId: string,
+    onlyIfTextMissing?: boolean
   ): Promise<DbResult<Item>>;
 }
 
@@ -58,53 +61,56 @@ export interface ItemsRepository {
 // jobs/process-item.ts loads, including in the test suite) must never
 // trigger supabase.ts's import-time env-var check.
 export const itemsRepository: ItemsRepository = {
-  async updateItemStatus(itemId, status) {
+  async updateItemStatus(itemId, status, userId) {
     const { supabase } = await import("./supabase.js");
     const { data, error } = await supabase
       .from("item")
       .update({ status })
       .eq("id", itemId)
+      .eq("user_id", userId)
       .select()
       .single();
 
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },
 
-  async getItem(itemId) {
+  async getItem(itemId, userId) {
     const { supabase } = await import("./supabase.js");
     const { data, error } = await supabase
       .from("item")
       .select("*")
       .eq("id", itemId)
+      .eq("user_id", userId)
       .single();
 
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },
 
-  async updateItemContent(itemId, content) {
+  async updateItemContent(itemId, content, userId) {
     const { supabase } = await import("./supabase.js");
     const { data, error } = await supabase
       .from("item")
       .update({ summary: content.summary, tags: content.tags })
       .eq("id", itemId)
+      .eq("user_id", userId)
       .select()
       .single();
 
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },
 
-  async updateItemExtraction(itemId, extraction) {
+  async updateItemExtraction(itemId, extraction, userId, onlyIfTextMissing) {
     const { supabase } = await import("./supabase.js");
-    const { data, error } = await supabase
-      .from("item")
+    const update = supabase.from("item")
       .update({
         title: extraction.title,
         extracted_text: extraction.extracted_text,
       })
       .eq("id", itemId)
-      .select()
-      .single();
-
+      .eq("user_id", userId);
+    const { data, error } = onlyIfTextMissing
+      ? await update.eq("source_type", "pdf").is("extracted_text", null).select().maybeSingle()
+      : await update.select().single();
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },
 };
