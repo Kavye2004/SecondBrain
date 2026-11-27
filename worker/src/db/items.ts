@@ -109,7 +109,7 @@ export const itemsRepository: ItemsRepository = {
       .eq("id", itemId)
       .eq("user_id", userId);
     const { data, error } = onlyIfTextMissing
-      ? await update.eq("source_type", "pdf").is("extracted_text", null).select().maybeSingle()
+      ? await update.in("source_type", ["pdf", "image"]).is("extracted_text", null).select().maybeSingle()
       : await update.select().single();
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },

@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { Buffer } from "node:buffer";
 
 import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
-import { capturePdf, type PdfUpload } from "../services/pdf-upload.js";
+import { capturePdf, type PdfCaptureResult, type PdfUpload } from "../services/pdf-upload.js";
 
 const MAX_FILE_BYTES = 6 * 1024 * 1024;
 const MAX_BODY_BYTES = MAX_FILE_BYTES + 64 * 1024;
@@ -11,16 +11,26 @@ const MAX_CONCURRENT_UPLOADS = 4;
 const PDF_HEADER = /^%PDF-(?:1\.[0-7]|2\.0)(?:\r|\n)/;
 const authenticateRequest = createAuthPreHandler();
 
-class InvalidPdfUpload extends Error {
+class InvalidFileUpload extends Error {
   constructor(readonly status: 400 | 413 | 415, message: string) {
     super(message);
   }
 }
 
-function parsePdf(body: Buffer, contentType: string): Promise<PdfUpload> {
+interface UploadFormat<T extends PdfUpload> {
+  type: "pdf" | "image";
+  label: string;
+  invalidFile: string;
+  accepts(filename: string, mime: string): boolean;
+  validate(upload: PdfUpload, mime: string): T;
+}
+
+function parseFile<T extends PdfUpload>(
+  body: Buffer, contentType: string, format: UploadFormat<T>,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const invalidForm = () =>
-      new InvalidPdfUpload(400, "Send exactly one PDF in the file field.");
+      new InvalidFileUpload(400, `Send exactly one ${format.label} in the file field.`);
     let parser: InstanceType<typeof Busboy>;
     try {
       parser = new Busboy({
@@ -33,7 +43,7 @@ function parsePdf(body: Buffer, contentType: string): Promise<PdfUpload> {
       return;
     }
 
-    let filename: string | undefined;
+    let file: { filename: string; mime: string } | undefined;
     const chunks: Buffer[] = [];
     const invalidPart = () => reject(invalidForm());
     parser.on("error", invalidPart);
@@ -43,32 +53,31 @@ function parsePdf(body: Buffer, contentType: string): Promise<PdfUpload> {
     parser.on("file", (field, stream, name, _encoding, mime) => {
       stream.on("error", invalidPart);
       stream.on("limit", () =>
-        reject(new InvalidPdfUpload(413, "PDF files must be at most 6 MiB."))
+        reject(new InvalidFileUpload(413, `${format.label} files must be at most 6 MiB.`))
       );
       if (field !== "file") {
         invalidPart();
       } else if (
-        !name || !/\.pdf$/i.test(name) || Buffer.byteLength(name) > 255 ||
-        /[\x00-\x1f\x7f/\\]/.test(name) || mime !== "application/pdf"
+        !name || Buffer.byteLength(name) > 255 ||
+        /[\x00-\x1f\x7f/\\]/.test(name) || !format.accepts(name, mime)
       ) {
-        reject(new InvalidPdfUpload(415, "Choose a .pdf file with the application/pdf media type."));
+        reject(new InvalidFileUpload(415, format.invalidFile));
       } else {
-        filename = name;
+        file = { filename: name, mime };
         stream.on("data", (chunk: Buffer) => chunks.push(chunk));
       }
       stream.resume();
     });
     parser.on("finish", () => {
-      if (!filename) {
+      if (!file) {
         invalidPart();
         return;
       }
-      const bytes = Buffer.concat(chunks);
-      if (!PDF_HEADER.test(bytes.subarray(0, 12).toString("latin1"))) {
-        reject(new InvalidPdfUpload(415, "The file does not have a valid PDF header."));
-        return;
+      try {
+        resolve(format.validate({ filename: file.filename, bytes: Buffer.concat(chunks) }, file.mime));
+      } catch (error) {
+        reject(error);
       }
-      resolve({ filename, bytes });
     });
     parser.end(body);
   });
@@ -78,8 +87,29 @@ export async function pdfUploadRoute(
   app: FastifyInstance,
   deps: { authenticate?: AuthPreHandler; capture?: typeof capturePdf } = {},
 ) {
-  const authenticate = deps.authenticate ?? authenticateRequest;
-  const capture = deps.capture ?? capturePdf;
+  registerFileUpload(app, {
+    type: "pdf",
+    label: "PDF",
+    invalidFile: "Choose a .pdf file with the application/pdf media type.",
+    accepts: (name, mime) => /\.pdf$/i.test(name) && mime === "application/pdf",
+    validate: (upload) => {
+      if (!PDF_HEADER.test(upload.bytes.subarray(0, 12).toString("latin1"))) {
+        throw new InvalidFileUpload(415, "The file does not have a valid PDF header.");
+      }
+      return upload;
+    },
+  }, deps.capture ?? capturePdf, deps.authenticate);
+}
+
+export { InvalidFileUpload };
+
+export function registerFileUpload<T extends PdfUpload>(
+  app: FastifyInstance,
+  format: UploadFormat<T>,
+  capture: (upload: T, userId: string) => Promise<PdfCaptureResult>,
+  authenticate = authenticateRequest,
+) {
+  const code = format.type.toUpperCase();
   const pending = new Set<FastifyRequest>();
   const release = async (request: FastifyRequest) => {
     pending.delete(request);
@@ -89,11 +119,11 @@ export async function pdfUploadRoute(
     done(null, body);
   });
 
-  app.post<{ Body: Buffer }>("/items/pdf", {
+  app.post<{ Body: Buffer }>(`/items/${format.type}`, {
     onRequest: [authenticate, async (request, reply) => {
       if (pending.size >= MAX_CONCURRENT_UPLOADS) {
         return reply.header("Retry-After", "1").code(429).send({
-          error: { code: "PDF_UPLOAD_BUSY", message: "Too many PDF uploads. Try again shortly." },
+          error: { code: `${code}_UPLOAD_BUSY`, message: `Too many ${format.label} uploads. Try again shortly.` },
         });
       }
       if (!request.raw.aborted) pending.add(request);
@@ -106,34 +136,34 @@ export async function pdfUploadRoute(
     const contentType = request.headers["content-type"] ?? "";
     if (!/^multipart\/form-data\s*;/i.test(contentType) || !Buffer.isBuffer(request.body)) {
       return reply.code(415).send({
-        error: { code: "PDF_MEDIA_TYPE", message: "Use multipart/form-data with a file field." },
+        error: { code: `${code}_MEDIA_TYPE`, message: "Use multipart/form-data with a file field." },
       });
     }
 
-    let upload: PdfUpload;
+    let upload: T;
     try {
-      upload = await parsePdf(request.body, contentType);
+      upload = await parseFile(request.body, contentType, format);
     } catch (error) {
-      if (!(error instanceof InvalidPdfUpload)) throw error;
+      if (!(error instanceof InvalidFileUpload)) throw error;
       return reply.code(error.status).send({
-        error: { code: "INVALID_PDF_UPLOAD", message: error.message },
+        error: { code: `INVALID_${code}_UPLOAD`, message: error.message },
       });
     }
 
     const result = await capture(upload, request.user!.id);
     if (!result.ok) {
-      request.log.error({ itemId: result.itemId, diagnostics: result.diagnostics }, "PDF capture failed");
+      request.log.error({ itemId: result.itemId, diagnostics: result.diagnostics }, `${format.label} capture failed`);
       const message = result.stage === "storage"
-        ? "Could not store the PDF."
-        : "Could not confirm the PDF capture. Check your items before retrying.";
+        ? `Could not store the ${format.label}.`
+        : `Could not confirm the ${format.label} capture. Check your items before retrying.`;
       return reply.code(503).send({
-        error: { code: "PDF_CAPTURE_FAILED", message },
+        error: { code: `${code}_CAPTURE_FAILED`, message },
         item_id: result.itemId,
       });
     }
 
     if (result.enqueueError) {
-      request.log.error({ itemId: result.item.id, error: result.enqueueError }, "PDF saved but queue delivery was not confirmed");
+      request.log.error({ itemId: result.item.id, error: result.enqueueError }, `${format.label} saved but queue delivery was not confirmed`);
       reply.header("X-Processing-Queue", "unconfirmed");
     }
 
