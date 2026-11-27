@@ -1,30 +1,68 @@
-// Small generated fixture with a real page tree, streams, and xref table.
-export function makeTextPdf(pages: string[]): Uint8Array {
-  const ids = pages.map((_, index) => 4 + 2 * index);
-  const objects = [
+import { createRequire } from "node:module";
+
+type Scan = { image: string };
+
+function scanImage(text: string): Buffer {
+  const require = createRequire(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
+  const { createCanvas } = require("@napi-rs/canvas") as typeof import("@napi-rs/canvas");
+  const canvas = createCanvas(900, 300);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, 900, 300);
+  context.fillStyle = "#000000";
+  context.font = "bold 52px sans-serif";
+  context.fillText(text, 60, 140);
+  return canvas.toBuffer("image/jpeg");
+}
+
+// Generated pages can contain PDF text, a JPEG scan, or no markings.
+export function makeTextPdf(pages: Array<string | Scan>): Uint8Array {
+  const objects: Array<string | Buffer> = [
     "<< /Type /Catalog /Pages 2 0 R >>",
-    `<< /Type /Pages /Kids [${ids.map(id => `${id} 0 R`).join(" ")}] /Count ${ids.length} >>`,
+    "",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
   ];
-  for (const [index, text] of pages.entries()) {
-    const stream = text ? `BT /F1 12 Tf 72 700 Td (${text}) Tj ET\n` : "";
+  const pageIds: number[] = [];
+  for (const content of pages) {
+    const id = objects.length + 1;
+    pageIds.push(id);
+    const resources = typeof content === "string" ? "/Font << /F1 3 0 R >>" : `/XObject << /Scan ${id + 2} 0 R >>`;
+    const stream = typeof content === "string"
+      ? content ? `BT /F1 12 Tf 72 700 Td (${content}) Tj ET\n` : ""
+      : "q 540 0 0 180 36 550 cm /Scan Do Q\n";
     objects.push(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${ids[index] + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << ${resources} >> /Contents ${id + 1} 0 R >>`,
       `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}endstream`,
     );
+    if (typeof content !== "string") {
+      const jpeg = scanImage(content.image);
+      objects.push(Buffer.concat([
+        Buffer.from(`<< /Type /XObject /Subtype /Image /Width 900 /Height 300 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`),
+        jpeg,
+        Buffer.from("\nendstream"),
+      ]));
+    }
   }
+  objects[1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
 
-  let pdf = "%PDF-1.7\n";
+  const pdf = [Buffer.from("%PDF-1.7\n")];
+  let size = pdf[0]!.length;
   const offsets = objects.map((object, index) => {
-    const offset = Buffer.byteLength(pdf);
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    const offset = size;
+    const bytes = Buffer.concat([
+      Buffer.from(`${index + 1} 0 obj\n`),
+      typeof object === "string" ? Buffer.from(object) : object,
+      Buffer.from("\nendobj\n"),
+    ]);
+    pdf.push(bytes);
+    size += bytes.length;
     return offset;
   });
-  const xref = Buffer.byteLength(pdf);
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  pdf += offsets.map(offset => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
-  pdf += `trailer\n<< /Root 1 0 R /Size ${objects.length + 1} >>\nstartxref\n${xref}\n%%EOF\n`;
-  return Buffer.from(pdf);
+  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  xref += offsets.map(offset => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  xref += `trailer\n<< /Root 1 0 R /Size ${objects.length + 1} >>\nstartxref\n${size}\n%%EOF\n`;
+  pdf.push(Buffer.from(xref));
+  return Buffer.concat(pdf);
 }
 
 // Generated from makeTextPdf(["A private test document."]) using pypdf AES-256.

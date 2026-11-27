@@ -2,7 +2,8 @@ import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
 import { getDocument, InvalidPDFException, PasswordException, VerbosityLevel } from "pdfjs-dist/legacy/build/pdf.mjs";
 
-import { MAX_PDF_BYTES, MAX_PDF_PAGES, MAX_PDF_TEXT_LENGTH } from "./pdf-limits.js";
+import { ocrPdfPage, PdfOcrError } from "./pdf-ocr.js";
+import { MAX_PDF_OCR_PAGES, MAX_PDF_BYTES, MAX_PDF_PAGES, MAX_PDF_TEXT_LENGTH } from "./pdf-limits.js";
 
 class PdfContentError extends Error {}
 
@@ -14,6 +15,8 @@ async function parsePdf(bytes: Uint8Array): Promise<string> {
     standardFontDataUrl: join(pdfjsDir, "standard_fonts") + sep,
     useWorkerFetch: false,
     useWasm: false,
+    wasmUrl: join(pdfjsDir, "wasm") + sep,
+    canvasMaxAreaInBytes: 32_000_000,
     disableFontFace: true,
     useSystemFonts: false,
     enableXfa: false,
@@ -29,6 +32,7 @@ async function parsePdf(bytes: Uint8Array): Promise<string> {
 
     const pages: string[] = [];
     let length = 0;
+    let textlessPages = 0;
     for (let number = 1; number <= document.numPages; number++) {
       const page = await document.getPage(number);
       const reader = page.streamTextContent().getReader();
@@ -51,14 +55,27 @@ async function parsePdf(bytes: Uint8Array): Promise<string> {
       } finally {
         await reader.cancel().catch(() => {});
         reader.releaseLock();
+      }
+      try {
+        let text = parts.join("").replace(/[ \t]+$/gm, "").trim();
+        if (!text) {
+          textlessPages++;
+          if (textlessPages > MAX_PDF_OCR_PAGES) {
+            throw new PdfContentError(`PDF exceeds the ${MAX_PDF_OCR_PAGES}-page OCR fallback limit.`);
+          }
+          if (textlessPages === 1) process.send?.({ phase: "ocr" });
+          text = await ocrPdfPage(page, document.canvasFactory);
+          length += text.length;
+          if (length > MAX_PDF_TEXT_LENGTH) throw new PdfContentError("PDF exceeds the extracted text limit.");
+        }
+        if (text) pages.push(text);
+      } finally {
         page.cleanup();
       }
-      const text = parts.join("").replace(/[ \t]+$/gm, "").trim();
-      if (text) pages.push(text);
     }
 
     const text = pages.join("\n\n");
-    if (!text) throw new PdfContentError("PDF has no extractable text. It may require OCR.");
+    if (!text) throw new PdfContentError("PDF has no extractable text after OCR fallback.");
     if (text.length > MAX_PDF_TEXT_LENGTH) throw new PdfContentError("PDF exceeds the extracted text limit.");
     return text;
   } finally {
@@ -66,7 +83,16 @@ async function parsePdf(bytes: Uint8Array): Promise<string> {
   }
 }
 
-process.once("disconnect", () => process.exit(1));
+process.once("disconnect", () => {
+  if (process.platform !== "win32") {
+    try {
+      process.kill(-process.pid, "SIGKILL");
+    } catch {
+      // The parent may already have cleaned up the parser process group.
+    }
+  }
+  process.exit(1);
+});
 process.once("message", async (bytes: unknown) => {
   try {
     if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > MAX_PDF_BYTES) {
@@ -77,10 +103,10 @@ process.once("message", async (bytes: unknown) => {
   } catch (error) {
     const message = error instanceof PasswordException
       ? "Password-protected PDFs are not supported."
-      : error instanceof PdfContentError
+      : (error instanceof PdfContentError || error instanceof PdfOcrError)
         ? error.message
         : "The uploaded PDF could not be parsed.";
-    const terminal = error instanceof PdfContentError ||
+    const terminal = error instanceof PdfContentError || error instanceof PdfOcrError ||
       error instanceof PasswordException || error instanceof InvalidPDFException;
     process.send?.({ error: message, terminal });
   }
