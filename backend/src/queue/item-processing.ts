@@ -117,8 +117,12 @@ export const itemProcessingQueue: ItemProcessingQueue = {
 };
 
 export async function requeuePdfJob(data: ProcessItemJobData): Promise<string> {
+  return requeueUploadJob(data, "pdf");
+}
+
+export async function requeueUploadJob(data: ProcessItemJobData, sourceType: "pdf" | "image"): Promise<string> {
   const queue = await getQueue();
-  const jobId = `pdf-${data.itemId}`;
+  const jobId = `${sourceType}-${data.itemId}`;
   const job = await queue.getJob(jobId);
   if (!job) {
     await queue.add(PROCESS_ITEM_JOB, data, { jobId });

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { processItemJob, PIPELINE_STAGES, type Stage } from "./process-item.js";
 import { makeTextPdf } from "../extraction/pdf-fixture.js";
+import { extractImageText } from "./stages/extract-image-text.js";
 import { extractPdfText } from "./stages/extract-pdf-text.js";
 import { extractArticleText } from "./stages/extract-article-text.js";
 import { generateSummaryAndTags } from "./stages/generate-summary-and-tags.js";
@@ -52,7 +53,7 @@ const unusedRepoMethods = {
   },
 };
 
-test("PIPELINE_STAGES: runs article and PDF extraction before enrichment", () => {
+test("PIPELINE_STAGES: runs article, PDF and image extraction before enrichment", () => {
   // A cheap, network-free regression check that the array is actually
   // wired up correctly — right stages, right order — without calling
   // either one (which would reach for real Supabase/LLM/network access
@@ -60,7 +61,7 @@ test("PIPELINE_STAGES: runs article and PDF extraction before enrichment", () =>
   // processItemJob for why exercising that is a separate concern from
   // this array's *contents*). Comparing function references directly
   // works because these are the same imported values, not re-created.
-  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, extractPdfText, generateSummaryAndTags]);
+  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, extractPdfText, extractImageText, generateSummaryAndTags]);
 });
 
 test("processItemJob: happy path (no pipeline stages) marks the item ready", async () => {

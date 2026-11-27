@@ -1,8 +1,10 @@
 import type { ProcessItemJobData } from "@second-brain/shared";
 import { itemsRepository, type ItemsRepository } from "../db/items.js";
 import { PdfContentError } from "../extraction/pdf-extractor.js";
+import { OcrError } from "../extraction/local-ocr.js";
 import type { Stage } from "./types.js";
 import { extractArticleText } from "./stages/extract-article-text.js";
+import { extractImageText } from "./stages/extract-image-text.js";
 import { extractPdfText } from "./stages/extract-pdf-text.js";
 import { generateSummaryAndTags } from "./stages/generate-summary-and-tags.js";
 
@@ -13,6 +15,7 @@ export type ProcessItemResult = { ok: true } | { ok: false; error: string; retry
 export const PIPELINE_STAGES: Stage[] = [
   extractArticleText,
   extractPdfText,
+  extractImageText,
   generateSummaryAndTags,
 ];
 
@@ -50,7 +53,7 @@ export async function processItemJob(
       // Nothing more to do here — see comment above.
     }
 
-    return err instanceof PdfContentError
+    return err instanceof PdfContentError || err instanceof OcrError
       ? { ok: false, error: message, retryable: false }
       : { ok: false, error: message };
   }

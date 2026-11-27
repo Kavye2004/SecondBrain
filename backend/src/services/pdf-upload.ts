@@ -9,7 +9,7 @@ export interface PdfUpload {
   bytes: Buffer;
 }
 
-type PdfCaptureResult =
+export type PdfCaptureResult =
   | { ok: true; item: Item; enqueueError?: string }
   | { ok: false; stage: "database" | "storage"; itemId: string; diagnostics: string[] };
 
@@ -22,8 +22,20 @@ export async function capturePdf(
   storage: PdfStorage = pdfStorage,
   queue: ItemProcessingQueue = itemProcessingQueue,
 ): Promise<PdfCaptureResult> {
+  return captureFile(upload, userId, "pdf", "pdf", repo, storage, queue);
+}
+
+export async function captureFile(
+  upload: PdfUpload,
+  userId: string,
+  sourceType: "pdf" | "image",
+  extension: "pdf" | "png" | "jpg",
+  repo: PdfCaptureRepository,
+  storage: PdfStorage,
+  queue: ItemProcessingQueue = itemProcessingQueue,
+): Promise<PdfCaptureResult> {
   const itemId = randomUUID();
-  const path = `${userId}/${itemId}.pdf`;
+  const path = `${userId}/${itemId}.${extension}`;
 
   // Reserve a row first so any object can be traced to its owner and item,
   // even if the upload succeeds just as the API loses its connection.
@@ -66,21 +78,23 @@ export async function capturePdf(
   }
 
   try {
-    await enqueuePdf(queue, itemId, userId);
+    await enqueueFile(queue, itemId, userId, sourceType);
     return { ok: true, item };
   } catch (error) {
     return { ok: true, item, enqueueError: errorMessage(error) };
   }
 }
 
-async function enqueuePdf(queue: ItemProcessingQueue, itemId: string, userId: string) {
+async function enqueueFile(
+  queue: ItemProcessingQueue, itemId: string, userId: string, sourceType: "pdf" | "image",
+) {
   let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
     const deadlineExceeded = new Promise<never>((_resolve, reject) => {
       deadline = setTimeout(() => reject(new Error("Queue acknowledgement timed out.")), 5_000);
     });
     const result = await Promise.race([
-      queue.enqueueProcessItem({ itemId, userId }, `pdf-${itemId}`),
+      queue.enqueueProcessItem({ itemId, userId }, `${sourceType}-${itemId}`),
       deadlineExceeded,
     ]);
     if (!result.ok) throw new Error(result.error ?? "Queue rejected the job.");

@@ -4,6 +4,7 @@ loadRootEnv();
 import Fastify, { type FastifyError } from "fastify";
 import { healthRoute } from "./routes/health.js";
 import { itemsRoute } from "./routes/items.js";
+import { imageUploadRoute } from "./routes/image-upload.js";
 import { pdfUploadRoute } from "./routes/pdf-upload.js";
 
 const PORT = Number(process.env.PORT ?? 4000);
@@ -51,6 +52,7 @@ export function buildServer() {
   app.register(healthRoute);
   app.register(itemsRoute);
   app.register(pdfUploadRoute);
+  app.register(imageUploadRoute);
 
   return app;
 }

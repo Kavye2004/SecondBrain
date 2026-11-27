@@ -2,7 +2,8 @@ import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
 import { getDocument, InvalidPDFException, PasswordException, VerbosityLevel } from "pdfjs-dist/legacy/build/pdf.mjs";
 
-import { ocrPdfPage, PdfOcrError } from "./pdf-ocr.js";
+import { ocrPdfPage } from "./pdf-ocr.js";
+import { OcrError } from "./local-ocr.js";
 import { MAX_PDF_OCR_PAGES, MAX_PDF_BYTES, MAX_PDF_PAGES, MAX_PDF_TEXT_LENGTH } from "./pdf-limits.js";
 
 class PdfContentError extends Error {}
@@ -103,10 +104,10 @@ process.once("message", async (bytes: unknown) => {
   } catch (error) {
     const message = error instanceof PasswordException
       ? "Password-protected PDFs are not supported."
-      : (error instanceof PdfContentError || error instanceof PdfOcrError)
+      : (error instanceof PdfContentError || error instanceof OcrError)
         ? error.message
         : "The uploaded PDF could not be parsed.";
-    const terminal = error instanceof PdfContentError || error instanceof PdfOcrError ||
+    const terminal = error instanceof PdfContentError || error instanceof OcrError ||
       error instanceof PasswordException || error instanceof InvalidPDFException;
     process.send?.({ error: message, terminal });
   }

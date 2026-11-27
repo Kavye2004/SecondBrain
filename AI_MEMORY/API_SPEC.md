@@ -83,9 +83,13 @@ Article example — note `extracted_text` and `title` both start `null`; the wor
 
 Submit an authenticated `multipart/form-data` request with a single part named `file`. The file must be at most 6 MiB and have a `.pdf` extension, `application/pdf` media type, and a PDF header. The API starts with a reserved row and publishes its private Storage key only after upload succeeds.
 
-A `201` body is the item with `source_type: "pdf"`, its original filename as `title`, `file_size_bytes`, and the private `raw_file_ref`. `X-Processing-Queue: unconfirmed` indicates that enqueueing could not be confirmed. `ready` means capture processing is complete. The worker extracts embedded PDF text and can run [local OCR on textless pages](../docs/pdf-ocr.md) before marking new items `ready`. For older Part 1 items and extraction failures, see [PDF text extraction](../docs/pdf-text-extraction.md). `GET /items` excludes in-progress reservations until the upload is confirmed or marked failed.
+A `201` body is the item with `source_type: "pdf"`, its original filename as `title`, `file_size_bytes`, and the private `raw_file_ref`. `X-Processing-Queue: unconfirmed` indicates that enqueueing could not be confirmed. `ready` means capture processing is complete. The worker extracts embedded PDF text and can run [local OCR on textless pages](../docs/pdf-ocr.md) before marking new items `ready`. For older Part 1 items and extraction failures, see [PDF text extraction](../docs/pdf-text-extraction.md). `GET /items` excludes in-progress file reservations until the upload is confirmed or marked failed.
 
 Errors include `400` (invalid multipart), `401` (authentication), `413` (size), `415` (media or PDF header), `429` (upload capacity), and `503` (capture not confirmed, with an `item_id` for checking). See [setup and recovery](../docs/pdf-upload.md).
+
+## `POST /items/image` — Implemented
+
+Send one authenticated multipart `file` containing a PNG or JPEG, up to 6 MiB and 20 megapixels. The response uses the item view with `source_type: "image"`. The existing queue header reports unconfirmed job submission. The worker saves local English OCR output in `extracted_text`, which may be an empty string for an image without recognized text. See [image upload and OCR](../docs/image-upload-ocr.md) for the full limits, Storage setup, and recovery command.
 
 ## `GET /items` — Implemented (Phase 0 — July 20, 2026; auth added August 6, 2026)
 **Purpose:** List all items belonging to the authenticated user, newest first.
