@@ -28,8 +28,8 @@ export async function capturePdf(
 export async function captureFile(
   upload: PdfUpload,
   userId: string,
-  sourceType: "pdf" | "image",
-  extension: "pdf" | "png" | "jpg",
+  sourceType: "pdf" | "image" | "audio",
+  extension: "pdf" | "png" | "jpg" | "wav",
   repo: PdfCaptureRepository,
   storage: PdfStorage,
   queue: ItemProcessingQueue = itemProcessingQueue,
@@ -86,7 +86,7 @@ export async function captureFile(
 }
 
 async function enqueueFile(
-  queue: ItemProcessingQueue, itemId: string, userId: string, sourceType: "pdf" | "image",
+  queue: ItemProcessingQueue, itemId: string, userId: string, sourceType: "pdf" | "image" | "audio",
 ) {
   let deadline: ReturnType<typeof setTimeout> | undefined;
   try {

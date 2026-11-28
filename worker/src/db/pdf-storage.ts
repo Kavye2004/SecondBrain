@@ -8,7 +8,7 @@ export async function downloadPdf(path: string, expectedSize: number): Promise<U
 }
 
 export async function downloadStoredFile(
-  bucket: string, path: string, expectedSize: number, label: "PDF" | "Image",
+  bucket: string, path: string, expectedSize: number, label: "PDF" | "Image" | "Audio",
 ): Promise<Uint8Array> {
   if (!Number.isInteger(expectedSize) || expectedSize <= 0 || expectedSize > MAX_PDF_BYTES) {
     throw new Error(`${label} has invalid stored size metadata.`);

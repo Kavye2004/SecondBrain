@@ -91,7 +91,7 @@ export const itemsRepository: ItemsRepository = {
       .select("*")
       .eq("user_id", userId)
       // A reserved file is visible only after the upload is confirmed or fails.
-      .or("source_type.not.in.(pdf,image),raw_file_ref.not.is.null,status.neq.processing")
+      .or("source_type.not.in.(pdf,image,audio),and(source_type.eq.audio,file_size_bytes.is.null),raw_file_ref.not.is.null,status.neq.processing")
       .order("created_at", { ascending: false });
 
     return { data: (data as Item[]) ?? null, error: error?.message ?? null };

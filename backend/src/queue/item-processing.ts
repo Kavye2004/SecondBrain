@@ -120,7 +120,7 @@ export async function requeuePdfJob(data: ProcessItemJobData): Promise<string> {
   return requeueUploadJob(data, "pdf");
 }
 
-export async function requeueUploadJob(data: ProcessItemJobData, sourceType: "pdf" | "image"): Promise<string> {
+export async function requeueUploadJob(data: ProcessItemJobData, sourceType: "pdf" | "image" | "audio"): Promise<string> {
   const queue = await getQueue();
   const jobId = `${sourceType}-${data.itemId}`;
   const job = await queue.getJob(jobId);
