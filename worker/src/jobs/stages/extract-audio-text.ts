@@ -21,12 +21,14 @@ export async function extractAudioText(
   if (item.source_type !== "audio" || item.extracted_text !== null || size == null) return;
 
   const path = item.raw_file_ref;
-  if (path !== `${job.userId}/${job.itemId}.wav` ||
+  const prefix = `${job.userId}/${job.itemId}`;
+  if ((path !== prefix + ".wav" && path !== prefix + ".m4a") ||
       !Number.isInteger(size) || size < 1 || size > MAX_AUDIO_BYTES) {
     throw new AudioContentError("Audio upload metadata is invalid or unconfirmed.");
   }
 
-  const text = await transcribe(await download(AUDIO_BUCKET, path, size, "Audio"));
+  const text = await transcribe(await download(AUDIO_BUCKET, path, size, "Audio"),
+    path.endsWith(".m4a") ? "m4a" : "wav");
   const saved = await repo.updateItemExtraction(job.itemId, {
     title: item.title,
     extracted_text: text,

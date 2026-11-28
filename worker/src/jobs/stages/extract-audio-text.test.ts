@@ -28,12 +28,13 @@ test("audio extraction saves owner-scoped text once and skips it on retry", asyn
     },
   };
   const download = async (...args: unknown[]) => {
-    assert.deepEqual(args, ["secondbrain-audio", path, bytes.length, "Audio"]);
+    assert.deepEqual(args, ["secondbrain-audio", row.raw_file_ref, bytes.length, "Audio"]);
     downloads++;
     return bytes;
   };
-  const transcribe = async (data: Uint8Array) => {
+  const transcribe = async (data: Uint8Array, format?: "wav" | "m4a") => {
     assert.equal(data, bytes);
+    assert.equal(format, row.raw_file_ref?.endsWith(".m4a") ? "m4a" : "wav");
     return "The blue notebook is on the kitchen table.";
   };
   await extractAudioText(job, repo, download, transcribe);
@@ -48,4 +49,9 @@ test("audio extraction saves owner-scoped text once and skips it on retry", asyn
   row = { ...item, file_size_bytes: null };
   await extractAudioText(job, repo, download, transcribe);
   assert.equal(downloads, 1);
+
+  row = { ...item, raw_file_ref: "owner-id/item-id.m4a", title: "memo.m4a" };
+  await extractAudioText(job, repo, download, transcribe);
+  assert.equal(row.extracted_text, "The blue notebook is on the kitchen table.");
+  assert.equal(downloads, 2);
 });

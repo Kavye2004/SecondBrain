@@ -5,8 +5,9 @@ import { captureFile, type PdfUpload } from "../services/pdf-upload.js";
 import { InvalidFileUpload, registerFileUpload } from "./pdf-upload.js";
 
 export const AUDIO_BUCKET = "secondbrain-audio";
-const MIME_TYPE = "audio/wav";
-const WAV_TYPES = new Set([MIME_TYPE, "audio/x-wav", "audio/wave", "audio/vnd.wave"]);
+const WAV_TYPES = new Set(["audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"]);
+const M4A_TYPES = new Set(["audio/mp4", "audio/x-m4a", "audio/m4a"]);
+const M4A_BRANDS = new Set(["M4A ", "isom", "mp42", "mp41"]);
 const MAX_AUDIO_BYTES = 1024 * 1024;
 const MAX_DATA_BYTES = 30 * 16_000 * 2;
 const audioRepo = createUploadRepository("audio");
@@ -47,8 +48,27 @@ function validateWave(upload: PdfUpload): PdfUpload {
   return upload;
 }
 
+function isM4a(filename: string): boolean {
+  return /\.m4a$/i.test(filename);
+}
+
+function validateAudio(upload: PdfUpload): PdfUpload {
+  if (!isM4a(upload.filename)) return validateWave(upload);
+
+  // The first box declares the container family. The worker verifies tracks and decodes the clip.
+  const { bytes } = upload;
+  if (bytes.length >= 16 && bytes.toString("latin1", 4, 8) === "ftyp") {
+    const boxSize = bytes.readUInt32BE(0);
+    if (boxSize >= 16 && boxSize <= bytes.length && boxSize % 4 === 0 &&
+        M4A_BRANDS.has(bytes.toString("latin1", 8, 12))) return upload;
+  }
+  throw new InvalidFileUpload(415, "The file does not have a supported M4A header.");
+}
+
 function captureAudio(upload: PdfUpload, userId: string) {
-  return captureFile(upload, userId, "audio", "wav", audioRepo, createUploadStorage(AUDIO_BUCKET, MIME_TYPE));
+  const m4a = isM4a(upload.filename);
+  return captureFile(upload, userId, "audio", m4a ? "m4a" : "wav", audioRepo,
+    createUploadStorage(AUDIO_BUCKET, m4a ? "audio/mp4" : "audio/wav"));
 }
 
 export async function audioUploadRoute(
@@ -57,10 +77,11 @@ export async function audioUploadRoute(
 ) {
   registerFileUpload(app, {
     type: "audio",
-    label: "WAV",
+    label: "audio",
     maxBytes: MAX_AUDIO_BYTES,
-    invalidFile: "Choose a .wav file with an audio/wav media type.",
-    accepts: (name, mime) => /\.wav$/i.test(name) && WAV_TYPES.has(mime),
-    validate: validateWave,
+    invalidFile: "Choose a WAV or M4A file with a matching audio media type.",
+    accepts: (name, mime) =>
+      (/\.wav$/i.test(name) && WAV_TYPES.has(mime)) || (isM4a(name) && M4A_TYPES.has(mime)),
+    validate: validateAudio,
   }, deps.capture ?? captureAudio, deps.authenticate);
 }
