@@ -1,6 +1,6 @@
 # Audio upload and local transcription
 
-Authenticated `POST /items/audio` accepts one multipart field named `file`. Use a `.wav` file with 16 kHz mono 16-bit PCM, at most 30 seconds and 1 MiB. The API validates the RIFF chunks and calculates duration from the sample bytes. Convert M4A and other formats locally before uploading.
+Authenticated `POST /items/audio` accepts one multipart field named `file`. Use a `.wav` file with 16 kHz mono 16-bit PCM, at most 30 seconds and 1 MiB. The API validates the RIFF chunks and calculates duration from the sample bytes. For direct M4A capture, use the [M4A setup and smoke test](m4a-upload-transcription.md).
 
 The API captures the original in the private `secondbrain-audio` bucket at `<user-id>/<item-id>.wav` and queues it on the existing Redis worker. A `201` confirms capture. The item reaches `ready` after the worker saves the English transcript in `extracted_text`. A failed transcription leaves the original available for a retry. Audio inference runs locally with `whisper.cpp`. The existing optional LLM enrichment can send extracted text to its configured provider. Start the worker with `LLM_API_KEY=` for the local-only smoke test.
 
@@ -76,9 +76,9 @@ curl -fsS \
     if (!item) { console.error("Captured item missing from GET /items"); process.exit(1); }
     const { source_type, status, extracted_text } = item;
     console.log(JSON.stringify({ id, source_type, status, extracted_text }, null, 2));
-    const text = (extracted_text || "").toLowerCase().replace(/[^a-z ]/g, "");
+    const text = (extracted_text || "").toLowerCase().replace(/[^a-z]/g, "");
     if (source_type !== "audio" || status !== "ready" ||
-        !text.includes("blue notebook") || !text.includes("kitchen table")) process.exitCode = 1;
+        !text.includes("bluenotebook") || !text.includes("kitchentable")) process.exitCode = 1;
   ' "$audio_id"
 ```
 

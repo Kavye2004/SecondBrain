@@ -3,13 +3,15 @@ import { open, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { promisify } from "node:util";
+import { AudioContentError } from "./audio-content-error.js";
+import { normalizeM4a } from "./normalize-m4a.js";
 
 const run = promisify(execFile);
 const MAX_TRANSCRIPT_BYTES = 32 * 1024;
 
-export class AudioContentError extends Error {}
+export { AudioContentError };
 
-export async function transcribeAudio(bytes: Uint8Array): Promise<string> {
+export async function transcribeAudio(bytes: Uint8Array, format: "wav" | "m4a" = "wav"): Promise<string> {
   const model = process.env.AUDIO_WHISPER_MODEL;
   if (!model || !isAbsolute(model)) {
     throw new Error("Set AUDIO_WHISPER_MODEL to the absolute path of the local Whisper model.");
@@ -23,7 +25,11 @@ export async function transcribeAudio(bytes: Uint8Array): Promise<string> {
   try {
     const input = join(directory, "input.wav");
     const output = join(directory, "transcript");
-    await writeFile(input, bytes, { mode: 0o600 });
+    if (format === "m4a") {
+      await normalizeM4a(bytes, directory, input);
+    } else {
+      await writeFile(input, bytes, { mode: 0o600 });
+    }
     try {
       await run(executable, ["-m", model, "-f", input, "-l", "en", "-t", "2", "-otxt", "-of", output], {
         cwd: directory,

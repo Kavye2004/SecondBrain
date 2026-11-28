@@ -17,7 +17,7 @@ async function main() {
   }
   const prefix = `${item.user_id}/${item.id}`;
   if (!item.user_id || !item.file_size_bytes ||
-      item.raw_file_ref !== prefix + ".wav") {
+      (item.raw_file_ref !== prefix + ".wav" && item.raw_file_ref !== prefix + ".m4a")) {
     throw new Error("The audio upload is unconfirmed. Inspect its reservation and Storage.");
   }
   const { data: object, error: objectError } = await supabase.storage.from("secondbrain-audio").info(item.raw_file_ref);

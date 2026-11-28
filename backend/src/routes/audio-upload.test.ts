@@ -32,6 +32,17 @@ test("the production audio upload route requires authentication", async (t) => {
   assert.equal((await app.inject({ method: "POST", url: endpoint, headers, payload: "bad" })).statusCode, 401);
 });
 
+function sendAudio(app: ReturnType<typeof Fastify>, bytes: Buffer, filename: string, mime: string) {
+  return app.inject({
+    method: "POST", url: endpoint, headers,
+    payload: Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n`),
+      bytes,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]),
+  });
+}
+
 test("audio upload enforces the WAV format, size and duration before capture", async (t) => {
   const app = Fastify();
   t.after(() => app.close());
@@ -47,14 +58,7 @@ test("audio upload enforces the WAV format, size and duration before capture", a
       return { ok: false, stage: "storage", itemId: "test", diagnostics: [] };
     },
   }));
-  const send = (bytes: Buffer, mime = "audio/wav") => app.inject({
-    method: "POST", url: endpoint, headers,
-    payload: Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="sample.wav"\r\nContent-Type: ${mime}\r\n\r\n`),
-      bytes,
-      Buffer.from(`\r\n--${boundary}--\r\n`),
-    ]),
-  });
+  const send = (bytes: Buffer, mime = "audio/wav") => sendAudio(app, bytes, "sample.wav", mime);
 
   assert.equal((await send(testClip)).statusCode, 503);
   assert.equal((await send(testClip, "audio/x-wav")).statusCode, 503);
@@ -66,4 +70,26 @@ test("audio upload enforces the WAV format, size and duration before capture", a
   stereo.writeUInt16LE(2, 22);
   assert.equal((await send(stereo)).statusCode, 415);
   assert.equal(captures, 2);
+});
+
+test("M4A requires a matching audio media type and a supported container header", async (t) => {
+  const app = Fastify();
+  t.after(() => app.close());
+  const m4aHeader = Buffer.from("00000018667479704d344120000002004d34412069736f6d", "hex");
+  const accepted: string[] = [];
+  await app.register(async (scope) => audioUploadRoute(scope, {
+    authenticate: async (request) => { request.user = { id: "owner", email: null }; },
+    capture: async ({ filename, bytes }) => {
+      assert.deepEqual(bytes, m4aHeader);
+      accepted.push(filename);
+      return { ok: false, stage: "storage", itemId: "test", diagnostics: [] };
+    },
+  }));
+  assert.equal((await sendAudio(app, m4aHeader, "Memo.M4A", "audio/mp4")).statusCode, 503);
+  assert.equal((await sendAudio(app, m4aHeader, "Memo.m4a", "audio/x-m4a")).statusCode, 503);
+  assert.equal((await sendAudio(app, m4aHeader, "Memo.m4a", "video/mp4")).statusCode, 415);
+  assert.equal((await sendAudio(app, m4aHeader, "Memo.m4a", "audio/wav")).statusCode, 415);
+  assert.equal((await sendAudio(app, wav(20), "Memo.m4a", "audio/mp4")).statusCode, 415);
+  assert.equal((await sendAudio(app, m4aHeader.subarray(0, 20), "Memo.m4a", "audio/mp4")).statusCode, 415);
+  assert.deepEqual(accepted, ["Memo.M4A", "Memo.m4a"]);
 });

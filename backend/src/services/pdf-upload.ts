@@ -29,7 +29,7 @@ export async function captureFile(
   upload: PdfUpload,
   userId: string,
   sourceType: "pdf" | "image" | "audio",
-  extension: "pdf" | "png" | "jpg" | "wav",
+  extension: "pdf" | "png" | "jpg" | "wav" | "m4a",
   repo: PdfCaptureRepository,
   storage: PdfStorage,
   queue: ItemProcessingQueue = itemProcessingQueue,
