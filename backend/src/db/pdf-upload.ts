@@ -10,7 +10,7 @@ export interface PdfCaptureRepository {
   markUploadFailed(id: string, userId: string): Promise<void>;
 }
 
-export function createUploadRepository(sourceType: "pdf" | "image"): PdfCaptureRepository {
+export function createUploadRepository(sourceType: "pdf" | "image" | "audio"): PdfCaptureRepository {
   return {
     async reserve(id, userId, filename, size) {
       const { supabase } = await import("./supabase.js");

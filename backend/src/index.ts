@@ -4,6 +4,7 @@ loadRootEnv();
 import Fastify, { type FastifyError } from "fastify";
 import { healthRoute } from "./routes/health.js";
 import { itemsRoute } from "./routes/items.js";
+import { audioUploadRoute } from "./routes/audio-upload.js";
 import { imageUploadRoute } from "./routes/image-upload.js";
 import { pdfUploadRoute } from "./routes/pdf-upload.js";
 
@@ -53,6 +54,7 @@ export function buildServer() {
   app.register(itemsRoute);
   app.register(pdfUploadRoute);
   app.register(imageUploadRoute);
+  app.register(audioUploadRoute);
 
   return app;
 }

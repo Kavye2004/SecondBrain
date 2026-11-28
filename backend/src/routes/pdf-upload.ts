@@ -6,7 +6,6 @@ import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
 import { capturePdf, type PdfCaptureResult, type PdfUpload } from "../services/pdf-upload.js";
 
 const MAX_FILE_BYTES = 6 * 1024 * 1024;
-const MAX_BODY_BYTES = MAX_FILE_BYTES + 64 * 1024;
 const MAX_CONCURRENT_UPLOADS = 4;
 const PDF_HEADER = /^%PDF-(?:1\.[0-7]|2\.0)(?:\r|\n)/;
 const authenticateRequest = createAuthPreHandler();
@@ -18,8 +17,9 @@ class InvalidFileUpload extends Error {
 }
 
 interface UploadFormat<T extends PdfUpload> {
-  type: "pdf" | "image";
+  type: "pdf" | "image" | "audio";
   label: string;
+  maxBytes?: number;
   invalidFile: string;
   accepts(filename: string, mime: string): boolean;
   validate(upload: PdfUpload, mime: string): T;
@@ -31,12 +31,15 @@ function parseFile<T extends PdfUpload>(
   return new Promise((resolve, reject) => {
     const invalidForm = () =>
       new InvalidFileUpload(400, `Send exactly one ${format.label} in the file field.`);
+    const fileSize = format.maxBytes === undefined ? MAX_FILE_BYTES : format.maxBytes + 1;
+    const limitLabel = format.maxBytes === undefined ? "6 MiB" : `${format.maxBytes} bytes`;
+    const tooLarge = () => new InvalidFileUpload(413, `${format.label} files must be at most ${limitLabel}.`);
     let parser: InstanceType<typeof Busboy>;
     try {
       parser = new Busboy({
         headers: { "content-type": contentType },
         preservePath: true,
-        limits: { files: 1, fields: 0, parts: 1, fileSize: MAX_FILE_BYTES, headerSize: 8_192 },
+        limits: { files: 1, fields: 0, parts: 1, fileSize, headerSize: 8_192 },
       });
     } catch {
       reject(invalidForm());
@@ -52,9 +55,7 @@ function parseFile<T extends PdfUpload>(
     parser.on("partsLimit", invalidPart);
     parser.on("file", (field, stream, name, _encoding, mime) => {
       stream.on("error", invalidPart);
-      stream.on("limit", () =>
-        reject(new InvalidFileUpload(413, `${format.label} files must be at most 6 MiB.`))
-      );
+      stream.on("limit", () => reject(tooLarge()));
       if (field !== "file") {
         invalidPart();
       } else if (
@@ -74,7 +75,11 @@ function parseFile<T extends PdfUpload>(
         return;
       }
       try {
-        resolve(format.validate({ filename: file.filename, bytes: Buffer.concat(chunks) }, file.mime));
+        const bytes = Buffer.concat(chunks);
+        if (format.maxBytes !== undefined && bytes.length > format.maxBytes) {
+          throw tooLarge();
+        }
+        resolve(format.validate({ filename: file.filename, bytes }, file.mime));
       } catch (error) {
         reject(error);
       }
@@ -130,7 +135,7 @@ export function registerFileUpload<T extends PdfUpload>(
     }],
     onResponse: release,
     onRequestAbort: release,
-    bodyLimit: MAX_BODY_BYTES,
+    bodyLimit: (format.maxBytes ?? MAX_FILE_BYTES) + 64 * 1024,
   }, async (request, reply) => {
     reply.header("Cache-Control", "no-store");
     const contentType = request.headers["content-type"] ?? "";
