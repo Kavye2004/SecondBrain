@@ -4,6 +4,7 @@ import { PdfContentError } from "../extraction/pdf-extractor.js";
 import { OcrError } from "../extraction/local-ocr.js";
 import { AudioContentError } from "../extraction/local-transcription.js";
 import { extractAudioText } from "./stages/extract-audio-text.js";
+import { indexItemForSearch } from "./index-item-for-search.js";
 import type { Stage } from "./types.js";
 import { extractArticleText } from "./stages/extract-article-text.js";
 import { extractImageText } from "./stages/extract-image-text.js";
@@ -20,6 +21,7 @@ export const PIPELINE_STAGES: Stage[] = [
   extractImageText,
   extractAudioText,
   generateSummaryAndTags,
+  indexItemForSearch,
 ];
 
 export async function processItemJob(
