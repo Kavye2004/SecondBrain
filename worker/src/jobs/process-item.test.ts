@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { processItemJob, PIPELINE_STAGES, type Stage } from "./process-item.js";
 import { makeTextPdf } from "../extraction/pdf-fixture.js";
+import { indexItemForSearch } from "./index-item-for-search.js";
 import { extractAudioText } from "./stages/extract-audio-text.js";
 import { extractImageText } from "./stages/extract-image-text.js";
 import { extractPdfText } from "./stages/extract-pdf-text.js";
@@ -62,7 +63,7 @@ test("PIPELINE_STAGES: runs article, PDF, image and audio extraction before enri
   // processItemJob for why exercising that is a separate concern from
   // this array's *contents*). Comparing function references directly
   // works because these are the same imported values, not re-created.
-  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, extractPdfText, extractImageText, extractAudioText, generateSummaryAndTags]);
+  assert.deepEqual(PIPELINE_STAGES, [extractArticleText, extractPdfText, extractImageText, extractAudioText, generateSummaryAndTags, indexItemForSearch]);
 });
 
 test("processItemJob: happy path (no pipeline stages) marks the item ready", async () => {
