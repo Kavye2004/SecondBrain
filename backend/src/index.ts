@@ -3,6 +3,7 @@ import { loadRootEnv } from "./config/load-env.js";
 loadRootEnv();
 import Fastify, { type FastifyError } from "fastify";
 import { healthRoute } from "./routes/health.js";
+import { chatRoute } from "./routes/chat.js";
 import { searchRoute } from "./routes/search.js";
 import { itemsRoute } from "./routes/items.js";
 import { audioUploadRoute } from "./routes/audio-upload.js";
@@ -54,6 +55,7 @@ export function buildServer() {
   app.register(healthRoute);
   app.register(itemsRoute);
   app.register(searchRoute);
+  app.register(chatRoute);
   app.register(pdfUploadRoute);
   app.register(imageUploadRoute);
   app.register(audioUploadRoute);
