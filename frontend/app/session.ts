@@ -113,7 +113,9 @@ export async function library() {
       return { state: "ready", profile: await profile, items: items.map(item => ({
         id: item.id, type: item.source_type, status: item.status,
         title: item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
-        text: item.extracted_text || item.summary || "",
+        text: item.extracted_text || "",
+        summary: item.summary,
+        tags: item.tags ?? [],
         url: item.source_url && /^https?:\/\//i.test(item.source_url) ? item.source_url : null,
         date: item.created_at.slice(0, 10),
       })) } as const;

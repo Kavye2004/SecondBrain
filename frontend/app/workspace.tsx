@@ -129,14 +129,17 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
 
 export function Shelf({ items, capture }: { items: Items; capture: typeof saveItem }) {
   const [type, setType] = useState("all");
+  const [activeTag, setActiveTag] = useState("");
   const [query, setQuery] = useState("");
   const [refreshing, refresh] = useTransition();
   const router = useRouter();
   const term = query.trim().toLowerCase();
   const matches = items.filter(item => (type === "all" || item.type === type) &&
-    [item.title, item.text, item.url].some(field => field?.toLowerCase().includes(term)));
+    (!activeTag || item.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())) &&
+    [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term)));
 
   function clearFilters() {
+    setActiveTag("");
     setType("all");
     setQuery("");
   }
@@ -157,7 +160,7 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
       </button>
     </div>
     <div className="tools">
-      <input aria-label="Filter your library" type="search" placeholder="Filter by title, text or URL"
+      <input aria-label="Filter your library" type="search" placeholder="Filter by title, text, URL or tag"
         value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Item type" value={type} onChange={event => setType(event.target.value)}>
         <option value="all">All types</option>
@@ -165,6 +168,11 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
           <option key={value} value={value}>{value === "pdf" ? "PDF" : value[0].toUpperCase() + value.slice(1)}</option>)}
       </select>
     </div>
+    {activeTag && <div className="topics">
+      <button type="button" aria-label={`Clear tag ${activeTag}`} onClick={() => setActiveTag("")}>
+        Tag: {activeTag} ×
+      </button>
+    </div>}
     {!items.length ? <p>Save your first note or link above.</p> :
       !matches.length && <p>No matches. <button onClick={clearFilters}>Clear filters</button></p>}
     {matches.map(item => <details key={item.id}>
@@ -176,7 +184,18 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
       </summary>
       <article>
         {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
-        {item.text || (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
+        {item.summary && <section className="digest">
+          <h3>AI summary</h3>
+          {item.summary}
+        </section>}
+        {item.tags.length > 0 && <div className="topics">
+          {item.tags.map(tag => <button type="button" key={tag}
+            aria-pressed={activeTag.toLowerCase() === tag.toLowerCase()}
+            onClick={() => setActiveTag(current => current.toLowerCase() === tag.toLowerCase() ? "" : tag)}>{tag}</button>)}
+        </div>}
+        {item.summary ? item.text && <details className="original">
+          <summary>Read original text</summary>{item.text}
+        </details> : item.text || (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
       </article>
     </details>)}
   </section>;
