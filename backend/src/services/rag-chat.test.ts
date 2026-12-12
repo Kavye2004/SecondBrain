@@ -9,7 +9,7 @@ const source = {
 const question = "Where is my extra rain gear?";
 
 test("chat maps model labels to server-owned citations and preserves the owner scope", async () => {
-  const result = await askSavedItems("owner-id", question, async (ownerId, input) => {
+  const result = await askSavedItems("owner-id", question, {}, async (ownerId, input) => {
     assert.equal(ownerId, "owner-id");
     assert.equal(input, question);
     return [source, { ...source, id: "weak-hit", similarity: 0.1 }];
@@ -27,10 +27,10 @@ test("chat maps model labels to server-owned citations and preserves the owner s
 });
 
 test("chat abstains with no qualifying evidence and with a model abstention", async () => {
-  const noHits = await askSavedItems("owner", question, async () => [], async () => {
+  const noHits = await askSavedItems("owner", question, {}, async () => [], async () => {
     assert.fail("No model request is needed without evidence");
   });
-  const abstention = await askSavedItems("owner", question, async () => [source], async () =>
+  const abstention = await askSavedItems("owner", question, {}, async () => [source], async () =>
     ({ status: "insufficient_context", answer: "", citations: [] }));
   assert.deepEqual(abstention, noHits);
   assert.equal(noHits.status, "insufficient_context");
@@ -45,7 +45,40 @@ test("chat rejects fabricated labels and malformed responses", async () => {
     { status: "answered", answer: "Wrong type.", citations: ["1"] },
     { status: "insufficient_context", answer: "Untrusted output.", citations: [] },
   ]) {
-    await assert.rejects(askSavedItems("owner", question, async () => [source], async () => output),
+    await assert.rejects(askSavedItems("owner", question, {}, async () => [source], async () => output),
       InvalidChatResponse);
   }
+});
+
+test("chat retries a styled abstention with the original grounding prompt and formats the validated answer", async t => {
+  const prompts: string[] = [];
+  const signals: (AbortSignal | null | undefined)[] = [];
+  t.mock.method(globalThis, "fetch", async (url: Parameters<typeof fetch>[0], init: RequestInit) => {
+    assert.equal(url, "http://127.0.0.1:11434/api/chat");
+    const request = JSON.parse(String(init.body));
+    assert.equal(request.format.type, "object");
+    assert.match(request.messages[0].content, /only facts directly supported/);
+    assert.match(request.messages[0].content, /A paraphrase can be supported/);
+    assert.match(request.messages[0].content, /Use only the passages supplied with the actual question/);
+    prompts.push(request.messages[0].content);
+    signals.push(init.signal);
+    assert.deepEqual(JSON.parse(request.messages[1].content), {
+      question, sources: [{ label: 1, passage: source.passage }],
+    });
+    return Response.json({
+      done: true, done_reason: "stop",
+      message: { content: JSON.stringify(prompts.length === 1
+        ? { status: "insufficient_context", answer: "", citations: [] }
+        : { status: "answered", answer: "The entryway closet.", citations: [1] }) },
+    });
+  });
+
+  const result = await askSavedItems("owner", question, { detail: "brief", format: "bullets" }, async () => [source]);
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[0], /one or two short sentences/);
+  assert.equal(prompts[0].split(" Apply these presentation preferences")[0], prompts[1]);
+  assert.equal(signals[0], signals[1]);
+  assert.equal(result.status, "answered");
+  assert.equal(result.answer, "- The entryway closet.");
+  assert.equal(result.citations[0].item_id, source.id);
 });
