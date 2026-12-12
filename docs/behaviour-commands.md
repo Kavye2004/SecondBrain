@@ -38,7 +38,7 @@ node --input-type=module -e '
 '
 ```
 
-The first call prints a successful resolution with `detail: "brief"` and `format: "bullets"`. The second prints `CONFLICTING_COMMANDS`. The preview runs without Ollama, Redis, Supabase, or an API key. The authenticated `POST /chat` endpoint accepts the same slash-prefixed text in its `question` field. An invalid command returns HTTP 400 with the resolver’s error code. Ollama receives detail and paragraph preferences. If it abstains with those preferences, chat retries the original grounding prompt once with the same passages and within the same timeout. The backend applies bullet formatting to the validated answer. If Ollama also abstains with the original prompt, chat returns insufficient context.
+The first call prints a successful resolution with `detail: "brief"` and `format: "bullets"`. The second prints `CONFLICTING_COMMANDS`. The preview runs without Ollama, Redis, Supabase, or an API key. The authenticated `POST /chat` endpoint accepts the same slash-prefixed text in its `question` field. An invalid command returns HTTP 400 with the resolver’s error code. Ollama receives detail and paragraph preferences. If it abstains with those preferences, chat retries the original grounding prompt once with the same passages and within the same timeout. The backend applies bullet formatting to the validated answer. If Ollama abstains with the original prompt, chat asks it to select a verbatim answer from one of the same passages. The backend verifies the selected phrase against the cited passage. A selection of label 0 and an empty phrase preserves insufficient context. All generation attempts share the existing deadline.
 
 ## Live test
 
