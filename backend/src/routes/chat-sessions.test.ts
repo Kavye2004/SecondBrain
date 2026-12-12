@@ -47,6 +47,7 @@ test("saved exchanges are scoped to the owner and single-turn chat stays ephemer
         turns.push({ question, result });
       },
       history: async () => turns,
+      recent: async () => turns.slice().reverse(),
     },
   });
   const payload = { question: "/format bullets Where?" };
@@ -64,4 +65,46 @@ test("saved exchanges are scoped to the owner and single-turn chat stays ephemer
   assert.equal((await post(path)).statusCode, 404);
   assert.equal(calls, 2);
   assert.equal(turns.length, 1);
+});
+
+test("the session route checks ownership before history and saves the original follow-up", async t => {
+  const app = Fastify();
+  t.after(() => app.close());
+  let owns = false;
+  let reads = 0;
+  let saved = "";
+  const question = "/format bullets When might I need it?";
+  const result = { status: "answered" as const, answer: "closet", citations: [
+    { label: 1, item_id: "note", source_type: "text", title: null, excerpt: "closet" },
+  ] };
+  await chatRoute(app, {
+    authenticate: async request => { request.user = { id: "owner", email: null }; },
+    enabled: () => true,
+    store: {
+      create: async () => ({ id, scope: "all", created_at: "" }),
+      list: async () => [],
+      history: async () => [],
+      owns: async () => owns,
+      recent: async (owner, session) => {
+        reads++;
+        assert.equal(owner, "owner");
+        assert.equal(session, id);
+        return [{ question: "/brief Where is my umbrella?", result }];
+      },
+      save: async (_owner, _id, input) => { saved = input; },
+    },
+    ask: async (_owner, input, settings, _retrieve, _generate, topic) => {
+      assert.equal(input, "When might I need it?");
+      assert.deepEqual(settings, { format: "bullets" });
+      assert.deepEqual(topic, { question: "Where is my umbrella?", itemId: "note" });
+      return { ...result, answer: "- rainy mornings" };
+    },
+  });
+  const post = () => app.inject({ method: "POST", url: path, payload: { question } });
+  assert.equal((await post()).statusCode, 404);
+  assert.equal(reads, 0);
+  owns = true;
+  assert.equal((await post()).json().answer, "- rainy mornings");
+  assert.equal(saved, question);
+  assert.equal(reads, 1);
 });
