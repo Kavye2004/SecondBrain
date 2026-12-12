@@ -82,3 +82,29 @@ test("chat retries a styled abstention with the original grounding prompt and fo
   assert.equal(result.answer, "- The entryway closet.");
   assert.equal(result.citations[0].item_id, source.id);
 });
+
+test("extractive fallback validates the selected span against its own passage", async t => {
+  let selection: unknown = { label: 1, span: "entryway closet" };
+  const absent = { status: "insufficient_context", answer: "", citations: [] };
+  t.mock.method(globalThis, "fetch", async (_url: Parameters<typeof fetch>[0], init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    const extract = body.format.required.includes("span");
+    if (extract) {
+      assert.equal(body.think, false);
+      assert.equal(body.options.num_predict, 128);
+    }
+    return Response.json({ done: true, done_reason: "stop",
+      message: { content: JSON.stringify(extract ? selection : absent) } });
+  });
+  const ask = () => askSavedItems("owner", question, { format: "bullets" }, async () =>
+    [source, { ...source, id: "second", passage: "A different passage." }]);
+  const result = await ask();
+  assert.equal(result.answer, "- entryway closet");
+  assert.equal(result.citations[0].item_id, source.id);
+  selection = { label: 0, span: "" };
+  assert.equal((await ask()).status, "insufficient_context");
+  for (selection of [{ label: 2, span: "entryway closet" }, { label: 9, span: "invented" },
+    { label: 1, span: " " }, { label: 0, span: "bad" }, null]) {
+    await assert.rejects(ask(), InvalidChatResponse);
+  }
+});
