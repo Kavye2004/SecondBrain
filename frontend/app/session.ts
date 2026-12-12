@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
 import { cookies, headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Item } from "@second-brain/shared";
 
@@ -82,6 +83,7 @@ export async function library() {
         id: item.id, type: item.source_type, status: item.status,
         title: item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
         text: item.extracted_text || item.summary || "",
+        url: item.source_url && /^https?:\/\//i.test(item.source_url) ? item.source_url : null,
         date: item.created_at.slice(0, 10),
       })) } as const;
     }
@@ -89,4 +91,47 @@ export async function library() {
     // Show retry and sign-out controls if the backend is offline.
   }
   return { state: "offline" } as const;
+}
+
+export type CaptureResult = { error: string } | { saved: "text" | "article" };
+
+export async function capture(form: FormData): Promise<CaptureResult> {
+  "use server";
+  const token = (await cookies()).get(cookieName)?.value;
+  const expired = { error: "Your session expired. Copy your draft before signing in again." };
+  if (!token) return expired;
+  const kind = form.get("kind");
+  const value = form.get("value");
+  if (typeof value !== "string" || !value.trim()) return { error: "Enter a note or link." };
+  if (kind !== "article" && kind !== "text") return { error: "Choose Note or Link." };
+  if (kind === "article") {
+    try {
+      const url = new URL(value.trim());
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+        return { error: "Use an HTTP or HTTPS link without embedded credentials." };
+      }
+    } catch {
+      return { error: "Enter a complete URL starting with https:// or http://." };
+    }
+  }
+  const payload = kind === "article"
+    ? { source_type: kind, source_url: value.trim() }
+    : { source_type: kind, text: value };
+  const body = JSON.stringify(payload);
+  if (Buffer.byteLength(body) > 900000) return { error: "This note is too large. Try a shorter one." };
+  try {
+    const response = await fetch(config().api + "/items", {
+      method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20000),
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body,
+    });
+    if (response.status === 401) return expired;
+    if (response.status === 403) return { error: "This account cannot save items." };
+    if (response.status === 413) return { error: "This item exceeds the server size limit." };
+    if (response.status !== 201) return { error: "Save failed. Check the library before retrying." };
+  } catch {
+    return { error: "Could not confirm the save. Refresh the library before retrying." };
+  }
+  revalidatePath("/");
+  return { saved: kind };
 }

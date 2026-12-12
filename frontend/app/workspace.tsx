@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import type { library } from "./session";
+import { useRouter } from "next/navigation";
+import { useActionState, useState, useTransition } from "react";
+import type { capture as saveItem, library } from "./session";
 
 type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
 
@@ -29,29 +30,118 @@ export function Login({ action, expired }: {
   </form>;
 }
 
-export function Shelf({ items }: { items: Items }) {
+type Kind = "text" | "article";
+
+function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => void }) {
+  const [kind, setKind] = useState<Kind>("text");
+  const [drafts, setDrafts] = useState({ text: "", article: "" });
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, start] = useTransition();
+  const isNote = kind === "text";
+
+  function submit(form: FormData) {
+    if (busy) return;
+    setError("");
+    setNotice("");
+    start(async () => {
+      try {
+        const result = await save(form);
+        if ("error" in result) {
+          setError(result.error);
+          return;
+        }
+        setDrafts(current => ({ ...current, [kind]: "" }));
+        setNotice(isNote ? "Note saved" : "Link saved");
+        onSaved();
+      } catch {
+        setError("Save unconfirmed. Refresh the library before retrying.");
+      }
+    });
+  }
+
+  function edit(value: string) {
+    setDrafts({ ...drafts, [kind]: value });
+    setNotice("");
+    setError("");
+  }
+
+  return <form className="composer" action={submit}>
+    <input type="hidden" name="kind" value={kind} />
+    <div className="modes" role="group" aria-label="Capture type">
+      {(["text", "article"] as const).map(mode =>
+        <button type="button" key={mode} disabled={busy} aria-pressed={kind === mode}
+          onClick={() => { setKind(mode); setError(""); setNotice(""); }}>
+          {mode === "text" ? "Note" : "Link"}
+        </button>)}
+    </div>
+    {isNote ?
+      <textarea name="value" aria-label="New note" placeholder="What would you like to remember?"
+        rows={3} required maxLength={100000} readOnly={busy}
+        value={drafts.text} onChange={event => edit(event.target.value)} /> :
+      <input type="url" name="value" aria-label="Article URL" placeholder="https://example.com/article"
+        required maxLength={8192} readOnly={busy}
+        value={drafts.article} onChange={event => edit(event.target.value)} />}
+    <div className="savebar">
+      <span role="status" className={error ? "error" : "notice"}>{error || notice}</span>
+      <button type="submit" className="primary" disabled={busy || !drafts[kind].trim()}>
+        {busy ? "Saving…" : isNote ? "Save note" : "Save link"}
+      </button>
+    </div>
+  </form>;
+}
+
+export function Shelf({ items, capture }: { items: Items; capture: typeof saveItem }) {
   const [type, setType] = useState("all");
   const [query, setQuery] = useState("");
+  const [refreshing, refresh] = useTransition();
+  const router = useRouter();
+  const term = query.trim().toLowerCase();
   const matches = items.filter(item => (type === "all" || item.type === type) &&
-    (item.title + " " + item.text).toLowerCase().includes(query.trim().toLowerCase()));
+    [item.title, item.text, item.url].some(field => field?.toLowerCase().includes(term)));
+
+  function clearFilters() {
+    setType("all");
+    setQuery("");
+  }
+
   return <section className="shelf">
-    <h1>Library</h1>
-    {items.length === 0 ? <p>No saved items yet.</p> : <>
-      <div className="tools">
-        <input aria-label="Filter your library" type="search" placeholder="Filter by title or text"
-          value={query} onChange={event => setQuery(event.target.value)} />
-        <select aria-label="Item type" value={type} onChange={event => setType(event.target.value)}>
-          <option value="all">All types</option>
-          {Array.from(new Set(items.map(item => item.type))).sort().map(value =>
-            <option key={value} value={value}>{value === "pdf" ? "PDF" : value[0].toUpperCase() + value.slice(1)}</option>)}
-        </select>
+    <div className="intro">
+      <h1>Library</h1>
+      <div className="landscape" aria-hidden="true">
+        <i className="sun" /><i className="ridge far" /><i className="ridge middle" />
+        <i className="ridge near" /><i className="ridge shore" />
       </div>
-      <p aria-live="polite">{matches.length} {matches.length === 1 ? "item" : "items"}</p>
-      {matches.map(item => <details key={item.id}>
-        <summary><small>{item.type}</small><strong>{item.title}</strong>
-          <time>{item.date}</time><span aria-hidden="true">+</span></summary>
-        <article>{item.text || (item.status === "ready" ? "No text available." : item.status)}</article>
-      </details>)}
-    </>}
+    </div>
+    <Composer save={capture} onSaved={clearFilters} />
+    <div className="sectionTitle">
+      <h2>Saved items <span aria-live="polite">{matches.length}</span></h2>
+      <button disabled={refreshing} onClick={() => refresh(() => router.refresh())}>
+        {refreshing ? "Refreshing…" : "Refresh"}
+      </button>
+    </div>
+    <div className="tools">
+      <input aria-label="Filter your library" type="search" placeholder="Filter by title, text or URL"
+        value={query} onChange={event => setQuery(event.target.value)} />
+      <select aria-label="Item type" value={type} onChange={event => setType(event.target.value)}>
+        <option value="all">All types</option>
+        {Array.from(new Set(items.map(item => item.type))).sort().map(value =>
+          <option key={value} value={value}>{value === "pdf" ? "PDF" : value[0].toUpperCase() + value.slice(1)}</option>)}
+      </select>
+    </div>
+    {!items.length ? <p>Save your first note or link above.</p> :
+      !matches.length && <p>No matches. <button onClick={clearFilters}>Clear filters</button></p>}
+    {matches.map(item => <details key={item.id}>
+      <summary>
+        <small data-type={item.type}>{item.type === "text" ? "Note" : item.type}</small>
+        <strong>{item.title}</strong>
+        {item.status !== "ready" && <em data-status={item.status}>{item.status}</em>}
+        <time dateTime={item.date}>{item.date}</time><span aria-hidden="true">+</span>
+      </summary>
+      <article>
+        {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
+        {item.text || (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
+      </article>
+    </details>)}
   </section>;
 }
