@@ -1,63 +1,24 @@
 import type { ProcessItemJobData } from "@second-brain/shared";
-import type { Stage } from "../types.js";
+import { enrichLocally } from "../local-enrichment.js";
 import { itemsRepository, type ItemsRepository } from "../../db/items.js";
 import { llmClient, type LLMClient } from "../../llm/client.js";
 import pino from "pino";
 
 const logger = pino({ name: "worker:generate-summary-and-tags" });
 
-// The first real entry in PIPELINE_STAGES (process-item.ts) — see that
-// file's comment and adr/0009-capture-pipeline-job-architecture.md for how
-// this plugs in without changing the orchestration loop around it.
-//
-// Scope, per PRD Section 8.2 / FR-11: every item gets (a) a 2-3 sentence
-// summary and (b) 3-6 auto-generated tags from an LLM. Two things FR-11
-// also lists are deliberately NOT implemented here:
-//   - (c) "a suggested category/project" — Project is a Phase 2 entity
-//     (PRD Section 16); item.project_id has no FK yet and no `project`
-//     table exists (DATABASE_SCHEMA.md). There's nothing yet for a
-//     suggestion to attach to.
-//   - Title generation — FR-11 doesn't ask for one. FR-1's title
-//     extraction is specific to URL captures, which POST /items doesn't
-//     accept yet (routes/items.ts: source_type is still restricted to
-//     "text"). Text items keep `title: null` after this stage runs, same
-//     as before it.
-// See TASK_CONTEXT.md's Known Issues for both, tracked explicitly rather
-// than silently done.
-//
-// LLM enrichment is OPTIONAL, not required (AI_MEMORY/DECISIONS.md — the
-// developer running this without a funded Anthropic API key yet, expected
-// to remain the case for an extended period). Everything upstream of this
-// stage — capture, article extraction — must keep working with zero LLM
-// credentials configured; this stage is where that boundary is enforced.
-// When `LLM_API_KEY` isn't set, this is a clean no-op: the item still
-// reaches `status: "ready"` (process-item.ts's loop just moves on to
-// "nothing left to run, mark ready" — nothing about that orchestration
-// needed to change), with `title`/`extracted_text` intact from whatever
-// ran before this stage, and `summary`/`tags` left in their existing
-// empty/null state. This is genuinely different from every other failure
-// this stage can hit (a missing item, a write failure, a bad LLM
-// response) — those are real problems with *this specific item* and
-// correctly fail the job; an absent API key is a standing fact about the
-// deployment, true for every item, and not this item's fault.
-//
-// `repo` and `llm` are optional, defaulted to the real implementations —
-// the same DI shape every service/route/other stage in this codebase
-// uses (CODING_STANDARDS.md Testability / Dependency Injection) — so this
-// function is unit-testable with fakes for both dependencies, no live
-// Supabase project or Anthropic API key required. See
-// generate-summary-and-tags.test.ts.
 export async function generateSummaryAndTags(
   data: ProcessItemJobData,
   repo: ItemsRepository = itemsRepository,
   llm: LLMClient = llmClient
 ): Promise<void> {
-  // Checked first, before even fetching the item — if there's no LLM to
-  // call, the outcome is the same no-op regardless of what state the item
-  // is in, so there's nothing worth a database read to find out. Every
-  // other guard below (item not found, already summarized, no text yet)
-  // stays exactly as it was; this is a new, separate, earlier check, not
-  // a replacement for any of them.
+  if (process.env.LOCAL_SUMMARIES === "1") {
+    try {
+      await enrichLocally(data);
+    } catch {
+      logger.warn({ itemId: data.itemId }, "Local summary unavailable. Retry later with backfill-summaries.");
+    }
+    return;
+  }
   if (!llm.isConfigured()) {
     logger.info(
       { itemId: data.itemId },
