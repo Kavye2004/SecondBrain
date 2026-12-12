@@ -1,14 +1,29 @@
-export default function Home() {
-  return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">🧠 Second Brain</h1>
-      <p className="max-w-md text-zinc-600 dark:text-zinc-400">
-        Phase 0 scaffold. Capture, chat, and search UI land in Phase 1 — see{" "}
-        <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-sm dark:bg-zinc-800">
-          AI_MEMORY/TASK_CONTEXT.md
-        </code>{" "}
-        for what&apos;s being built next.
-      </p>
-    </main>
-  );
+import { library, signIn, signOut } from "./session";
+import { Login, Shelf } from "./workspace";
+
+export default async function Home() {
+  const data = await library();
+  const guest = data.state === "guest" || data.state === "expired";
+  const brand = <div className="brand"><span aria-hidden="true" />SecondBrain</div>;
+  if (guest) {
+    return <main className="entry">
+      <section className="panel">
+        {brand}
+        <Login action={signIn} expired={data.state === "expired"} />
+      </section>
+      <aside className="landscape" aria-hidden="true">
+        <i className="sun" />
+        <i className="ridge far" /><i className="ridge middle" /><i className="ridge near" />
+        <i className="ridge shore" />
+      </aside>
+    </main>;
+  }
+  return <main className="workspace">
+    <header>{brand}<form action={signOut}><button className="outline">Sign out</button></form></header>
+    {data.state === "ready" ? <Shelf items={data.items} /> :
+      <section className="empty"><h1>{data.state === "denied" ? "Account access restricted" : "Library unavailable"}</h1>
+        <p>{data.state === "denied" ? "Sign out and use an authorized account." : "Check that the SecondBrain backend is running."}</p>
+        <form action="/" method="get"><button className="outline">Try again</button></form>
+      </section>}
+  </main>;
 }
