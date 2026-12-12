@@ -25,6 +25,13 @@ export const sessions = {
     if (error) throw error;
     return data !== null;
   },
+  async recent(owner: string, id: string) {
+    const { data, error } = await (await db()).from("chat_turn")
+      .select("question,result").eq("user_id", owner).eq("session_id", id)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(4);
+    if (error) throw error;
+    return data;
+  },
   async history(owner: string, id: string, offset: number) {
     const { data, error } = await (await db()).from("chat_turn")
       .select("id,question,result,created_at").eq("user_id", owner).eq("session_id", id)

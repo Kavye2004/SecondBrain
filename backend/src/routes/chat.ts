@@ -1,3 +1,4 @@
+import { followUpTopic, refersToTopic } from "../services/chat-context.js";
 import { sessions } from "../db/chat-sessions.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { searchEnabled } from "@second-brain/shared/src/embeddings.mjs";
@@ -96,7 +97,17 @@ export async function chatRoute(app: FastifyInstance, deps: {
     try {
       const owner = request.user!.id;
       if (id && !await store.owns(owner, id)) return missing(reply);
-      const result = await (deps.ask ?? askSavedItems)(owner, behaviour.message.trim(), behaviour.settings);
+      const question = behaviour.message.trim();
+      const ask = deps.ask ?? askSavedItems;
+      let result: Awaited<ReturnType<typeof askSavedItems>>;
+      if (id && refersToTopic(question)) {
+        const topic = followUpTopic(await store.recent(owner, id));
+        result = topic
+          ? await ask(owner, question, behaviour.settings, undefined, undefined, topic)
+          : { status: "insufficient_context", answer: "Which saved item do you mean?", citations: [] };
+      } else {
+        result = await ask(owner, question, behaviour.settings);
+      }
       if (id) await store.save(owner, id, request.body.question, result);
       return result;
     } catch (error) {
