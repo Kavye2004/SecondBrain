@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import Fastify from "fastify";
+import { chatRoute } from "./chat.js";
+import { buildServer } from "../index.js";
+
+const id = "915cbe21-9d7e-42ad-8ef1-52832a393c71";
+const path = "/chat/sessions/" + id + "/messages";
+
+test("session routes require bearer auth", async t => {
+  const app = buildServer();
+  t.after(() => app.close());
+  for (const url of ["/chat/sessions", path]) {
+    for (const method of ["GET", "POST"] as const) {
+      assert.equal((await app.inject({ method, url })).statusCode, 401);
+    }
+  }
+});
+
+test("saved exchanges are scoped to the owner and single-turn chat stays ephemeral", async t => {
+  const app = Fastify();
+  t.after(() => app.close());
+  let user = "owner";
+  let calls = 0;
+  const session = { id, scope: "all", created_at: new Date().toISOString() };
+  const turns: any[] = [];
+  const response = { status: "answered" as const, answer: "- closet", citations: [
+    { label: 1, item_id: "note", source_type: "text", title: null, excerpt: "closet" },
+  ] };
+  await chatRoute(app, {
+    authenticate: async request => { request.user = { id: user, email: null }; },
+    enabled: () => true,
+    ask: async (owner, question, settings) => {
+      calls++;
+      assert.equal(owner, "owner");
+      assert.equal(question, "Where?");
+      assert.equal(settings?.format, "bullets");
+      return response;
+    },
+    store: {
+      create: async () => session,
+      list: async owner => owner === "owner" ? [session] : [],
+      owns: async (owner, key) => owner === "owner" && key === id,
+      save: async (owner, key, question, result) => {
+        assert.equal(owner, "owner");
+        assert.equal(key, id);
+        turns.push({ question, result });
+      },
+      history: async () => turns,
+    },
+  });
+  const payload = { question: "/format bullets Where?" };
+  const post = (url: string) => app.inject({ method: "POST", url, payload });
+  assert.equal((await app.inject({ method: "POST", url: "/chat/sessions" })).statusCode, 201);
+  assert.equal((await post("/chat")).statusCode, 200);
+  assert.equal(turns.length, 0);
+  assert.deepEqual((await post(path)).json(), response);
+  const history = await app.inject(path);
+  assert.equal(history.headers["cache-control"], "no-store");
+  assert.deepEqual(history.json().turns, [{ ...payload, result: response }]);
+  user = "other";
+  assert.deepEqual((await app.inject("/chat/sessions")).json().sessions, []);
+  assert.equal((await app.inject(path)).statusCode, 404);
+  assert.equal((await post(path)).statusCode, 404);
+  assert.equal(calls, 2);
+  assert.equal(turns.length, 1);
+});

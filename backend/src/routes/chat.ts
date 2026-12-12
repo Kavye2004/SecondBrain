@@ -1,4 +1,5 @@
-import type { FastifyInstance } from "fastify";
+import { sessions } from "../db/chat-sessions.js";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { searchEnabled } from "@second-brain/shared/src/embeddings.mjs";
 import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
 import { resolveBehaviour } from "../services/behaviour.js";
@@ -11,10 +12,56 @@ export async function chatRoute(app: FastifyInstance, deps: {
   authenticate?: AuthPreHandler;
   enabled?: typeof chatEnabled;
   ask?: typeof askSavedItems;
+  store?: typeof sessions;
 } = {}) {
   let active = 0;
-  app.post<{ Body: { question: string } }>("/chat", {
-    onRequest: deps.authenticate ?? authenticate,
+  const store = deps.store ?? sessions;
+  const auth = deps.authenticate ?? authenticate;
+  const params = { type: "object", required: ["id"], properties: { id: { type: "string", format: "uuid" } } };
+  const querystring = { type: "object", properties: { offset: { type: "integer", minimum: 0, maximum: 2147483597 } } };
+  const missing = (reply: FastifyReply) => reply.code(404).send({
+    error: { code: "SESSION_NOT_FOUND", message: "Chat session not found." },
+  });
+  const unavailable = (reply: FastifyReply) => reply.code(503).send({
+    error: { code: "HISTORY_UNAVAILABLE", message: "Could not access saved chats." },
+  });
+  app.addHook("onRequest", async (_request, reply) => {
+    reply.header("Cache-Control", "no-store");
+  });
+  app.post("/chat/sessions", { onRequest: auth }, async (request, reply) => {
+    try {
+      return reply.code(201).send(await store.create(request.user!.id));
+    } catch {
+      return unavailable(reply);
+    }
+  });
+  type Page = { offset?: number };
+  type Session = { id: string };
+  app.get<{ Querystring: Page }>("/chat/sessions", {
+    onRequest: auth, schema: { querystring },
+  }, async (request, reply) => {
+    try {
+      return { sessions: await store.list(request.user!.id, request.query.offset ?? 0) };
+    } catch {
+      return unavailable(reply);
+    }
+  });
+  app.get<{ Params: Session; Querystring: Page }>("/chat/sessions/:id/messages", {
+    onRequest: auth, schema: { params, querystring },
+  }, async (request, reply) => {
+    const owner = request.user!.id;
+    const id = request.params.id;
+    try {
+      if (!await store.owns(owner, id)) return missing(reply);
+      return { turns: await store.history(owner, id, request.query.offset ?? 0) };
+    } catch {
+      return unavailable(reply);
+    }
+  });
+
+  type Question = { question: string };
+  const options = {
+    onRequest: auth,
     bodyLimit: 8192,
     schema: {
       body: {
@@ -24,8 +71,13 @@ export async function chatRoute(app: FastifyInstance, deps: {
         properties: { question: { type: "string", minLength: 1, maxLength: 1000 } },
       },
     },
-  }, async (request, reply) => {
-    reply.header("Cache-Control", "no-store");
+  };
+  app.post<{ Body: Question }>("/chat", options, (request, reply) => answer(request, reply));
+  app.post<{ Params: Session; Body: Question }>("/chat/sessions/:id/messages", {
+    ...options, schema: { ...options.schema, params },
+  }, (request, reply) => answer(request, reply, request.params.id));
+
+  async function answer(request: FastifyRequest<{ Body: Question }>, reply: FastifyReply, id?: string) {
     if (!request.body.question.trim()) {
       return reply.code(400).send({ error: { code: "INVALID_QUESTION", message: "Enter a question." } });
     }
@@ -42,7 +94,11 @@ export async function chatRoute(app: FastifyInstance, deps: {
 
     active++;
     try {
-      return await (deps.ask ?? askSavedItems)(request.user!.id, behaviour.message.trim(), behaviour.settings);
+      const owner = request.user!.id;
+      if (id && !await store.owns(owner, id)) return missing(reply);
+      const result = await (deps.ask ?? askSavedItems)(owner, behaviour.message.trim(), behaviour.settings);
+      if (id) await store.save(owner, id, request.body.question, result);
+      return result;
     } catch (error) {
       if (error instanceof InvalidChatResponse) {
         return reply.code(502).send({ error: { code: "CHAT_INVALID_ANSWER", message: error.message } });
@@ -53,5 +109,5 @@ export async function chatRoute(app: FastifyInstance, deps: {
     } finally {
       active--;
     }
-  });
+  }
 }
