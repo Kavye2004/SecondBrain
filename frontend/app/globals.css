@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+body { background:#faf9f5; color:#182f29; font:16px/1.5 system-ui,sans-serif }
+button, summary, select { cursor:pointer }
+button:disabled { opacity:.65; cursor:wait }
+:focus-visible { outline:3px solid #408880; outline-offset:3px }
+.entry { display:grid; grid-template-columns:49% 51%; min-height:100svh; padding:18px }
+.panel { display:flex; flex-direction:column; padding:32px 9% 84px }
+.brand { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:700; letter-spacing:-1px }
+.brand span { width:32px; height:32px; display:block; border-radius:50% 50% 12% 50%; background:repeating-radial-gradient(circle at 100% 100%,#174e41 0 4px,transparent 5px 7px); transform:rotate(-10deg) }
+.login { width:min(100%,380px); margin:auto; padding:56px 0 20px }
+h1 { font:normal clamp(41px,4vw,58px)/1.12 Georgia,serif; letter-spacing:-.05em }
+p { color:#646d67; margin:12px 0 32px }
+label { display:block; font-size:14px; font-weight:550; margin:20px 0 8px }
+input,select,.outline { background:#fff; border:1px solid #d4d8d1; padding:13px 15px; border-radius:10px; min-width:0 }
+input { width:100% }
+.password { position:relative }
+.password input { padding-right:72px }
+.password button { position:absolute; right:8px; top:5px; padding:10px; font-size:14px; font-weight:600 }
+.primary { display:flex; align-items:center; justify-content:space-between; width:100%; padding:12px 18px; background:#164c40; color:white; border-radius:10px; font-weight:600; margin-top:28px }
+.primary span { font:24px/1.2 Arial }
+.primary:hover { background:#103c32 }
+.error { color:#a33724; font-size:14px; margin-top:14px }
+.landscape { isolation:isolate; position:relative; overflow:hidden; border-radius:24px; background:linear-gradient(#9ec6bc,#ffdda6 41%,#ef9767 65%,#bd6051) }
+.landscape i { position:absolute; display:block }
+.sun { background:#fff2c5; width:33%; aspect-ratio:1; border-radius:50%; top:23%; left:39%; box-shadow:0 0 110px #ffdd8d }
+.ridge { width:170%; height:80%; border-radius:46% 54% 0 0 }
+.far { background:#d48663; top:42%; left:-75%; transform:rotate(16deg) }
+.middle { background:#a45842; top:47%; left:0; transform:rotate(-19deg) }
+.near { background:#32635b; top:63%; left:-72%; transform:rotate(21deg) }
+.shore { background:#103e37; top:72%; left:-7%; transform:rotate(-21deg) }
+.landscape:after { content:""; position:absolute; inset:0; opacity:.12; background:repeating-radial-gradient(ellipse at 25% 120%,#fff 0 1px,transparent 1px 5px); mix-blend-mode:soft-light }
+header,.tools,summary { display:flex; align-items:center; gap:14px }
+header { justify-content:space-between; padding:24px 6%; border-bottom:1px solid #deded4 }
+.outline { padding:8px 16px; font-size:14px }
+.shelf,.empty { width:min(90%,960px); margin:64px auto }
+.tools { margin-top:32px }
+.shelf p { font-size:14px; margin:22px 0 14px }
+details { border-top:1px solid #dadcd3 }
+summary { padding:22px 0; list-style:none }
+summary::-webkit-details-marker { display:none }
+summary strong { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:550 }
+small { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; width:72px; color:#256357 }
+time { font-size:13px; color:#606963 }
+summary span { font-size:23px }
+details[open] span { transform:rotate(45deg) }
+article { white-space:pre-wrap; overflow-wrap:anywhere; padding:0 0 26px; line-height:1.8 }
+@media(max-width:740px) {
+  .entry { display:flex; flex-direction:column; padding:12px }
+  .panel { padding:20px 5% 46px }
+  .landscape { flex:1; min-height:175px; border-radius:16px }
+  .sun { width:19%; top:12% }
+  .tools { gap:7px }
+  .tools input,.tools select { padding:12px 9px }
+  time { display:none }
+  small { width:54px }
+  header { padding:18px 5% }
 }

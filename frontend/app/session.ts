@@ -1,0 +1,92 @@
+import "server-only";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseEnv } from "node:util";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import type { Item } from "@second-brain/shared";
+
+const cookieName = "sb-web-access";
+
+function config() {
+  const env = parseEnv(readFileSync(resolve(process.cwd(), "../.env"), "utf8"));
+  return {
+    url: process.env.SUPABASE_URL || env.SUPABASE_URL,
+    key: process.env.SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY || "",
+    api: "http://127.0.0.1:" + Number(env.PORT || 4000),
+  };
+}
+
+export async function signIn(_previous: string, form: FormData): Promise<string> {
+  "use server";
+  const email = String(form.get("email") ?? "").trim();
+  const password = String(form.get("password") ?? "");
+  if (!email || !password) return "Enter your email and password.";
+  try {
+    const { url, key } = config();
+    if (!url || !key) return "Check the Supabase URL and anonymous key in the project settings.";
+    const response = await fetch(new URL("/auth/v1/token?grant_type=password", url), {
+      method: "POST", redirect: "error", cache: "no-store",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.status === 429) return "Too many attempts. Wait a moment and try again.";
+    if (response.status === 400) return "Check your email and password and try again.";
+    if (!response.ok) return "Sign-in is unavailable. Please try again.";
+    const session = await response.json();
+    if (!session.access_token || !(session.expires_in > 0)) return "Invalid sign-in response.";
+    const origin = (await headers()).get("origin");
+    (await cookies()).set(cookieName, session.access_token, {
+      httpOnly: true, sameSite: "lax", path: "/", maxAge: session.expires_in,
+      secure: origin?.startsWith("https://") ?? true,
+    });
+  } catch {
+    return "Could not connect to sign-in. Check your connection and project settings.";
+  }
+  redirect("/");
+}
+
+export async function signOut() {
+  "use server";
+  const jar = await cookies();
+  const token = jar.get(cookieName)?.value;
+  jar.delete(cookieName);
+  if (token) {
+    try {
+      const { url, key } = config();
+      await fetch(new URL("/auth/v1/logout?scope=local", url), {
+        method: "POST", redirect: "error", signal: AbortSignal.timeout(5000),
+        headers: { apikey: key, Authorization: "Bearer " + token },
+      });
+    } catch {
+      // Local sign-out must succeed even during a network outage.
+    }
+  }
+  redirect("/");
+}
+
+export async function library() {
+  const token = (await cookies()).get(cookieName)?.value;
+  if (!token) return { state: "guest" } as const;
+  try {
+    const response = await fetch(config().api + "/items", {
+      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (response.status === 401) return { state: "expired" } as const;
+    if (response.status === 403) return { state: "denied" } as const;
+    if (response.ok) {
+      const items: Item[] = await response.json();
+      return { state: "ready", items: items.map(item => ({
+        id: item.id, type: item.source_type, status: item.status,
+        title: item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
+        text: item.extracted_text || item.summary || "",
+        date: item.created_at.slice(0, 10),
+      })) } as const;
+    }
+  } catch {
+    // Show retry and sign-out controls if the backend is offline.
+  }
+  return { state: "offline" } as const;
+}
