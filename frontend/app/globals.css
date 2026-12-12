@@ -95,3 +95,28 @@ article a { color:#17624b; text-decoration:underline; display:block; margin-bott
   article { padding-left:0; padding-right:0 }
   header { padding:18px 5% }
 }
+
+.account { min-width:0 }
+.accountTrigger,.identity,.profileToggle { display:flex; align-items:center; gap:12px }
+.accountTrigger { padding:4px 12px 4px 4px; border-radius:32px; font-size:14px; font-weight:550; max-width:100% }
+.accountTrigger:hover,.accountTrigger:focus-visible,#accountPanel button:hover { background:#e9efe9 }
+.accountLabel { max-width:clamp(150px,30vw,320px); white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.avatar { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:#174c40; color:#fff8e9; font-size:13px; font-weight:650 }
+.caret { display:block; flex:none; width:8px; height:8px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg) }
+.account:has(:popover-open) .accountTrigger .caret,.profileToggle[aria-expanded=true] .caret { transform:translateY(2px) rotate(225deg) }
+#accountPanel { position:fixed; inset:72px 6% auto auto; margin:0; width:min(332px,90vw); max-height:calc(100dvh - 90px); overflow:auto; padding:8px; border-radius:18px; border:1px solid #dde3da; background:#fffefa; box-shadow:0 16px 48px #12362c21; color:#182f29; font-size:15px; overflow-wrap:anywhere }
+.identity { padding:14px 10px 18px; border-bottom:1px solid #e1e6df; margin-bottom:6px; color:#596960; font-size:14px }
+.identity strong { display:block; color:#182f29; font-size:17px }
+.identity .avatar { width:46px; height:46px; font-size:16px }
+#accountPanel button { width:100%; text-align:left; border-radius:10px; padding:12px 14px; font-weight:550 }
+.profileToggle { justify-content:space-between }
+#profileDetails { margin:4px 8px 12px; background:#f0f4ed; border-radius:12px; padding:14px }
+#profileDetails dt { font-size:12px; color:#526359 }
+#profileDetails dd + dt { margin-top:10px }
+#accountPanel p { margin:12px }
+#accountPanel form { margin-top:5px; padding-top:5px; border-top:1px solid #e1e6df; color:#913d2a }
+@media(max-width:640px) {
+  .accountLabel { display:none }
+  #accountPanel { right:5% }
+  .accountTrigger { gap:8px }
+}

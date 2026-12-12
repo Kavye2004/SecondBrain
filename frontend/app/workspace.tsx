@@ -4,7 +4,43 @@ import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
 import type { capture as saveItem, library } from "./session";
 
-type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
+type ReadyLibrary = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>;
+type Items = ReadyLibrary["items"];
+
+export function AccountMenu({ profile, signOutAction }: {
+  profile: ReadyLibrary["profile"];
+  signOutAction: () => Promise<void>;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return <div className="account">
+    <button className="accountTrigger" type="button" popoverTarget="accountPanel"
+      aria-label={profile ? "Account for " + profile.email : "Account"}>
+      <span className="avatar" aria-hidden="true">{profile?.initials ?? "?"}</span>
+      <span className="accountLabel">{profile?.email ?? "Account"}</span>
+      <span className="caret" aria-hidden="true" />
+    </button>
+    <div popover="auto" id="accountPanel" onToggle={event => {
+      if (event.newState === "closed") setExpanded(false);
+    }}>
+      {profile ? <>
+        <div className="identity">
+          <span className="avatar" aria-hidden="true">{profile.initials}</span>
+          <div><strong dir="auto">{profile.name}</strong><div>{profile.email}</div></div>
+        </div>
+        <button className="profileToggle" type="button" aria-expanded={expanded}
+          aria-controls="profileDetails" onClick={() => setExpanded(!expanded)}>
+          Profile <span className="caret" aria-hidden="true" />
+        </button>
+        <dl id="profileDetails" hidden={!expanded}>
+          <dt>Display name</dt><dd dir="auto">{profile.name}</dd>
+          <dt>Email address</dt><dd>{profile.email}</dd>
+          {profile.since && <><dt>Member since</dt><dd>{profile.since}</dd></>}
+        </dl>
+      </> : <p>Account details unavailable. Refresh to try again.</p>}
+      <form action={signOutAction}><button type="submit">Sign out</button></form>
+    </div>
+  </div>;
+}
 
 export function Login({ action, expired }: {
   action: (previous: string, form: FormData) => Promise<string>;

@@ -1,5 +1,5 @@
 import { capture, library, signIn, signOut } from "./session";
-import { Login, Shelf } from "./workspace";
+import { AccountMenu, Login, Shelf } from "./workspace";
 
 export default async function Home() {
   const data = await library();
@@ -19,7 +19,10 @@ export default async function Home() {
     </main>;
   }
   return <main className="workspace">
-    <header>{brand}<form action={signOut}><button className="outline">Sign out</button></form></header>
+    <header>
+      {brand}
+      <AccountMenu profile={data.state === "ready" ? data.profile : null} signOutAction={signOut} />
+    </header>
     {data.state === "ready" ? <Shelf items={data.items} capture={capture} /> :
       <section className="empty"><h1>{data.state === "denied" ? "Account access restricted" : "Library unavailable"}</h1>
         <p>{data.state === "denied" ? "Sign out and use an authorized account." : "Check that the SecondBrain backend is running."}</p>

@@ -67,10 +67,41 @@ export async function signOut() {
   redirect("/");
 }
 
+async function account(token: string) {
+  try {
+    const { url, key } = config();
+    if (!url || !key) return null;
+    const response = await fetch(new URL("/auth/v1/user", url), {
+      headers: { apikey: key, Authorization: "Bearer " + token },
+      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const user = await response.json();
+    if (typeof user.email !== "string" || !user.email) return null;
+    const email: string = user.email;
+    const metadata = user.user_metadata;
+    const displayName = [metadata?.full_name, metadata?.name, metadata?.display_name]
+      .find(value => typeof value === "string" && value.trim());
+    const name: string = displayName?.trim().slice(0, 80) || email.split("@")[0];
+    const words = name.split(/[\s._+-]+/u).filter(Boolean);
+    const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+    const initials = letters.map(word => Array.from(word)[0]).join("").toUpperCase() || "?";
+    const created = Date.parse(user.created_at);
+    const since = Number.isFinite(created)
+      ? new Date(created).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+      : null;
+    return { email, name, initials, since };
+  } catch {
+    // A profile lookup failure should not prevent access to the authenticated library.
+    return null;
+  }
+}
+
 export async function library() {
   const token = (await cookies()).get(cookieName)?.value;
   if (!token) return { state: "guest" } as const;
   try {
+    const profile = account(token);
     const response = await fetch(config().api + "/items", {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
       headers: { Authorization: "Bearer " + token },
@@ -79,7 +110,7 @@ export async function library() {
     if (response.status === 403) return { state: "denied" } as const;
     if (response.ok) {
       const items: Item[] = await response.json();
-      return { state: "ready", items: items.map(item => ({
+      return { state: "ready", profile: await profile, items: items.map(item => ({
         id: item.id, type: item.source_type, status: item.status,
         title: item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
         text: item.extracted_text || item.summary || "",
