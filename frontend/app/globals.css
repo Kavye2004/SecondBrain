@@ -144,3 +144,30 @@ article a { color:#17624b; text-decoration:underline; display:block; margin-bott
   .modes button,.savebar button { padding:9px 12px }
   .savebar { flex-wrap:wrap }
 }
+
+.shelf .sectionTitle { flex-wrap:wrap; gap:6px }
+.sectionTitle .modes button { padding:9px 13px; color:#385549 }
+.semantic .tools { margin-bottom:8px }
+.semantic .primary { width:auto; margin:0; height:46px }
+.semantic button:disabled { cursor:default }
+.searchFeedback,.hitHeading,.previewOnly > div:first-child { display:flex; align-items:center; gap:14px }
+.searchFeedback { justify-content:space-between; min-height:36px; color:#50675b; font-size:14px }
+.searchFeedback button { color:#185e49; padding:8px; font-weight:600 }
+.searchFeedback button:hover { text-decoration:underline }
+.semantic ol { margin-top:10px; border-top:1px solid #dadcd3 }
+.semantic summary,.previewOnly { padding:16px 0 }
+.semantic .rank { min-width:2ch; font:italic 21px Georgia,serif; color:#48695c }
+.semantic .excerpt { display:block; margin-top:8px; color:#526259; font-size:15px; line-height:1.6; overflow-wrap:anywhere; padding:0 34px 0 121px }
+.semantic details[open] .excerpt { display:none }
+.semantic article { padding-left:121px }
+.semantic .digest { margin-bottom:14px }
+.previewOnly { border-bottom:1px solid #dadcd3; overflow-wrap:anywhere }
+.semantic summary { display:block }
+.semantic .hitHeading { font-size:16px; transform:none }
+.semantic .hitHeading strong { min-width:0 }
+.sectionTitle .modes button:hover { text-decoration:none }
+@media(max-width:740px) {
+  .semantic article,.semantic .excerpt { padding-inline:0 }
+  .semantic .primary { padding-inline:14px }
+  .semantic input::placeholder { font-size:14px }
+}

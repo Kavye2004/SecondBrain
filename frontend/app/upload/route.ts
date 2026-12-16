@@ -1,4 +1,4 @@
-import { uploadSession } from "../session";
+import { apiSession } from "../session";
 import { inspectFile, megabyte } from "../file-types";
 
 function failure(status: number, error: string) {
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   if (!host || origin !== new URL(request.url).protocol + "//" + host) {
     return failure(403, "Open your library and try again.");
   }
-  const session = await uploadSession();
+  const session = await apiSession();
   if (!session) return failure(401, "Sign in again to upload.");
   const size = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size <= 0) return failure(411, "Missing upload size.");

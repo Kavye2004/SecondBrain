@@ -1,4 +1,5 @@
 import "server-only";
+import { searchIndex, type SearchResult } from "./search-api";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
@@ -169,7 +170,16 @@ export async function capture(form: FormData): Promise<CaptureResult> {
   return { saved: kind };
 }
 
-export async function uploadSession() {
+export async function apiSession() {
   const token = (await cookies()).get(cookieName)?.value;
   return token ? { api: config().api, token } : null;
+}
+
+export async function searchLibrary(query: string): Promise<SearchResult> {
+  "use server";
+  try {
+    return await searchIndex(query, await apiSession());
+  } catch {
+    return { error: "Could not connect to search. Check the project settings." };
+  }
 }
