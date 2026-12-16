@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { UploadFile } from "./upload-file";
-import type { capture as saveItem, library } from "./session";
+import { SemanticSearch } from "./semantic-search";
+import type { capture as saveItem, searchLibrary, library } from "./session";
 
 type ReadyLibrary = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>;
 type Items = ReadyLibrary["items"];
@@ -135,7 +136,8 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
   </div>;
 }
 
-export function Shelf({ items, capture }: { items: Items; capture: typeof saveItem }) {
+export function Shelf({ items, capture, search }: { search: typeof searchLibrary; items: Items; capture: typeof saveItem }) {
+  const [semantic, setSemantic] = useState(false);
   const [type, setType] = useState("all");
   const [activeTag, setActiveTag] = useState("");
   const [query, setQuery] = useState("");
@@ -158,6 +160,7 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
     [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term)));
 
   function clearFilters() {
+    setSemantic(false);
     setActiveTag("");
     setType("all");
     setQuery("");
@@ -173,11 +176,15 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
     </div>
     <Composer save={capture} onSaved={clearFilters} />
     <div className="sectionTitle">
-      <h2>Saved items <span aria-live="polite">{matches.length}</span></h2>
-      <button disabled={refreshing} onClick={() => refresh(() => router.refresh())}>
+      <div className="modes" role="group" aria-label="Find saved items">
+        <button type="button" aria-pressed={!semantic} onClick={() => setSemantic(false)}>Filter</button>
+        <button type="button" aria-pressed={semantic} onClick={() => setSemantic(true)}>Semantic search</button>
+      </div>
+      {!semantic && <button disabled={refreshing} onClick={() => refresh(() => router.refresh())}>
         {refreshing ? "Refreshing…" : "Refresh"}
-      </button>
+      </button>}
     </div>
+    {semantic ? <SemanticSearch search={search} items={items} /> : <>
     <div className="tools">
       <input aria-label="Filter your library" type="search" placeholder="Filter by title, text, URL or tag"
         value={query} onChange={event => setQuery(event.target.value)} />
@@ -192,6 +199,7 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
         Tag: {activeTag} ×
       </button>
     </div>}
+    <h2>Saved items <span aria-live="polite">{matches.length}</span></h2>
     {!items.length ? <p>Save your first note, link or file above.</p> :
       !matches.length && <p>No matches. <button onClick={clearFilters}>Clear filters</button></p>}
     {matches.map(item => <details key={item.id}>
@@ -217,5 +225,6 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
         </details> : item.text || (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
       </article>
     </details>)}
+    </>}
   </section>;
 }

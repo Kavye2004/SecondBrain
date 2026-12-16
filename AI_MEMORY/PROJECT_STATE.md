@@ -1,19 +1,14 @@
 # SecondBrain project state
 
-**Updated November 26, 2026**
+## Phase 1 · Frontend Part 4 · December 16, 2026
 
-## Current milestone
+The uploaded main snapshot ebb8b37 contains authenticated capture and library browsing, the profile menu, notes, links, file uploads, the home link, local enrichment and tags, indexed search and chat services. Earlier PDF-only handover and task notes describe historical work.
 
-Phase 1, PDF upload Part 1. The uploaded snapshot implements authenticated text capture, article capture and Readability extraction, optional Anthropic enrichment, and authenticated item listing. The Next.js frontend is scaffolded.
+This patch adds the semantic search interface. See [verification and limitations](../docs/frontend-search.md). The patch still needs live Mac verification and user-managed Git integration. Check remote branches before marking it merged.
 
-PDF uploads now reserve an item, store the file privately, publish owner-scoped metadata and reuse the existing BullMQ worker. The PDF reaches `ready` with no extracted text. See [the upload guide](../docs/pdf-upload.md).
+## Next milestones
 
-## Verification
-
-The uploaded snapshot contained no Git history or live configuration. The first migration's hosted status is disputed in earlier project records. Local tests exercise PDF validation, capacity, upload cleanup, ambiguous DB and queue acknowledgments, and the real worker stage logic with an injected repository and HTTP fixture. The no-key article flow reaches `ready` with real extracted text and empty enrichment in that test.
-
-## Next milestone
-
-Verify the current checkout and hosted environment. Apply migration 0002 to the intended development project after confirming migration 0001, create the private bucket and smoke-test PDF and article capture with the real Supabase and Redis configuration. Then implement PDF text extraction in the worker.
-
-Image and media handling, OCR, semantic search, RAG, the frontend workflow and automatic job reconciliation remain roadmap work.
+1. Verify search with real indexed data and two development accounts. Confirm the merge.
+2. Frontend Part 5 proposal — connect the existing grounded chat, citations, history and contextual follow-ups.
+3. Refine accessibility, responsive layouts and recovery flows throughout the UI. Improve long-document indexing and relevance evaluation.
+4. Retain reels and video processing, better transcription, Behaviour Engine expansion and processing recovery on the roadmap.
