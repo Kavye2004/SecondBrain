@@ -129,3 +129,18 @@ article a { color:#17624b; text-decoration:underline; display:block; margin-bott
 .original { border:0 }
 .original summary { display:list-item; list-style:revert; font-size:14px; font-weight:600; padding:10px 0; color:#225f4e }
 .original summary::-webkit-details-marker { display:inline }
+
+.dropzone {
+  display:grid; justify-items:center; gap:6px; width:100%; margin:16px 0;
+  padding:24px 12px; background:#f7faf6; border:1px dashed #88aa9c;
+  border-radius:14px; color:#185443; overflow-wrap:anywhere;
+}
+.dropzone:hover,.dropzone[data-over=true] { background:#e7f3ea; border-color:#185443 }
+.dropzone span { background:#deeee4; border-radius:50%; width:36px; line-height:36px; font-size:24px }
+.dropzone small { background:none; text-transform:none; letter-spacing:normal; font-weight:400; color:#50635c; font-size:14px; line-height:1.5 }
+.removeFile { font-size:14px; color:#813f32; text-decoration:underline; margin-bottom:10px }
+.composer progress { display:block; width:100%; accent-color:#155441; margin-bottom:12px }
+@media (max-width:480px) {
+  .modes button,.savebar button { padding:9px 12px }
+  .savebar { flex-wrap:wrap }
+}
