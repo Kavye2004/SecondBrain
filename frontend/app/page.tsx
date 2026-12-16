@@ -4,7 +4,13 @@ import { AccountMenu, Login, Shelf } from "./workspace";
 export default async function Home() {
   const data = await library();
   const guest = data.state === "guest" || data.state === "expired";
-  const brand = <div className="brand"><span aria-hidden="true" />SecondBrain</div>;
+  const brand = (
+    // Use a full navigation so returning home also clears local filters and reloads the library.
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
+    <a className="brand w-fit" href="/" aria-label="SecondBrain home" title="Reload SecondBrain">
+      <span aria-hidden="true" />SecondBrain
+    </a>
+  );
   if (guest) {
     return <main className="entry">
       <section className="panel">

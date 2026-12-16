@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { UploadFile } from "./upload-file";
 import type { capture as saveItem, library } from "./session";
 
 type ReadyLibrary = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>;
@@ -66,7 +67,7 @@ export function Login({ action, expired }: {
   </form>;
 }
 
-type Kind = "text" | "article";
+type Kind = "text" | "article" | "file";
 
 function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => void }) {
   const [kind, setKind] = useState<Kind>("text");
@@ -74,10 +75,12 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, start] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  const router = useRouter();
   const isNote = kind === "text";
 
   function submit(form: FormData) {
-    if (busy) return;
+    if (busy || kind === "file") return;
     setError("");
     setNotice("");
     start(async () => {
@@ -102,29 +105,34 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
     setError("");
   }
 
-  return <form className="composer" action={submit}>
-    <input type="hidden" name="kind" value={kind} />
+  return <div className="composer">
     <div className="modes" role="group" aria-label="Capture type">
-      {(["text", "article"] as const).map(mode =>
-        <button type="button" key={mode} disabled={busy} aria-pressed={kind === mode}
+      {(["text", "article", "file"] as const).map(mode =>
+        <button type="button" key={mode} disabled={busy || uploading} aria-pressed={kind === mode}
           onClick={() => { setKind(mode); setError(""); setNotice(""); }}>
-          {mode === "text" ? "Note" : "Link"}
+          {mode === "text" ? "Note" : mode === "article" ? "Link" : "File"}
         </button>)}
     </div>
-    {isNote ?
-      <textarea name="value" aria-label="New note" placeholder="What would you like to remember?"
-        rows={3} required maxLength={100000} readOnly={busy}
-        value={drafts.text} onChange={event => edit(event.target.value)} /> :
-      <input type="url" name="value" aria-label="Article URL" placeholder="https://example.com/article"
-        required maxLength={8192} readOnly={busy}
-        value={drafts.article} onChange={event => edit(event.target.value)} />}
-    <div className="savebar">
-      <span role="status" className={error ? "error" : "notice"}>{error || notice}</span>
-      <button type="submit" className="primary" disabled={busy || !drafts[kind].trim()}>
-        {busy ? "Saving…" : isNote ? "Save note" : "Save link"}
-      </button>
-    </div>
-  </form>;
+    {kind === "file" ? <UploadFile setUploading={setUploading} onSaved={() => {
+      onSaved();
+      router.refresh();
+    }} /> : <form action={submit}>
+      <input type="hidden" name="kind" value={kind} />
+      {isNote ?
+        <textarea name="value" aria-label="New note" placeholder="What would you like to remember?"
+          rows={3} required maxLength={100000} readOnly={busy}
+          value={drafts.text} onChange={event => edit(event.target.value)} /> :
+        <input type="url" name="value" aria-label="Article URL" placeholder="https://example.com/article"
+          required maxLength={8192} readOnly={busy}
+          value={drafts.article} onChange={event => edit(event.target.value)} />}
+      <div className="savebar">
+        <span role="status" className={error ? "error" : "notice"}>{error || notice}</span>
+        <button type="submit" className="primary" disabled={busy || !drafts[kind].trim()}>
+          {busy ? "Saving…" : isNote ? "Save note" : "Save link"}
+        </button>
+      </div>
+    </form>}
+  </div>;
 }
 
 export function Shelf({ items, capture }: { items: Items; capture: typeof saveItem }) {
@@ -133,6 +141,17 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
   const [query, setQuery] = useState("");
   const [refreshing, refresh] = useTransition();
   const router = useRouter();
+  const pending = items.filter(item => item.status === "processing").map(item => item.id).join(",");
+  useEffect(() => {
+    if (!pending) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      router.refresh();
+      if (++attempts >= 20) window.clearInterval(timer);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [pending, router]);
   const term = query.trim().toLowerCase();
   const matches = items.filter(item => (type === "all" || item.type === type) &&
     (!activeTag || item.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())) &&
@@ -173,7 +192,7 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
         Tag: {activeTag} ×
       </button>
     </div>}
-    {!items.length ? <p>Save your first note or link above.</p> :
+    {!items.length ? <p>Save your first note, link or file above.</p> :
       !matches.length && <p>No matches. <button onClick={clearFilters}>Clear filters</button></p>}
     {matches.map(item => <details key={item.id}>
       <summary>
@@ -194,7 +213,7 @@ export function Shelf({ items, capture }: { items: Items; capture: typeof saveIt
             onClick={() => setActiveTag(current => current.toLowerCase() === tag.toLowerCase() ? "" : tag)}>{tag}</button>)}
         </div>}
         {item.summary ? item.text && <details className="original">
-          <summary>Read original text</summary>{item.text}
+          <summary>{item.type === "audio" ? "Read transcript" : "Read original text"}</summary>{item.text}
         </details> : item.text || (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
       </article>
     </details>)}

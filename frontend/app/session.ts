@@ -168,3 +168,8 @@ export async function capture(form: FormData): Promise<CaptureResult> {
   revalidatePath("/");
   return { saved: kind };
 }
+
+export async function uploadSession() {
+  const token = (await cookies()).get(cookieName)?.value;
+  return token ? { api: config().api, token } : null;
+}
