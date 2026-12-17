@@ -40,7 +40,8 @@ test("saved exchanges are scoped to the owner and single-turn chat stays ephemer
     store: {
       create: async () => session,
       list: async owner => owner === "owner" ? [session] : [],
-      owns: async (owner, key) => owner === "owner" && key === id,
+      lookup: async (owner, key) => owner === "owner" && key === id ? { custom_title: null } : null,
+      rename: async () => false,
       save: async (owner, key, question, result) => {
         assert.equal(owner, "owner");
         assert.equal(key, id);
@@ -84,7 +85,8 @@ test("the session route checks ownership before history and saves the original f
       create: async () => ({ id, scope: "all", created_at: "" }),
       list: async () => [],
       history: async () => [],
-      owns: async () => owns,
+      lookup: async () => owns ? { custom_title: null } : null,
+      rename: async () => false,
       recent: async (owner, session) => {
         reads++;
         assert.equal(owner, "owner");
@@ -107,4 +109,46 @@ test("the session route checks ownership before history and saves the original f
   assert.equal((await post()).json().answer, "- rainy mornings");
   assert.equal(saved, question);
   assert.equal(reads, 1);
+});
+
+test("search and rename require authentication", async t => {
+  const app = buildServer();
+  t.after(() => app.close());
+  assert.equal((await app.inject({ method: "PATCH", url: "/chat/sessions/" + id, payload: { title: "Test" } })).statusCode, 401);
+  assert.equal((await app.inject({ method: "POST", url: "/chat/sessions/search", payload: { query: "a" } })).statusCode, 401);
+});
+
+test("history search and renaming use the authenticated account, reject invalid fields and allow a reset", async t => {
+  const app = Fastify({ ajv: { customOptions: { removeAdditional: false } } });
+  t.after(() => app.close());
+  let owner = "one";
+  const seen: unknown[] = [];
+  const session = { id, created_at: "2026-12-01", scope: "all" };
+  await chatRoute(app, {
+    authenticate: async request => { request.user = { id: owner, email: null }; },
+    store: {
+      list: async (user, offset, query) => {
+        seen.push([user, offset, query]);
+        return user === "one" ? [session] : [];
+      },
+      rename: async (user, key, title) => { seen.push([user, key, title]); return user === "one" && key === id; },
+      lookup: async () => null, create: async () => session, save: async () => {},
+      recent: async () => [], history: async () => [],
+    },
+  });
+  const rename = (title: string | null) => app.inject({ method: "PATCH", url: "/chat/sessions/" + id, payload: { title } });
+  const search = (query: string) => app.inject({ method: "POST", url: "/chat/sessions/search", payload: { query, offset: 50 } });
+  for (const value of ["   ", "x".repeat(121)]) {
+    assert.equal((await rename(value)).statusCode, 400);
+    assert.equal((await search(value)).statusCode, 400);
+  }
+  assert.equal((await rename("  प्रवाह  ")).json().title, "प्रवाह");
+  assert.equal((await rename(null)).json().title, null);
+  const page = await search("  100%  ");
+  assert.equal(page.headers["cache-control"], "no-store");
+  assert.equal(page.json().sessions[0].id, id);
+  assert.deepEqual(seen, [["one", id, "प्रवाह"], ["one", id, null], ["one", 50, "100%"]]);
+  owner = "two";
+  assert.equal((await rename("taken")).statusCode, 404);
+  assert.deepEqual((await search("topic")).json().sessions, []);
 });

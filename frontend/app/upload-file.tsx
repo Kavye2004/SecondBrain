@@ -6,6 +6,7 @@ export function UploadFile({ onSaved, setUploading }: {
   setUploading: (active: boolean) => void;
 }) {
   const picker = useRef<HTMLInputElement>(null);
+  const [title, setTitle] = useState("");
   const [file, setFile] = useState<File>();
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<number>();
@@ -20,6 +21,7 @@ export function UploadFile({ onSaved, setUploading }: {
     const problem = files && files.length > 1 ? "Choose one file at a time."
       : selected && inspectFile(selected).error;
     setError(problem || "");
+    setTitle("");
     setFile(problem ? undefined : selected);
   }
 
@@ -27,6 +29,7 @@ export function UploadFile({ onSaved, setUploading }: {
     if (!file || busy) return;
     const body = new FormData();
     body.append("file", file);
+    if (title.trim()) body.append("title", title.trim());
     const request = new XMLHttpRequest();
     request.open("POST", "/upload");
     request.timeout = 90000;
@@ -42,7 +45,8 @@ export function UploadFile({ onSaved, setUploading }: {
         return;
       }
       setFile(undefined);
-      setNotice(request.response?.queued ? "File saved. Check its status below." :
+      setTitle("");
+      setNotice(request.response?.labelled === false ? "File saved. Retry the title using Rename item." : request.response?.queued ? "File saved. Check its status below." :
         "File saved. Processing could not be confirmed.");
       onSaved();
     };
@@ -74,6 +78,8 @@ export function UploadFile({ onSaved, setUploading }: {
       <small>{file ? (file.size < megabyte ? Math.ceil(file.size / 1024) + " KB" :
         (file.size / megabyte).toFixed(2) + " MB") : "PDF, PNG or JPEG up to 6 MB · WAV or M4A up to 1 MB, 30 seconds"}</small>
     </button>
+    {file && <input className="nameField" aria-label="File title" placeholder="File title (optional)"
+      readOnly={busy} maxLength={120} value={title} onChange={event => setTitle(event.target.value)} />}
     {file?.name.toLowerCase().endsWith(".wav") && <p>WAV requires 16 kHz mono, 16-bit PCM.</p>}
     {file && !busy && <button type="button" className="removeFile" onClick={() => choose()}>Remove file</button>}
     {busy && <progress aria-label="Upload progress" max={100} value={progress} />}

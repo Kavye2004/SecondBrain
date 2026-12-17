@@ -11,24 +11,30 @@ export const sessions = {
     if (error) throw error;
     return data;
   },
-  async list(owner: string, offset: number) {
-    const { data, error } = await (await db()).from("chat_session")
-      .select("id,scope,created_at").eq("user_id", owner)
-      .order("created_at", { ascending: false }).order("id", { ascending: false })
-      .range(offset, offset + 49);
+  async list(owner: string, offset: number, query = "") {
+    const { data, error } = await (await db()).rpc("search_chat_sessions", {
+      p_owner: owner, p_offset: offset, p_query: query,
+    });
     if (error) throw error;
-    return data;
+    return data as { id: string; created_at: string; scope: string; custom_title?: string | null;
+      first_question?: string | null; last_activity?: string }[];
   },
-  async owns(owner: string, id: string) {
+  async rename(owner: string, id: string, title: string | null) {
     const { data, error } = await (await db()).from("chat_session")
-      .select("id").eq("user_id", owner).eq("id", id).maybeSingle();
+      .update({ custom_title: title }).eq("user_id", owner).eq("id", id).select("id").maybeSingle();
     if (error) throw error;
     return data !== null;
+  },
+  async lookup(owner: string, id: string) {
+    const { data, error } = await (await db()).from("chat_session")
+      .select("custom_title").eq("user_id", owner).eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data as { custom_title: string | null } | null;
   },
   async recent(owner: string, id: string) {
     const { data, error } = await (await db()).from("chat_turn")
       .select("question,result").eq("user_id", owner).eq("session_id", id)
-      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(4);
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(10);
     if (error) throw error;
     return data;
   },

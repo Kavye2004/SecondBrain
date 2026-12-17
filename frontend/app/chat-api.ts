@@ -1,0 +1,125 @@
+import type { GraphChat } from "./graph";
+import { chatTitle } from "./chat-title";
+type Citation = { label: number; item_id: string; title: string | null; source_type: string; excerpt: string };
+type Answer = { status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
+export type Turn = { question: string; result: Answer };
+export type Conversation = { id: string; created_at: string; title: string };
+export type ChatRequest =
+  | { kind: "graph"; offset: number }
+  | { kind: "list"; offset: number; query?: string }
+  | { kind: "rename"; id: string; title: string | null }
+  | { kind: "open"; id: string; offset: number }
+  | { kind: "ask"; id: string | null; question: string };
+export type ChatResponse =
+  | { graph: GraphChat[] }
+  | { sessions: Conversation[] }
+  | { turns: Turn[]; customTitle?: string | null }
+  | { renamed: string | null }
+  | { id: string; turn: Turn }
+  | { error: string; id?: string };
+
+const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+function check(ok: unknown): asserts ok {
+  if (!ok) throw new Error("Invalid response");
+}
+function answer({ status, answer, citations }: Answer): Answer {
+  check(typeof answer === "string" && answer.trim() && Array.isArray(citations));
+  check((status === "answered" && citations.length > 0 && citations.length <= 5) ||
+    (status === "insufficient_context" && citations.length === 0));
+  return { status, answer, citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
+    check(Number.isInteger(label) && label > 0 && typeof item_id === "string" &&
+      (title === null || typeof title === "string") && typeof source_type === "string" && typeof excerpt === "string");
+    return { label, item_id, title, source_type, excerpt };
+  }) };
+}
+
+export async function chatRequest(input: ChatRequest, auth: { api: string; token: string } | null,
+  request = fetch): Promise<ChatResponse> {
+  const expired = "Session expired. Reload and sign in again.";
+  if (!auth) return { error: expired };
+  const invalid = { error: "Check the conversation or question and try again." };
+  if (!input || !["graph", "ask", "open", "list", "rename"].includes(input.kind)) return invalid;
+  if (input.kind !== "graph" && input.kind !== "list" && !(input.kind === "ask" && input.id === null) &&
+      (typeof input.id !== "string" || !uuid.test(input.id))) return invalid;
+  if ((input.kind === "graph" || input.kind === "list" || input.kind === "open") && (!Number.isInteger(input.offset) || input.offset < 0 || input.offset > 2147483597)) return invalid;
+  const call = (path: string, body?: object, method = body ? "POST" : "GET") => request(auth.api + "/chat/sessions" + path, {
+    method, cache: "no-store", redirect: "error",
+    signal: AbortSignal.timeout(body && "question" in body ? 120000 : 15000),
+    headers: { Authorization: "Bearer " + auth.token, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  async function problem(response: Response) {
+    if (response.status === 401) return expired;
+    if (response.status === 403) return "This account cannot access chat.";
+    if (response.status === 404) return "Conversation unavailable. Check saved chats.";
+    if (response.status === 400) return "Check your question or behaviour command.";
+    if (response.status === 429) return "Local chat is busy. Try again shortly.";
+    const code = (await response.json().catch(() => null))?.error?.code;
+    if (code === "CHAT_DISABLED") return "Enable semantic search and RAG chat on the backend.";
+    if (code === "HISTORY_UNAVAILABLE") return "Chat history unavailable. Check the session database.";
+    return "Chat unavailable. Check Ollama and saved chats before retrying.";
+  }
+  let id: string | undefined;
+  try {
+    if (input.kind === "graph") {
+      const response = await call("/graph?offset=" + input.offset);
+      if (!response.ok) return { error: response.status === 503 ? "Map unavailable. Check migration 0010." : await problem(response) };
+      const { graph } = await response.json();
+      check(Array.isArray(graph) && graph.length <= 50);
+      return { graph: graph.map(({ id, first_question, custom_title, links }) => {
+        check(typeof id === "string" && uuid.test(id) && Array.isArray(links));
+        return { id, title: chatTitle(first_question, custom_title), links: links.map(({ item_id, turns }) => {
+          check(typeof item_id === "string" && uuid.test(item_id) && Number.isSafeInteger(turns) && turns > 0);
+          return { item_id, turns };
+        }) };
+      }) };
+    }
+    if (input.kind === "rename") {
+      if (input.title !== null && (typeof input.title !== "string" || !input.title.trim() ||
+          Array.from(input.title).length > 80 || /\p{Cc}/u.test(input.title))) return invalid;
+      const title = input.title?.trim() ?? null;
+      const response = await call("/" + input.id, { title }, "PATCH");
+      if (!response.ok) return { error: await problem(response) };
+      check((await response.json()).title === title);
+      return { renamed: title };
+    }
+    if (input.kind === "ask") {
+      const question = typeof input.question === "string" ? input.question.trim() : "";
+      if (!question || Array.from(question).length > 1000) return invalid;
+      if (input.id === null) {
+        const created = await call("", {});
+        if (!created.ok) return { error: await problem(created) };
+        const key = (await created.json()).id;
+        check(typeof key === "string" && uuid.test(key));
+        id = key;
+      } else id = input.id;
+      const response = await call("/" + id + "/messages", { question });
+      if (!response.ok) return { error: await problem(response), id };
+      return { id, turn: { question, result: answer(await response.json()) } };
+    }
+    const path = input.kind === "open" ? "/" + input.id + "/messages" : "";
+    const query = input.kind === "list" ? input.query ?? "" : "";
+    if (typeof query !== "string" || Array.from(query).length > 120 || /\p{Cc}/u.test(query)) return invalid;
+    const response = query.trim() ? await call("/search", { query: query.trim(), offset: input.offset }) :
+      await call(path + "?offset=" + input.offset);
+    if (!response.ok) return { error: await problem(response) };
+    const data = await response.json();
+    if (input.kind === "list") {
+      return { sessions: data.sessions.map(({ id, created_at, last_activity, first_question, custom_title }: {
+        id: string; created_at: string; last_activity?: string; first_question?: string; custom_title?: string;
+      }) => {
+        check(typeof id === "string" && uuid.test(id) && typeof created_at === "string" && Number.isFinite(Date.parse(created_at)));
+        const date = last_activity ?? created_at;
+        check(typeof date === "string" && Number.isFinite(Date.parse(date)));
+        return { id, created_at: date, title: chatTitle(first_question, custom_title) };
+      }) };
+    }
+    check(data.custom_title == null || typeof data.custom_title === "string");
+    return { ...(data.custom_title !== undefined ? { customTitle: data.custom_title } : {}), turns: data.turns.map(({ question, result }: Turn) => {
+      check(typeof question === "string");
+      return { question, result: answer(result) };
+    }) };
+  } catch {
+    return { error: "Could not confirm the response. Check saved chats before retrying.", id };
+  }
+}

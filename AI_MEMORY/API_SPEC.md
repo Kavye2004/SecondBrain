@@ -124,3 +124,31 @@ Send one authenticated multipart `file` containing a PNG or JPEG, up to 6 MiB an
 ---
 
 **Note:** None of these are finalized. Fill in real request/response shapes, status codes, and examples as each endpoint is actually built in Phase 1 — don't let this file get ahead of the real implementation.
+
+## Frontend Part 5 · Active chat contracts
+
+All routes below authenticate the current owner. The UI uses server actions, with the bearer token read on the server.
+
+| Route | Contract |
+| --- | --- |
+| GET /search?q=... | Up to 300 characters, default 10 results |
+| POST /chat/sessions | Create a conversation and return its ID |
+| GET /chat/sessions?offset=0 | Up to 50 sessions, newest first |
+| POST /chat/sessions/:id/messages | Submit question up to 1000 characters, save and return status, answer and citations |
+| GET /chat/sessions/:id/messages?offset=0 | Up to 50 turns, oldest first |
+
+POST /chat is the separate single-turn route. See [UI guide](../docs/frontend-chat.md).
+
+## Part 6 · Conversation navigation
+
+All history operations use the authenticated owner. GET /chat/sessions now returns newest activity first with first_question, last_activity and custom_title. POST /chat/sessions/search takes query (1–120 characters) and offset. PATCH /chat/sessions/:id takes title (1–80 characters, null resets). GET messages adds custom_title. Search requests use a body so queries stay out of the URL. The frontend projects only title, ID and activity date for history rows.
+
+## Citation map
+
+GET /chat/sessions/graph?offset=0 requires a bearer token. The server supplies the owner. Offset is a nonnegative integer up to 2147483597. Returns a graph array of up to 50 recent sessions with id, custom_title, first_question and links. Each link has item_id and turns (distinct answered turns citing that item). Responses are private and use no-store. Invalid query returns 400, missing authentication 401 and storage failure 503 GRAPH_UNAVAILABLE.
+
+## Parts 7.2–7.3
+
+The web client sequences at most five ordinary chat turns. The messages endpoint still receives one question per request. Each response is saved individually.
+
+PATCH /items/:id/title accepts a bearer token and JSON with only title, a single-line string of 1–120 characters or null to reset. The owner comes from authentication. Success returns the trimmed title or null. Missing and foreign items both yield 404. Invalid requests yield 400, authentication failures 401 and storage failure 503. GET /items exposes the nullable custom_title on migrated databases.

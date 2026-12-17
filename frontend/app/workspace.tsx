@@ -1,10 +1,13 @@
 "use client";
 
+import { forgetWorkspace, useTabField } from "./tab-state";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useRef, useActionState, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { UploadFile } from "./upload-file";
+import { KnowledgeMap } from "./knowledge-map";
+import { ChatPanel } from "./chat-panel";
 import { SemanticSearch } from "./semantic-search";
-import type { capture as saveItem, searchLibrary, library } from "./session";
+import type { renameItem, capture as saveItem, chat as sendChat, searchLibrary, library } from "./session";
 
 type ReadyLibrary = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>;
 type Items = ReadyLibrary["items"];
@@ -39,7 +42,7 @@ export function AccountMenu({ profile, signOutAction }: {
           {profile.since && <><dt>Member since</dt><dd>{profile.since}</dd></>}
         </dl>
       </> : <p>Account details unavailable. Refresh to try again.</p>}
-      <form action={signOutAction}><button type="submit">Sign out</button></form>
+      <form action={signOutAction} onSubmit={forgetWorkspace}><button type="submit">Sign out</button></form>
     </div>
   </div>;
 }
@@ -48,6 +51,7 @@ export function Login({ action, expired }: {
   action: (previous: string, form: FormData) => Promise<string>;
   expired: boolean;
 }) {
+  useEffect(() => { forgetWorkspace(); }, []);
   const [email, setEmail] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, submit, pending] = useActionState(action, "");
@@ -70,9 +74,16 @@ export function Login({ action, expired }: {
 
 type Kind = "text" | "article" | "file";
 
-function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => void }) {
-  const [kind, setKind] = useState<Kind>("text");
-  const [drafts, setDrafts] = useState({ text: "", article: "" });
+function Composer({ scope, save, onSaved }: { scope: string; save: typeof saveItem; onSaved: () => void }) {
+  const [tab, setKind] = useTabField(scope, "capture", "text");
+  const kind: Kind = tab === "file" || tab === "article" ? tab : "text";
+  const [text, setText] = useTabField(scope, "note", "", 100000);
+  const [article, setArticle] = useTabField(scope, "link", "", 8192);
+  const [noteName, setNoteName] = useTabField(scope, "noteName", "", 120);
+  const [linkName, setLinkName] = useTabField(scope, "linkName", "", 120);
+  const updateName = kind === "text" ? setNoteName : setLinkName;
+  const drafts = { text, article };
+  const updateDraft = kind === "text" ? setText : setArticle;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, start] = useTransition();
@@ -91,8 +102,9 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
           setError(result.error);
           return;
         }
-        setDrafts(current => ({ ...current, [kind]: "" }));
-        setNotice(isNote ? "Note saved" : "Link saved");
+        updateDraft("");
+        updateName("");
+        setNotice(!result.labelled ? "Saved. Retry the title using Rename item." : isNote ? "Note saved" : "Link saved");
         onSaved();
       } catch {
         setError("Save unconfirmed. Refresh the library before retrying.");
@@ -101,7 +113,7 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
   }
 
   function edit(value: string) {
-    setDrafts({ ...drafts, [kind]: value });
+    updateDraft(value);
     setNotice("");
     setError("");
   }
@@ -119,6 +131,10 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
       router.refresh();
     }} /> : <form action={submit}>
       <input type="hidden" name="kind" value={kind} />
+      <input className="nameField" name="title" aria-label={isNote ? "Note title" : "Link title"}
+        placeholder={isNote ? "Note title (optional)" : "Link title (optional)"}
+        readOnly={busy} maxLength={120} value={isNote ? noteName : linkName}
+        onChange={event => updateName(event.target.value)} />
       {isNote ?
         <textarea name="value" aria-label="New note" placeholder="What would you like to remember?"
           rows={3} required maxLength={100000} readOnly={busy}
@@ -136,11 +152,50 @@ function Composer({ save, onSaved }: { save: typeof saveItem; onSaved: () => voi
   </div>;
 }
 
-export function Shelf({ items, capture, search }: { search: typeof searchLibrary; items: Items; capture: typeof saveItem }) {
-  const [semantic, setSemantic] = useState(false);
-  const [type, setType] = useState("all");
-  const [activeTag, setActiveTag] = useState("");
-  const [query, setQuery] = useState("");
+function ItemName({ item, rename }: { item: Items[number]; rename: typeof renameItem }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [busy, start] = useTransition();
+  const [error, setError] = useState(false);
+  function apply(title: string | null) {
+    start(async () => {
+      if (await rename(item.id, title).catch(() => false)) setEditing(false);
+      else setError(true);
+    });
+  }
+  if (!editing) return <button type="button" className="outline" onClick={() => {
+    setValue(item.title.slice(0, 120)); setEditing(true); setError(false);
+  }}>Rename item</button>;
+  return <form className="itemName" onSubmit={event => {
+    event.preventDefault();
+    if (value.trim() && !busy) apply(value.trim());
+  }}>
+    <input aria-label="Item title" maxLength={120} required readOnly={busy} value={value}
+      onChange={event => setValue(event.target.value)} />
+    <button className="outline" disabled={busy || !value.trim()}>Save title</button>
+    {item.customTitle && <button type="button" disabled={busy} onClick={() => apply(null)}>Use original title</button>}
+    <button type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+    {error && <span role="alert">Could not save title. Refresh and retry.</span>}
+  </form>;
+}
+
+type ShelfProps = {
+  rename: typeof renameItem;
+  scope: string; chat: typeof sendChat; search: typeof searchLibrary; items: Items; capture: typeof saveItem;
+};
+const subscribe = () => () => {};
+export function Shelf(props: ShelfProps) {
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  return mounted ? <Workspace {...props} /> : <section className="shelf" aria-busy="true">Loading library…</section>;
+}
+
+function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) {
+  const [selected, setMode] = useTabField(scope, "mode", "filter");
+  const jump = useRef<((id: string) => boolean) | null>(null);
+  const mode = ["map", "chat", "search"].includes(selected) ? selected : "filter";
+  const [type, setType] = useTabField(scope, "type", "all");
+  const [activeTag, setActiveTag] = useTabField(scope, "tag");
+  const [query, setQuery] = useTabField(scope, "filter");
   const [refreshing, refresh] = useTransition();
   const router = useRouter();
   const pending = items.filter(item => item.status === "processing").map(item => item.id).join(",");
@@ -160,7 +215,7 @@ export function Shelf({ items, capture, search }: { search: typeof searchLibrary
     [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term)));
 
   function clearFilters() {
-    setSemantic(false);
+    setMode("filter");
     setActiveTag("");
     setType("all");
     setQuery("");
@@ -174,17 +229,27 @@ export function Shelf({ items, capture, search }: { search: typeof searchLibrary
         <i className="ridge near" /><i className="ridge shore" />
       </div>
     </div>
-    <Composer save={capture} onSaved={clearFilters} />
+    <Composer scope={scope} save={capture} onSaved={clearFilters} />
     <div className="sectionTitle">
       <div className="modes" role="group" aria-label="Find saved items">
-        <button type="button" aria-pressed={!semantic} onClick={() => setSemantic(false)}>Filter</button>
-        <button type="button" aria-pressed={semantic} onClick={() => setSemantic(true)}>Semantic search</button>
+        <button type="button" aria-pressed={mode === "filter"} onClick={() => setMode("filter")}>Filter</button>
+        <button type="button" aria-pressed={mode === "search"} onClick={() => setMode("search")}>Semantic search</button>
+        <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>Chat</button>
+        <button type="button" aria-pressed={mode === "map"} onClick={() => setMode("map")}>Brain map</button>
       </div>
-      {!semantic && <button disabled={refreshing} onClick={() => refresh(() => router.refresh())}>
+      {mode === "filter" && <button disabled={refreshing} onClick={() => refresh(() => router.refresh())}>
         {refreshing ? "Refreshing…" : "Refresh"}
       </button>}
     </div>
-    {semantic ? <SemanticSearch search={search} items={items} /> : <>
+    {/* Keep panels mounted. Refresh private data only when a restored panel becomes visible. */}
+    <div hidden={mode !== "search"}><SemanticSearch scope={scope} visible={mode === "search"} search={search} items={items} /></div>
+    <div hidden={mode !== "chat"}><ChatPanel jump={jump} scope={scope} visible={mode === "chat"} chat={chat} items={items} /></div>
+    {mode === "map" && <KnowledgeMap chat={chat} items={items} open={id => {
+      if (!jump.current?.(id)) return false;
+      setMode("chat");
+      return true;
+    }} />}
+    {mode === "filter" && <>
     <div className="tools">
       <input aria-label="Filter your library" type="search" placeholder="Filter by title, text, URL or tag"
         value={query} onChange={event => setQuery(event.target.value)} />
@@ -210,6 +275,7 @@ export function Shelf({ items, capture, search }: { search: typeof searchLibrary
         <time dateTime={item.date}>{item.date}</time><span aria-hidden="true">+</span>
       </summary>
       <article>
+        <ItemName item={item} rename={rename} />
         {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
         {item.summary && <section className="digest">
           <h3>AI summary</h3>

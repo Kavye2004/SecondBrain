@@ -163,3 +163,29 @@
 - Verified the uploaded snapshot's existing tests, workspace builds and frontend lint.
 - Added PDF upload Part 1 with a private Storage object per item, bounded multipart parsing, stored file metadata, reuse of the item queue and an operator requeue command. Added an additive PostgreSQL migration and development setup instructions.
 - Added tests for authentication and multipart limits, interrupted storage, database and Redis writes, and the no-key worker lifecycle. The uploaded snapshot contains no Git history. Hosted Supabase and the developer's current checkout still need verification.
+
+## December 16, 2026 — Frontend Parts 4 and 5
+
+Part 4 added authenticated semantic search and was reported merged in PR #25. Part 5 keeps search mounted while switching modes, adds a session-keyed workspace, chat API adapter, saved chat panel, citation details and frontend contract tests. Updated the operator guides and added [Volume 02](../BOOK/Volume_02_Frontend.md). No new migration or package. Verify live integration and merge independently.
+
+### Part 5 repair · December 16, 2026
+
+Added server-side session renewal, per-tab restoration, matching-note follow-up handling and PDF contents extraction. Updated frontend guides, learning chapter and tests. Existing logins need a fresh sign-in once. No migration or model change. Chat naming remains deferred.
+
+### Part 5 · Definition retrieval repair
+
+Added owner-scoped lookup across extracted text for short definition questions. The original semantic ranking and local models remain in use. See Volume 05 section 5.16. No migration, reindexing, API key or model download required.
+
+## December 16, 2026 · Frontend Part 6
+
+Added owner-scoped chat titles, rename/reset, literal history search and recent activity ordering. Migration 0009 is required before running the new server. Updated the book and acceptance guide. Removed a fixed example from the generation prompt, preserved Unicode combining marks in term matching and added cross-topic tests and a synthetic local model evaluation command. No model training or external provider added.
+
+## 17 December 2026 · Part 7 candidate
+
+Added distinct selected and focus states to workspace and capture buttons. Updated the generation and quotation prompts and added a narrow count mismatch check to both answer paths. Added a read-only citation map, title filter, source reader, draft-safe chat navigation and tests. Migration 0010 requires 0009. No existing rows or models change.
+
+## 17 December 2026 · Parts 7.1–7.3 candidate
+
+- 7.1 sets the Turbopack root in frontend/next.config.ts to limit workspace discovery.
+- 7.2 adds ordered web chat requests, progress and draft recovery in questions.ts and chat-panel.tsx. Backend context now checks up to ten recent turns and supplies the last relevant question alongside the anchor.
+- 7.3 adds migration 0011, an owner-scoped title endpoint, optional titles on capture and new chat, and library rename/reset. Existing capture and model contracts remain intact.

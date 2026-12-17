@@ -1,26 +1,50 @@
 import { resolveBehaviour } from "./behaviour.js";
 
+type Citation = { item_id: string; excerpt?: string; source_type?: string };
 interface RecentTurn {
   question: string;
-  result: { status: string; citations: { item_id: string }[] };
+  result: { status: string; answer?: string; citations: Citation[] };
 }
+export type Topic = { question: string; itemId: string; recentQuestion?: string; alternatives?: string[] };
 
-// Keep the first version conservative. Explicit new topics use ordinary search.
 export function refersToTopic(question: string) {
-  return /\b(?:it|its|them|their|that item|that note|that document)\b/i.test(question) &&
-    !/^(?:is|was|would|could|can) it (?:true|possible|likely|be possible)\b/i.test(question);
+  const text = question.trim();
+  return /^(?:(?:please\s+)?(?:tell|show|list|give|explain|describe)(?: me)?\s+)?(?:the\s+)?(?:contents|table of contents|index)(?: please)?[.!?]*$/i.test(text) ||
+    (/\b(?:it|its|them|their|they|she|he|his|her|that item|that note|that document|this pdf|that pdf)\b/i.test(text) &&
+    !/^(?:is|was|would|could|can) it (?:true|possible|likely|be possible)\b/i.test(text));
 }
 
-export function followUpTopic(turns: RecentTurn[]) {
-  let itemId: string | undefined;
+// Accept overlapping text notes only when they share a substantive opening fact.
+// Never collapse different places, negations, documents or unsupported citation IDs.
+export function sameOpening(notes: Citation[]) {
+  const facts = notes.map(note => {
+    if (note.source_type !== "text" || typeof note.excerpt !== "string") return "";
+    return note.excerpt.trim().split(/[.!?](?:\s|$)|\n/)[0].toLowerCase()
+      .replace(/\s+/g, " ").replace(/\binside the\b/g, "in the").trim();
+  });
+  return !!facts.length && facts[0].length >= 24 && facts.every(fact => fact === facts[0]);
+}
+
+export function followUpTopic(turns: RecentTurn[]): Topic | undefined {
+  let recentQuestion: string | undefined;
+  let candidates: string[] | undefined;
   for (const { question, result } of turns) {
-    if (result.status !== "answered" || result.citations.length !== 1) return;
-    const cited = result.citations[0].item_id;
-    if (!cited || (itemId && cited !== itemId)) return;
-    itemId = cited;
     const resolved = resolveBehaviour(question);
     if (!resolved.ok) return;
     const message = resolved.message.trim();
-    if (!refersToTopic(message)) return { question: message, itemId };
+    // Allow a retry after a failed reference, never cross an explicit topic change.
+    if (result.status === "insufficient_context" && refersToTopic(message) && !candidates &&
+        (result.answer === "Which saved item do you mean?" || /\b(contents|index)\b/i.test(message))) continue;
+    const cited = result.citations;
+    if (result.status !== "answered" || !cited.length || cited.some(c => !c.item_id)) return;
+    if (cited.length > 1 && !sameOpening(cited)) return;
+    const ids = cited.map(c => c.item_id);
+    candidates = candidates ? candidates.filter(id => ids.includes(id)) : ids;
+    if (!candidates.length) return;
+    if (refersToTopic(message)) recentQuestion ??= message;
+    else {
+      const [itemId, ...alternatives] = candidates;
+      return { question: message, itemId, ...(recentQuestion ? { recentQuestion } : {}), ...(alternatives.length ? { alternatives } : {}) };
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { labelCapture, validTitle } from "../item-title";
 import { apiSession } from "../session";
 import { inspectFile, megabyte } from "../file-types";
 
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
   if (!host || origin !== new URL(request.url).protocol + "//" + host) {
     return failure(403, "Open your library and try again.");
   }
+  if (request.headers.get("x-sb-renewal") === "offline") return failure(503, "Session renewal unavailable. Try again.");
   const session = await apiSession();
   if (!session) return failure(401, "Sign in again to upload.");
   const size = Number(request.headers.get("content-length"));
@@ -21,7 +23,10 @@ export async function POST(request: Request) {
   }
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
-  if (!(file instanceof File) || !form || Array.from(form.keys()).length !== 1) {
+  const title = form?.get("title") ?? "";
+  if (!validTitle(title)) return failure(400, "Check the file title.");
+  if (!(file instanceof File) || !form || form.getAll("file").length !== 1 || form.getAll("title").length > 1 ||
+      Array.from(form.keys()).some(key => key !== "file" && key !== "title")) {
     return failure(400, "Choose one file at a time.");
   }
   const result = inspectFile(file);
@@ -34,7 +39,7 @@ export async function POST(request: Request) {
     signal: AbortSignal.timeout(60000),
   }).catch(() => null);
   if (response?.status === 201) {
-    return Response.json({ queued: response.headers.get("X-Processing-Queue") !== "unconfirmed" }, { status: 201 });
+    return Response.json({ labelled: await labelCapture(session, response, title), queued: response.headers.get("X-Processing-Queue") !== "unconfirmed" }, { status: 201 });
   }
   if (response?.status === 401) return failure(401, "Session expired. Sign in again.");
   if (response?.status === 429) return failure(429, "Uploads are busy. Try again shortly.");

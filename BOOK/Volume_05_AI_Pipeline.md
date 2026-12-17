@@ -545,3 +545,35 @@ search, chat. Each remains exactly where this project's own architecture
 says it should: a real entry waiting to be written, in its own file,
 pushed onto an array that — twice now, under real conditions — has proven
 it doesn't need to change shape to receive one.
+
+## 5.16 Why the model missed a definition
+
+A saved AI article can mention a Markov decision process far below the introduction. The opening embedding covers at most 3,500 UTF-16 units. The original chat query supplies up to five opening passages of 1,200 characters each. A stronger language model still cannot cite a sentence that never enters its context.
+
+For a question such as “What is a Markov decision process?”, the backend now extracts the term and checks the signed-in owner's ready extracted texts in pages of 12. It matches whole words in order, accepting spaces, line breaks and hyphens. It prioritizes explanatory sentences over index mentions. Up to three matching windows join the semantic candidates, with at most five passages passed to local Qwen. If generation abstains and exactly one direct definition qualifies, the server can quote that sentence with a citation. The quote fallback is disabled on follow-ups.
+
+This is a bounded, on-demand lookup. It can read substantial text from Supabase and stops starting new pages after eight seconds or three direct matches. It does not cover arbitrary paraphrases, unextracted pages or every question form. A passage-level index would scale better. No change to the separate semantic search screen is required.
+
+**Demo.** Ask for the term in a new chat. Expand the cited article and compare the passage with the saved text. The automated fixture puts the definition after 12,000 characters and deliberately returns no vector matches.
+
+## 5.17 Generalization and grounding
+
+Storage, retrieval, and learning change different things. A saved conversation changes database rows. Retrieval selects evidence for a single request. Training changes model weights. SecondBrain currently performs the first two. Searchable chat history remains separate from library evidence.
+
+A test set that reuses every prompt example can conceal failures. In this milestone a mixed-script test exposed lost combining marks in Hindi terms. The fix extends a Unicode character class rather than adding a topic-specific answer. This covers terms in several scripts within supported question formats. It does not guarantee full multilingual understanding.
+
+For evaluation, separate three questions. Did retrieval return the relevant source? Did the model use it accurately? Did the model decline to invent facts when the source omitted the answer? The [local evaluation runner](../docs/frontend-history.md) gives a repeatable first check using new numbers and distractors. Keep a separate set of unseen real-world questions for final evaluation.
+
+## 5.18 Does the answer supply the requested fact?
+
+A passage can establish how many cameras a studio has while saying nothing about their brand. Retrieval found a related passage. A citation identifies the source. A verbatim quote proves that words occur there. The requested property still needs evidence.
+
+Part 7 asks the generator and span selector to check that property. It also rejects a limited class of quantity-only answers to categorical questions. A count with an identifying qualifier can still pass. This English heuristic can miss paraphrases or reject an unusual numeric name. It cannot validate arbitrary claims. No training occurs during these checks.
+
+Replay known failures, preserve positive controls and try held-out topics with different wording. Record retrieval, answer quality and citation correctness separately. Changing only the seed tests variation within a question template.
+
+## 5.19 Multiple questions and evidence
+
+One embedding for two unrelated topics can favour just one topic. Explicit boundaries let the web client retrieve evidence separately. The first supported question anchors a follow-up to its cited source. The latest related question helps resolve a phrase such as “their names”. Earlier questions provide context only. The answer must still come from freshly retrieved passages.
+
+Compare this with one question asking which event happened earlier. Splitting on “and” might destroy the comparison. That task needs evidence for both events and remains a separate evaluation. Track answer correctness and citation completeness independently.
