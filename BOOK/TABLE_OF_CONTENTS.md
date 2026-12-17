@@ -18,8 +18,16 @@
 - 1.10 What's Next → *(addressed July 20, 2026 — see addendum; detail moved to Volume 03)*
 
 ## Volume 02 — Frontend
-*(not yet written)*
-Planned: Next.js fundamentals, component architecture, the capture UI, the chat UI, state management choices.
+- [Volume 02 — Frontend](Volume_02_Frontend.md)
+- 2.1 Capture, filtering, search and chat
+- 2.2 React state and search recall
+- 2.3 Saved conversations and citations
+- 2.4 Code walkthrough
+- 2.5 Demo and viva questions
+- 2.6 Debugging session expiry, reloads, overlapping citations and PDF contents
+- 2.7 Conversation identity, titles and history
+- 2.8 From saved answers to a brain map
+- 2.9 Development roots, chat sequencing and titles
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*
@@ -55,6 +63,10 @@ Planned: relational modeling fundamentals, migrations, the `Item` table, indexes
 - 5.13 A Second Bug, Found the Same Way the First One Was
 - 5.14 The Bug Was Older Than This Chapter
 - 5.15 What This Sets Up, and What's Deliberately Left Undone
+- 5.16 Why the model missed a definition
+- 5.17 Generalization and grounding
+- 5.18 Does the answer supply the requested fact?
+- 5.19 Multiple questions and evidence
 
 ## Volume 06 — RAG (Retrieval-Augmented Generation)
 *(not yet written)*

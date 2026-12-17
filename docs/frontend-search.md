@@ -4,7 +4,7 @@ The library opens in Filter mode. This mode applies literal text, type and exact
 
 The Next.js server action reads the same HTTP-only session as uploads and calls the authenticated Fastify GET /search endpoint. The browser submits through POST. The backend receives query text in its URL, so review request logging before production use. No new database schema, model, paid key or package is required.
 
-The backend returns up to ten nearest items by default. Rank indicates relative similarity. Even unrelated queries can return rows. Excerpts show the opening text, which may differ from the most relevant passage. Expand a result to read the current library copy. Results missing from that copy show a preview only. Refresh in Filter mode to fetch newly added items. Editing or clearing dismisses previous results. An in-flight server request may still finish.
+The backend returns up to ten nearest items by default. Rank indicates relative similarity. Even unrelated queries can return rows. Excerpts show the opening text, which may differ from the most relevant passage. Expand a result to read the current library copy. Results missing from that copy show a preview only. Refresh in Filter mode to fetch newly added items. Switching to Filter or Chat preserves the current question, results and expanded rows in memory. A same-tab reload or home navigation restores the query. A submitted search runs once on first display to refresh results. Signing out clears the tab state. Editing or clearing dismisses previous results. An in-flight server request may still finish.
 
 ## Live acceptance
 

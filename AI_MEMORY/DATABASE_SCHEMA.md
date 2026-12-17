@@ -55,3 +55,15 @@
 
 ## Normalization / Optimization Notes
 None yet — revisit once real query patterns exist (premature indexing/normalization before there's real usage data is wasted effort).
+
+## Migration 0009 · Chat history
+
+chat_session.custom_title is nullable. search_chat_sessions(uuid,text,integer) filters on the owner, derives first question and last activity and paginates 50 at a time. Only service_role receives execute access and column-specific UPDATE. RLS and the compound owner/session foreign key from 0008 remain in place.
+
+## 0010 citation graph
+
+public.citation_graph(uuid, integer) runs with invoker rights for service_role only. It pages through the 0009 history function, checks both turn owner and ready item owner, and counts each answer once per item. No stored edges, reindexing or backfill. See [development checks](../docs/knowledge-graph.md).
+
+## 0011 item titles
+
+public.item.custom_title is an optional display override. The worker continues to write title. The service role can update custom_title through the owner-filtered API. No backfill is required. Source rollback can leave the column intact.

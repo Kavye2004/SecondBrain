@@ -1,23 +1,13 @@
+import { labelCapture, updateTitle, validTitle } from "./item-title";
 import "server-only";
+import { createHash } from "node:crypto";
+import { chatRequest, type ChatRequest, type ChatResponse } from "./chat-api";
 import { searchIndex, type SearchResult } from "./search-api";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseEnv } from "node:util";
+import { config, cookieName, refreshName, sessionCookies } from "./web-session";
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Item } from "@second-brain/shared";
-
-const cookieName = "sb-web-access";
-
-function config() {
-  const env = parseEnv(readFileSync(resolve(process.cwd(), "../.env"), "utf8"));
-  return {
-    url: process.env.SUPABASE_URL || env.SUPABASE_URL,
-    key: process.env.SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY || "",
-    api: "http://127.0.0.1:" + Number(env.PORT || 4000),
-  };
-}
 
 export async function signIn(_previous: string, form: FormData): Promise<string> {
   "use server";
@@ -39,10 +29,8 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
     const session = await response.json();
     if (!session.access_token || !(session.expires_in > 0)) return "Invalid sign-in response.";
     const origin = (await headers()).get("origin");
-    (await cookies()).set(cookieName, session.access_token, {
-      httpOnly: true, sameSite: "lax", path: "/", maxAge: session.expires_in,
-      secure: origin?.startsWith("https://") ?? true,
-    });
+    const jar = await cookies();
+    for (const cookie of sessionCookies(session, origin?.startsWith("https://") ?? true)) jar.set(cookie);
   } catch {
     return "Could not connect to sign-in. Check your connection and project settings.";
   }
@@ -54,6 +42,7 @@ export async function signOut() {
   const jar = await cookies();
   const token = jar.get(cookieName)?.value;
   jar.delete(cookieName);
+  jar.delete(refreshName);
   if (token) {
     try {
       const { url, key } = config();
@@ -98,9 +87,24 @@ async function account(token: string) {
   }
 }
 
+// Called only after /items authenticates the token. This key never grants access.
+function workspaceKey(token: string) {
+  let scope = token;
+  try {
+    const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+    if (claims.sub && claims.session_id) scope = JSON.stringify([claims.iss, claims.sub, claims.session_id]);
+  } catch { /* Opaque access tokens fall back to a per-token key. */ }
+  return createHash("sha256").update(scope).digest("hex");
+}
+
 export async function library() {
   const token = (await cookies()).get(cookieName)?.value;
-  if (!token) return { state: "guest" } as const;
+  if (!token) {
+    const reason = (await headers()).get("x-sb-renewal");
+    if (reason === "offline") return { state: "offline" } as const;
+    if (reason === "expired") return { state: "expired" } as const;
+    return { state: "guest" } as const;
+  }
   try {
     const profile = account(token);
     const response = await fetch(config().api + "/items", {
@@ -110,10 +114,11 @@ export async function library() {
     if (response.status === 401) return { state: "expired" } as const;
     if (response.status === 403) return { state: "denied" } as const;
     if (response.ok) {
-      const items: Item[] = await response.json();
-      return { state: "ready", profile: await profile, items: items.map(item => ({
+      const items: (Item & { custom_title?: string | null })[] = await response.json();
+      return { state: "ready", sessionKey: workspaceKey(token), profile: await profile, items: items.map(item => ({
         id: item.id, type: item.source_type, status: item.status,
-        title: item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
+        customTitle: item.custom_title ?? null,
+        title: item.custom_title || item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
         text: item.extracted_text || "",
         summary: item.summary,
         tags: item.tags ?? [],
@@ -127,13 +132,25 @@ export async function library() {
   return { state: "offline" } as const;
 }
 
-export type CaptureResult = { error: string } | { saved: "text" | "article" };
+export async function renameItem(id: string, title: string | null) {
+  "use server";
+  const auth = await apiSession();
+  if (!auth || !await updateTitle(auth, id, title)) return false;
+  revalidatePath("/");
+  return true;
+}
+
+export type CaptureResult = { error: string } | { saved: "text" | "article"; labelled: boolean };
 
 export async function capture(form: FormData): Promise<CaptureResult> {
   "use server";
   const token = (await cookies()).get(cookieName)?.value;
   const expired = { error: "Your session expired. Copy your draft before signing in again." };
+  if (!token && (await headers()).get("x-sb-renewal") === "offline") return { error: "Unable to renew your session. Try again." };
   if (!token) return expired;
+  const title = form.get("title") ?? "";
+  if (!validTitle(title)) return { error: "Use a single-line title of up to 120 characters." };
+  let labelled = false;
   const kind = form.get("kind");
   const value = form.get("value");
   if (typeof value !== "string" || !value.trim()) return { error: "Enter a note or link." };
@@ -163,11 +180,12 @@ export async function capture(form: FormData): Promise<CaptureResult> {
     if (response.status === 403) return { error: "This account cannot save items." };
     if (response.status === 413) return { error: "This item exceeds the server size limit." };
     if (response.status !== 201) return { error: "Save failed. Check the library before retrying." };
+    labelled = await labelCapture({ api: config().api, token }, response, title);
   } catch {
     return { error: "Could not confirm the save. Refresh the library before retrying." };
   }
   revalidatePath("/");
-  return { saved: kind };
+  return { saved: kind, labelled };
 }
 
 export async function apiSession() {
@@ -177,9 +195,22 @@ export async function apiSession() {
 
 export async function searchLibrary(query: string): Promise<SearchResult> {
   "use server";
+  if ((await headers()).get("x-sb-renewal") === "offline") return { error: "Unable to renew your session. Check your connection and retry." };
   try {
     return await searchIndex(query, await apiSession());
   } catch {
     return { error: "Could not connect to search. Check the project settings." };
+  }
+}
+
+export async function chat(input: ChatRequest, scope?: string): Promise<ChatResponse> {
+  "use server";
+  if ((await headers()).get("x-sb-renewal") === "offline") return { error: "Unable to renew your session. Check your connection and retry." };
+  try {
+    const session = await apiSession();
+    if (scope && session && scope !== workspaceKey(session.token)) return { error: "Account changed. Reload before continuing." };
+    return await chatRequest(input, session);
+  } catch {
+    return { error: "Check your connection and project settings." };
   }
 }

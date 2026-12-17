@@ -47,14 +47,40 @@ export async function chatRoute(app: FastifyInstance, deps: {
       return unavailable(reply);
     }
   });
+  app.post<{ Body: Page & { query: string } }>("/chat/sessions/search", {
+    onRequest: auth, bodyLimit: 2048,
+    schema: { body: { ...querystring, additionalProperties: false, required: ["query"],
+      properties: { ...querystring.properties, query: { type: "string", maxLength: 120 } } } },
+  }, async (request, reply) => {
+    const query = request.body.query.trim();
+    if (!query || /[\u0000-\u001f]/u.test(query)) return reply.code(400).send({ error: { code: "INVALID_SEARCH" } });
+    try {
+      return { sessions: await store.list(request.user!.id, request.body.offset ?? 0, query) };
+    } catch { return unavailable(reply); }
+  });
+  app.patch<{ Params: Session; Body: { title: string | null } }>("/chat/sessions/:id", {
+    onRequest: auth, bodyLimit: 1024,
+    schema: { params, body: { type: "object", required: ["title"], additionalProperties: false,
+      properties: { title: { type: "string", nullable: true, maxLength: 80 } } } },
+  }, async (request, reply) => {
+    const title = request.body.title === null ? null : request.body.title.trim();
+    if (title !== null && (!title || /[\u0000-\u001f\u007f]/u.test(title))) {
+      return reply.code(400).send({ error: { code: "INVALID_TITLE" } });
+    }
+    try {
+      if (!await store.rename(request.user!.id, request.params.id, title)) return missing(reply);
+      return { title };
+    } catch { return unavailable(reply); }
+  });
   app.get<{ Params: Session; Querystring: Page }>("/chat/sessions/:id/messages", {
     onRequest: auth, schema: { params, querystring },
   }, async (request, reply) => {
     const owner = request.user!.id;
     const id = request.params.id;
     try {
-      if (!await store.owns(owner, id)) return missing(reply);
-      return { turns: await store.history(owner, id, request.query.offset ?? 0) };
+      const session = await store.lookup(owner, id);
+      if (!session) return missing(reply);
+      return { custom_title: session.custom_title, turns: await store.history(owner, id, request.query.offset ?? 0) };
     } catch {
       return unavailable(reply);
     }
@@ -96,7 +122,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     active++;
     try {
       const owner = request.user!.id;
-      if (id && !await store.owns(owner, id)) return missing(reply);
+      if (id && !await store.lookup(owner, id)) return missing(reply);
       const question = behaviour.message.trim();
       const ask = deps.ask ?? askSavedItems;
       let result: Awaited<ReturnType<typeof askSavedItems>>;

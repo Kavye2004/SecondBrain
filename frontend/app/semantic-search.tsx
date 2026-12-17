@@ -1,16 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useTabField } from "./tab-state";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { SearchResult } from "./search-api";
 import type { library, searchLibrary } from "./session";
 
 type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
 
-export function SemanticSearch({ search, items }: {
+export function SemanticSearch({ search, items, scope, visible }: {
+  scope: string; visible: boolean;
   search: typeof searchLibrary;
   items: Items;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useTabField(scope, "search", "", 300);
+  const [submitted, setSubmitted] = useTabField(scope, "submitted");
+  const [expanded, setExpanded] = useTabField(scope, "expanded");
+  const restored = useRef(false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<SearchResult | null>(null);
   const revision = useRef(0);
@@ -21,12 +26,15 @@ export function SemanticSearch({ search, items }: {
   function edit(value: string) {
     revision.current++;
     setQuery(value);
+    setSubmitted("");
+    setExpanded("");
     setPending(false);
     setResult(null);
   }
 
   async function submit() {
     if (!query.trim() || pending) return;
+    setSubmitted("yes");
     const current = ++revision.current;
     setPending(true);
     setResult(null);
@@ -39,6 +47,15 @@ export function SemanticSearch({ search, items }: {
       if (current === revision.current) setPending(false);
     }
   }
+
+  const restoreSearch = useEffectEvent(() => {
+    if (submitted === "yes" && query.trim()) void submit();
+  });
+  useEffect(() => {
+    if (!visible || restored.current) return;
+    restored.current = true;
+    restoreSearch();
+  }, [visible]);
 
   return <section className="semantic" aria-label="Semantic search">
     <form className="tools" role="search" onSubmit={event => {
@@ -63,7 +80,7 @@ export function SemanticSearch({ search, items }: {
     <ol aria-busy={pending}>
       {hits?.map((hit, index) => {
         const item = byId.get(hit.id);
-        const title = hit.title || item?.title || "Untitled";
+        const title = item?.customTitle || hit.title || item?.title || "Untitled";
         const heading = <>
           <b className="rank">{index + 1}</b>
           <small data-type={hit.source_type}>{hit.source_type === "text" ? "Note" : hit.source_type}</small>
@@ -71,7 +88,15 @@ export function SemanticSearch({ search, items }: {
         </>;
         const preview = hit.excerpt && title !== hit.excerpt ? <span className="excerpt" dir="auto">{hit.excerpt}</span> : null;
         return <li key={hit.id}>
-          {item ? <details>
+          {item ? <details open={expanded.split(",").includes(hit.id)} onToggle={event => {
+            const open = event.currentTarget.open;
+            setExpanded(previous => {
+              const ids = new Set(previous.split(",").filter(Boolean));
+              if (open) ids.add(hit.id);
+              else ids.delete(hit.id);
+              return Array.from(ids).join(",");
+            });
+          }}>
             <summary><span className="hitHeading">{heading}<span aria-hidden="true">+</span></span>{preview}</summary>
             <article>
               {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}

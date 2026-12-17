@@ -2,7 +2,7 @@
 
 `POST /chat` accepts `{"question":"Where is my extra gear for wet weather?"}` with the signed-in user's bearer token. It returns a JSON answer, status, and citations. The backend reuses semantic-search ranking, retrieves up to five owner-scoped passages, and asks local Ollama to answer from them. Each citation includes a saved item ID and the passage used. The server validates every model-supplied citation label against the retrieved passages. Read the passage to verify that it supports the answer.
 
-The first version uses one bounded passage of up to 1,200 characters per item. Cosine similarity starts with a cutoff of 0.35. This is a starting value for the tested model and fixtures, with coverage limited by the existing index. If strong evidence is absent, the response has status `insufficient_context` and an empty citation list. A malformed model answer is HTTP 502. A disabled feature or unavailable embedding, model, or database is HTTP 503. Conversation persistence, streaming, and behaviour commands are later milestones.
+The first version uses one bounded passage of up to 1,200 characters per item. Cosine similarity starts with a cutoff of 0.35. This is a starting value for the tested model and fixtures, with coverage limited by the existing index. If strong evidence is absent, the response has status `insufficient_context` and an empty citation list. A malformed model answer is HTTP 502. A disabled feature or unavailable embedding, model, or database is HTTP 503. Saved sessions and behaviour commands are now available. See [the chat UI guide](frontend-chat.md). Streaming remains future work.
 
 ## Mac setup
 
@@ -30,3 +30,7 @@ Then test with your second account. The smoke fixture assumes that account has n
 ```
 
 Expect `insufficient_context` and no citations. If the backend has an `AUTH_ALLOWED_EMAIL` gate, use the two-user development configuration used for the semantic-search test. The script never prints the sign-in token.
+
+## Definition questions
+
+Ask “What is a Markov decision process?” in a fresh saved chat and inspect the cited passage. Matching terms can now be located beyond the initial excerpt in ready items. The backend scans owner-scoped pages locally within a time budget. It sends only selected windows to the existing local model. See [Volume 05, section 5.16](../BOOK/Volume_05_AI_Pipeline.md) for limitations.

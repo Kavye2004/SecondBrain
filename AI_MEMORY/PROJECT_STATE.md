@@ -1,14 +1,14 @@
-# SecondBrain project state
+# SecondBrain · Phase 1 · Parts 7.1–7.3
 
-## Phase 1 · Frontend Part 4 · December 16, 2026
+PR #25 for Part 4 remains the last confirmed merge in supplied logs. The developer showed a working Part 7 chat and a Next.js development restart. Confirm current Git refs and migrations on the Mac. See [maintenance checks](../docs/part7-maintenance.md).
 
-The uploaded main snapshot ebb8b37 contains authenticated capture and library browsing, the profile menu, notes, links, file uploads, the home link, local enrichment and tags, indexed search and chat services. Earlier PDF-only handover and task notes describe historical work.
+Part 7 introduced a graph of citations. Part 7.1 pins the Turbopack root. Part 7.2 sequences up to five explicit web questions in one conversation, with independent citations. Part 7.3 adds optional capture and chat titles and item rename/reset. Migration 0011 is user-managed. Live model quality and sustained Mac memory behaviour remain unverified.
 
-This patch adds the semantic search interface. See [verification and limitations](../docs/frontend-search.md). The patch still needs live Mac verification and user-managed Git integration. Check remote branches before marking it merged.
+## Roadmap
 
-## Next milestones
+- Part 8 covers retrieval, reasoning, held-out evaluations and complete citation coverage for comparisons.
+- Part 9 revisits the site with quieter controls and accessible focus indicators.
+- Part 10 explores an interactive 3D knowledge graph with a lightweight list alternative.
+- Retain reels and video processing, improved transcription, Behaviour Engine expansion and ongoing UI refinement.
 
-1. Verify search with real indexed data and two development accounts. Confirm the merge.
-2. Frontend Part 5 proposal — connect the existing grounded chat, citations, history and contextual follow-ups.
-3. Refine accessibility, responsive layouts and recovery flows throughout the UI. Improve long-document indexing and relevance evaluation.
-4. Retain reels and video processing, better transcription, Behaviour Engine expansion and processing recovery on the roadmap.
+Keep local models first. Update learning chapters and handover with each feature. Separate fixture checks from live results.

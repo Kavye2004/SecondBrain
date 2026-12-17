@@ -171,3 +171,117 @@ article a { color:#17624b; text-decoration:underline; display:block; margin-bott
   .semantic .primary { padding-inline:14px }
   .semantic input::placeholder { font-size:14px }
 }
+
+.chatBox { padding:20px; background:white; border:1px solid #d4dcd6; border-radius:18px; overflow-wrap:anywhere }
+.chatNav,.chatNav > div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between }
+.chatNav { padding-bottom:14px; border-bottom:1px solid #e2e6dc }
+.chatLog,.chatList { max-height:55svh; overflow:auto; overscroll-behavior:contain }
+.chatList button { display:block; width:100%; text-align:left; padding:14px 4px; border-bottom:1px solid #e2e6dc }
+.chatList button:hover,.chatNav button:hover { background:#edf3ed }
+.exchange { padding:16px 6px 16px 0 }
+.question,.reply,.chatBox blockquote,.chatBox .original { white-space:pre-wrap }
+.question { margin:0 0 18px auto; width:fit-content; max-width:90%; background:#e3eee6; padding:11px 16px; border-radius:16px 16px 3px 16px }
+.chatBox h3 { color:#245844; font-size:14px; font-weight:650 }
+.reply { line-height:1.7; margin:5px 0 10px }
+.chatBox summary { padding:10px 0 }
+.chatBox blockquote { padding:8px 14px; border-left:3px solid #769b8c; margin-bottom:12px; color:#455e54 }
+.chatBox a { color:#185e49; text-decoration:underline }
+.chatBox form { padding:12px; border:1px solid #cbd8cf; border-radius:12px; margin-top:12px }
+.chatBox textarea { display:block; width:100%; resize:vertical }
+.chatBox .savebar { margin-top:10px; gap:6px; color:#526259; font-size:13px }
+.chatBox .notice:not(:empty) { margin-top:12px }
+@media(max-width:480px) {
+  .sectionTitle .modes button { padding-inline:9px }
+  .chatBox { padding:12px }
+  .chatBox .savebar button { padding:9px }
+}
+
+.chatNav h2 { flex:1 1 270px; min-width:0; line-height:1.3 }
+.chatBox .historyControls { padding:0; border:0; margin:16px 0 }
+.chatBox .historyControls .savebar { justify-content:flex-end; flex-wrap:wrap }
+.archive .historyControls,.historyCount,.archive .chatList button {
+  display:flex; align-items:center; justify-content:space-between; gap:10px
+}
+.historyControls input { flex:1; min-width:0; padding:10px 12px }
+.historyCount { font-size:13px; color:#50675b; padding-bottom:12px; flex-wrap:wrap }
+.historyCount button { color:#185e49; font-weight:650; text-decoration:underline }
+.archive .chatList { padding:4px }
+.archive .chatList button { padding:13px; border-radius:10px; border:1px solid transparent }
+.archive .chatList button[aria-current=true] { background:#edf5ee; border-color:#cadfd1 }
+.archive .chatList strong { display:block; font-size:16px; font-weight:600 }
+.archive .chatList time { display:block; margin-top:3px; font-size:13px; color:#526259 }
+.archive .chatList button > span:last-child { color:#276b57; font-size:20px }
+@media(max-width:480px) {
+  .chatNav .outline,.historyControls .outline { padding:8px 10px; font-size:13px }
+  .archive .historyControls { flex-wrap:wrap }
+  .archive .historyControls input { flex-basis:200px }
+}
+
+/* A selected segment remains distinguishable from hover and keyboard focus. */
+.shelf .modes {
+  background:#e8efe9; border:1px solid #a9beb2; border-radius:14px;
+  padding:4px; gap:5px; max-width:100%; flex-wrap:wrap
+}
+.shelf .modes button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  border:1px solid #b7cbbf; border-radius:10px; min-height:42px; padding:8px 16px;
+  color:#254e40; background:#fff; font-weight:600; line-height:1.3
+}
+.shelf .modes button[aria-pressed=false]:hover { background:#f5faf5; border-color:#28604e }
+.shelf .modes button[aria-pressed=true] {
+  background:#164c40; color:white; border-color:#0e3e34;
+  box-shadow:0 2px 5px #113c3026; font-weight:700
+}
+.shelf .modes button::before {
+  content:""; display:inline-block; width:9px; height:5px; transform:translateY(-1px) rotate(-45deg);
+  border-left:2px solid currentColor; border-bottom:2px solid currentColor; visibility:hidden
+}
+.shelf .modes button[aria-pressed=true]::before { visibility:visible }
+.shelf .modes button:focus-visible { outline:3px solid #ad5924; outline-offset:2px; z-index:1 }
+@media (max-width:600px) {
+  .shelf .modes button { padding:8px 10px; min-height:44px }
+  .shelf .modes button[aria-pressed=false]::before { display:none }
+  .shelf .sectionTitle .modes { width:100% }
+  .shelf .sectionTitle .modes button { flex:1 0 auto }
+}
+@media (forced-colors:active) {
+  .shelf .modes button[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-4px }
+}
+
+.brain { padding:clamp(12px,2vw,24px); background:white; border:1px solid #cedad3; border-radius:17px; overflow-wrap:anywhere }
+.brainHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+.brainHead h3 { flex:1 1 180px; font-size:18px; font-weight:600 }
+.brain p { margin:10px 0 16px; font-size:14px; color:#486055 }
+.brainLayout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:22px }
+.brain small { display:block; text-transform:uppercase; font-size:11px; letter-spacing:.1em; font-weight:700 }
+.network { position:relative; height:300px; border-radius:14px; margin-bottom:18px;
+  background:radial-gradient(#cdded5 1px,transparent 1px) center/18px 18px,#f6f9f5 }
+.network svg { position:absolute; width:100%; height:100% }
+.network button,.hub { position:absolute; transform:translate(-50%,-50%); width:44%; max-width:210px;
+  padding:9px; line-height:1.35; background:#fff6e6; border:1px solid #b78a56; color:#694119;
+  border-radius:16px; font-size:14px; text-align:center; box-shadow:0 3px 8px #164c4012 }
+.network strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.network button:hover { background:#ffe5bc }
+.hub { left:50%; top:50%; width:58%; background:#164c40; color:white; border-color:#104339 }
+.brainList { max-height:320px; overflow:auto; padding:5px; font-size:14px }
+.brainList button { padding:10px; width:100%; text-align:left; border-bottom:1px solid #dbe5de }
+.brainList span { display:block; color:#52685f; font-size:13px }
+.brainList button:hover { background:#f2f6ef }
+.directory button[aria-pressed=true] { border-left:4px solid #164c40; background:#e1efe6; font-weight:600 }
+.brain details div { white-space:pre-wrap; max-height:280px; overflow:auto; padding:12px }
+.brain summary,.brain a { padding-block:10px; text-decoration:underline; color:#165544 }
+@media(max-width:720px) {
+  .brainLayout { grid-template-columns:minmax(0,1fr) }
+  .shelf .sectionTitle .modes { display:grid; grid-template-columns:1fr 1.35fr; width:100% }
+  .shelf .sectionTitle .modes button { padding-inline:4px }
+}
+.network[data-links="0"] { height:125px }
+.network[data-links="1"],.network[data-links="2"] { height:220px }
+.brainHead .primary { margin:0; width:auto; justify-content:center }
+.brain small { color:inherit; background:none; padding:0 0 3px; text-align:inherit }
+
+.shelf input.nameField { margin:10px 0; padding:10px 12px; font-size:15px; font-weight:500 }
+.itemName { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px }
+.itemName input { flex:1 1 230px; min-width:0 }
+.itemName button { font-size:14px; color:#164c40 }
+.shelf article > .outline { display:block; margin-bottom:12px }
