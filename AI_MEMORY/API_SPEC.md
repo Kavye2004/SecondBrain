@@ -152,3 +152,7 @@ GET /chat/sessions/graph?offset=0 requires a bearer token. The server supplies t
 The web client sequences at most five ordinary chat turns. The messages endpoint still receives one question per request. Each response is saved individually.
 
 PATCH /items/:id/title accepts a bearer token and JSON with only title, a single-line string of 1–120 characters or null to reset. The owner comes from authentication. Success returns the trimmed title or null. Missing and foreign items both yield 404. Invalid requests yield 400, authentication failures 401 and storage failure 503. GET /items exposes the nullable custom_title on migrated databases.
+
+## Part 8
+
+Existing chat endpoints and response formats are unchanged. Proposed model answers and fallback spans receive a local evidence review. Insufficient support returns insufficient_context with no citations. A reviewer transport failure uses the existing unavailable response. No additional client request or API key is required.

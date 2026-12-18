@@ -1,3 +1,4 @@
+import { mentions } from "./evidence.js";
 type Row = {
   id: string; user_id: string; status: string; title: string | null;
   source_type: string; extracted_text: string | null;
@@ -65,4 +66,30 @@ export async function definitionPassages(owner: string, question: string, read =
     cursor = next;
   }
   return matches.sort((a, b) => Number(!!b.quote) - Number(!!a.quote)).slice(0, 3);
+}
+
+// Only scan for missing named comparison subjects. Bound rows, elapsed time
+// and returned context. No question text is sent to a database filter.
+export async function comparisonPassages(owner: string, names: string[], read = page) {
+  const missing = new Set(names);
+  const found: { id: string; title: string | null; source_type: string; passage: string }[] = [];
+  const deadline = Date.now() + 5000;
+  let cursor: string | undefined;
+  for (let i = 0; i < 6 && missing.size && Date.now() < deadline; i++) {
+    const rows = await read(owner, cursor);
+    for (const row of rows) {
+      if (row.user_id !== owner || row.status !== "ready" || !row.extracted_text) continue;
+      for (const name of missing) {
+        const hit = mentions(row.extracted_text, name);
+        if (!hit) continue;
+        const start = Math.max(0, hit.index - 300);
+        const passage = row.extracted_text.slice(start, start + 1200);
+        found.push({ id: row.id, title: row.title, source_type: row.source_type, passage });
+        for (const term of missing) if (mentions(passage, term)) missing.delete(term);
+      }
+    }
+    if (rows.length < 12 || rows.at(-1)?.id === cursor) break;
+    cursor = rows.at(-1)?.id;
+  }
+  return found;
 }

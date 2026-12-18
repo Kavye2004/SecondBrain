@@ -1,14 +1,15 @@
-# SecondBrain · Phase 1 · Parts 7.1–7.3
+# SecondBrain · Phase 1 · Part 8.1
 
-PR #25 for Part 4 remains the last confirmed merge in supplied logs. The developer showed a working Part 7 chat and a Next.js development restart. Confirm current Git refs and migrations on the Mac. See [maintenance checks](../docs/part7-maintenance.md).
+The supplied Mac logs confirm PR #26 merged develop e65663c into main b66fd9e. Part 8 was installed over that baseline. Its 168 tests, typecheck, lint and build passed. The Mac grounding results were 8/8 for seeds 9694 and 9414 and repeatedly 7/8 for 6842. Evidence checks scored 9/10. Live failures included a missed ordinal followed by lost context, two rejected discovery comparisons and a reported 20–25 seconds per five-question batch.
 
-Part 7 introduced a graph of citations. Part 7.1 pins the Turbopack root. Part 7.2 sequences up to five explicit web questions in one conversation, with independent citations. Part 7.3 adds optional capture and chat titles and item rename/reset. Migration 0011 is user-managed. Live model quality and sustained Mac memory behaviour remain unverified.
+Part 8.1 is pending live verification. Follow [the timing runbook](../docs/part8-1.md). Maintain migration 0011 and the existing local models. Confirm live Git state before starting another phase.
 
 ## Roadmap
 
-- Part 8 covers retrieval, reasoning, held-out evaluations and complete citation coverage for comparisons.
-- Part 9 revisits the site with quieter controls and accessible focus indicators.
-- Part 10 explores an interactive 3D knowledge graph with a lightweight list alternative.
-- Retain reels and video processing, improved transcription, Behaviour Engine expansion and ongoing UI refinement.
+- Measure false abstentions, retrieval misses and elapsed times separately. Use unseen subjects.
+- Part 9 covers a subtle frontend redesign. Part 10 explores a 3D knowledge graph with a lightweight accessible alternative.
+- Retain reels/video processing, improved transcription, Behaviour Engine expansion and UI refinement.
 
-Keep local models first. Update learning chapters and handover with each feature. Separate fixture checks from live results.
+## 19 December · Part 8.2 verification pending
+
+The Mac passed 175 automated tests on 8.1. Local grounding fell to 5/8 on each of 6842, 9694 and 9414. The supplied-evidence suite scored 9/10. Every failed automated case ended at review-rejected. The browser correctly answered both year comparisons but lost the initial location and colour answers. Part 8.2 restores the earlier review request. See [the repair guide](../docs/part8-2.md). Do not infer live quality from mock tests.

@@ -189,3 +189,15 @@ Added distinct selected and focus states to workspace and capture buttons. Updat
 - 7.1 sets the Turbopack root in frontend/next.config.ts to limit workspace discovery.
 - 7.2 adds ordered web chat requests, progress and draft recovery in questions.ts and chat-panel.tsx. Backend context now checks up to ten recent turns and supplies the last relevant question alongside the anchor.
 - 7.3 adds migration 0011, an owner-scoped title endpoint, optional titles on capture and new chat, and library rename/reset. Existing capture and model contracts remain intact.
+
+## 18 December 2026 · Part 8 candidate
+
+Added local answer review, exact supporting quote checks, explicit comparison coverage, bounded lookup for missing named subjects and a separate ten-case evidence evaluation. Existing API, models and database schema remain unchanged. See [checks](../docs/part8.md).
+
+## 18 December 2026 · Part 8.1 candidate
+
+Added scope recovery after unanswered references, direct calculation and extraction from narrow source patterns, sentence selection for local review, parallel lookup and opt-in cumulative stage timings. Added regression and counterexample tests. No database migration.
+
+## 19 December 2026 · Part 8.2 candidate
+
+Restored verbatim passage review following the Part 8.1 Mac regression. Added opt-in rejection codes and an end-to-end service test with a simulated reviewer and a different five-question conversation. Kept the original evaluation inputs, direct calculations and citation requirements.

@@ -34,7 +34,10 @@ export function followUpTopic(turns: RecentTurn[]): Topic | undefined {
     const message = resolved.message.trim();
     // Allow a retry after a failed reference, never cross an explicit topic change.
     if (result.status === "insufficient_context" && refersToTopic(message) && !candidates &&
-        (result.answer === "Which saved item do you mean?" || /\b(contents|index)\b/i.test(message))) continue;
+        (result.answer === "Which saved item do you mean?" ||
+         (result.answer === "I couldn’t find enough information in your saved items to answer that." &&
+          !/\b(?:instead|another|other|different|new topic)\b/i.test(message) &&
+          !/\b[A-Z][A-Za-z0-9]{2,}\b/.test(message.replace(/^\S+\s*/, ""))) || /\b(contents|index)\b/i.test(message))) continue;
     const cited = result.citations;
     if (result.status !== "answered" || !cited.length || cited.some(c => !c.item_id)) return;
     if (cited.length > 1 && !sameOpening(cited)) return;
