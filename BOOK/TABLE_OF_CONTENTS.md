@@ -67,6 +67,9 @@ Planned: relational modeling fundamentals, migrations, the `Item` table, indexes
 - 5.17 Generalization and grounding
 - 5.18 Does the answer supply the requested fact?
 - 5.19 Multiple questions and evidence
+- 5.20 Evidence review and comparison coverage
+- 5.21 When the system knows enough to calculate
+- 5.22 When a shorter reviewer response costs accuracy
 
 ## Volume 06 — RAG (Retrieval-Augmented Generation)
 *(not yet written)*

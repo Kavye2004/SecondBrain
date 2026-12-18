@@ -113,3 +113,17 @@ test("a chained pronoun gets the immediate question while retrieval keeps the or
     return { status: "answered", answer: "A and B", citations: [1] };
   }, anchor);
 });
+
+test("a missed pronoun follow-up preserves scope while a new failed topic blocks reuse", () => {
+  const result = { status: "insufficient_context", citations: [],
+    answer: "I couldn’t find enough information in your saved items to answer that." };
+  const missed = { question: "What size is it?", result };
+  assert.deepEqual(followUpTopic([missed, original]), topic);
+  assert.equal(followUpTopic([missed, { question: "Where are my shoes?", result }, original]), undefined);
+});
+
+test("a failed follow-up naming another subject must not revive an earlier anchor", () => {
+  const missed = { question: "Is it related to Neptune?", result: { status: "insufficient_context", citations: [],
+    answer: "I couldn’t find enough information in your saved items to answer that." } };
+  assert.equal(followUpTopic([missed, original]), undefined);
+});

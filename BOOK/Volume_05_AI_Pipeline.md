@@ -577,3 +577,25 @@ Replay known failures, preserve positive controls and try held-out topics with d
 One embedding for two unrelated topics can favour just one topic. Explicit boundaries let the web client retrieve evidence separately. The first supported question anchors a follow-up to its cited source. The latest related question helps resolve a phrase such as “their names”. Earlier questions provide context only. The answer must still come from freshly retrieved passages.
 
 Compare this with one question asking which event happened earlier. Splitting on “and” might destroy the comparison. That task needs evidence for both events and remains a separate evaluation. Track answer correctness and citation completeness independently.
+
+## 5.20 Evidence review and comparison coverage
+
+Consider two notes. A terminal opens in 2014 and another in 2019. Asking which opened first needs both dates. A correct winner with one citation leaves the comparison unverifiable. One document can also contain both facts, so counting citations alone is insufficient.
+
+Part 8 keeps the semantic candidates and looks for missing named subjects in the owner's ready text. The model drafts an answer, then a separate call to the same local model evaluates whether the evidence supplies the requested relation. The server checks quoted text against its labelled passage. It can reject an invented quote even if the model approved it. When both named subjects are detected, the accepted quotes must cover both. The interface still shows the supporting passage so the reader can inspect context.
+
+Three questions guide debugging. Did retrieval find the needed evidence? Did the draft answer the requested property? Did review accept exactly the claims that the sources support? A repeated model can repeat a mistake. Compare error rates and false abstentions on unseen topics, and measure the added wait. The model weights never change in this workflow.
+
+## 5.21 When the system knows enough to calculate
+
+An answer can be absent even when the necessary facts are present. If a note states two counts in the same unit, a program can add them directly. A year difference needs two dates matched to the correct events. Preserve both sources and decline a shortcut when the units, event or subject binding are ambiguous.
+
+A missed attribute can also cause the next turn to fail. A pronoun still points to the established item even if the previous question about it was unanswered. Recheck ownership and current evidence on every turn. Stop reuse when the topic changes or the citation history conflicts.
+
+For ordinary model answers, the backend numbers sentences and asks the reviewer to select IDs. The backend resolves the IDs to actual source text. This reduces output length. Timing measurements separate retrieval, generation and review, so we can tell whether a faster reviewer improves the user's overall wait.
+
+## 5.22 When a shorter reviewer response costs accuracy
+
+The sentence-ID experiment in 5.21 passed its simulated tests. On the Mac the same three supported prompts failed at review across all three seeds. A mock checks how the code interprets a response. It cannot predict the response a real model will produce. Part 8.2 restores full passages and exact quotations while keeping deterministic calculations.
+
+To isolate a regression, hold the evaluation questions fixed and change one stage at a time. Separate a rejected draft from an invalid label or quotation. If the first answer has no citation, subsequent pronoun questions may all fail from that one missing reference. Count those downstream effects separately when debugging.

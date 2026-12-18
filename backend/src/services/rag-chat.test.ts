@@ -56,6 +56,13 @@ test("chat retries a styled abstention with the original grounding prompt and fo
   t.mock.method(globalThis, "fetch", async (url: Parameters<typeof fetch>[0], init: RequestInit) => {
     assert.equal(url, "http://127.0.0.1:11434/api/chat");
     const request = JSON.parse(String(init.body));
+    if (request.format.required.includes("evidence")) {
+      const payload = JSON.parse(request.messages[1].content);
+      assert.deepEqual(payload.sources, [{ label: 1, passage: source.passage }]);
+      return Response.json({ done: true, done_reason: "stop", message: { content: JSON.stringify({
+        supported: true, evidence: [{ label: 1, quote: source.passage }],
+      }) } });
+    }
     assert.equal(request.format.type, "object");
     assert.match(request.messages[0].content, /only facts directly supported/);
     assert.match(request.messages[0].content, /A paraphrase can be supported/);
@@ -88,6 +95,13 @@ test("extractive fallback validates the selected span against its own passage", 
   const absent = { status: "insufficient_context", answer: "", citations: [] };
   t.mock.method(globalThis, "fetch", async (_url: Parameters<typeof fetch>[0], init: RequestInit) => {
     const body = JSON.parse(String(init.body));
+    if (body.format.required.includes("evidence")) {
+      const payload = JSON.parse(body.messages[1].content);
+      assert.deepEqual(payload.sources, [{ label: 1, passage: source.passage }]);
+      return Response.json({ done: true, done_reason: "stop", message: { content: JSON.stringify({
+        supported: true, evidence: [{ label: 1, quote: source.passage }],
+      }) } });
+    }
     const extract = body.format.required.includes("span");
     if (extract) {
       assert.equal(body.think, false);

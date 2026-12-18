@@ -1,3 +1,3 @@
-# Current task · Part 7 maintenance
+# Part 8.2 · Validate answer review
 
-Verify the three repairs on the Mac before proceeding to Part 8. Record any partial batches, missing citations, account isolation failures, failed title writes or Next.js restarts. Read [project state](PROJECT_STATE.md) and [acceptance checks](../docs/part7-maintenance.md).
+Compare the same three seeds and ten evidence checks. Re-run the two browser batches in fresh chats. Collect only timing stage codes for remaining failures. See [the repair guide](../docs/part8-2.md).
