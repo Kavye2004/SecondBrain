@@ -21,6 +21,8 @@ export function SemanticSearch({ search, items, scope, visible }: {
   const revision = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const hits = result && "items" in result ? result.items : null;
+  const suggestions = !query && visible
+    ? Array.from(new Set(items.flatMap(item => item.tags))).filter(tag => tag.length <= 60).slice(0, 8) : [];
   const byId = new Map(items.map(item => [item.id, item]));
 
   function edit(value: string) {
@@ -77,6 +79,13 @@ export function SemanticSearch({ search, items, scope, visible }: {
       </div>
       {query && <button type="button" onClick={() => { edit(""); input.current?.focus(); }}>Clear</button>}
     </div>
+    {suggestions.length > 0 && <section className="suggestions">
+      <h2>Topics in your library</h2>
+      <div className="topics">{suggestions.map(tag => <button key={tag} onClick={() => {
+        edit(tag);
+        input.current?.focus();
+      }}>#{tag}</button>)}</div>
+    </section>}
     <ol aria-busy={pending}>
       {hits?.map((hit, index) => {
         const item = byId.get(hit.id);

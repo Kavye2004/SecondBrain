@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "./art";
 import { askSequence, questions } from "./questions";
 import { chatTitle } from "./chat-title";
 import { useTabField } from "./tab-state";
@@ -137,7 +138,7 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
         </button>
         <button className="outline" disabled={!!busy || editing || !!draft.trim()} onClick={() => {
           setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
-        }}>New chat</button>
+        }}><Icon name="plus"/>New chat</button>
       </div>
     </div>
     {editing && id && <form className="historyControls" onSubmit={event => {
@@ -186,15 +187,18 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
     </section>}
     <div hidden={!!history}>
       <div className="chatLog" key={id} ref={log} role="log" aria-label="Conversation">
-        {!turns.length && <p>Ask a question about your notes, links or files. Your questions, answers and cited passages are saved to your account.</p>}
+        {!turns.length && <div className="chatStart">
+          <Icon name="sparkle"/>
+          <p>Ask about your notes, links or files. Questions, answers and cited passages are saved to your account.</p>
+        </div>}
         {turns.map(({ question, result }, index) => <div className="exchange" key={index}>
           <div className="question" dir="auto">{question}</div>
-          <h3>{result.status === "answered" ? "From your library" : "More context needed"}</h3>
+          <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? "From your library" : "More context needed"}</h3>
           <div className="reply" dir="auto">{result.answer}</div>
           {result.citations.map(source => {
             const item = sources.get(source.item_id);
             return <details key={source.label}>
-              <summary><small>{source.source_type === "text" ? "Note" : source.source_type}</small>
+              <summary><small data-type={source.source_type}>{source.source_type === "text" ? "Note" : source.source_type}</small>
                 <strong>[{source.label}] {item?.title || source.title || "Saved item"}</strong>
                 <span aria-hidden="true">+</span></summary>
               <blockquote dir="auto">{source.excerpt}</blockquote>
@@ -226,7 +230,7 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
             }} />
           <div className="savebar"><span>{draft.length} / 1000{questions(draft).length > 1 && " · " + questions(draft).length + " questions"}</span>
             {draft && <button type="button" disabled={!!busy} onClick={() => setDraft("")}>Clear draft</button>}
-            <button className="primary" disabled={!!busy || !draft.trim()}>Ask</button>
+            <button className="primary" disabled={!!busy || !draft.trim()}>Ask<Icon name="send"/></button>
           </div>
         </form>}
     </div>

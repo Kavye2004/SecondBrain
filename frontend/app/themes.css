@@ -1,0 +1,66 @@
+/* Registered palette values interpolate once at the root. Gradients, glows,
+   focus rings and SVG edges all follow the same transition. */
+@property --bg { syntax:"<color>"; inherits:true; initial-value:#0e1019 }
+@property --pane { syntax:"<color>"; inherits:true; initial-value:#131520 }
+@property --raised { syntax:"<color>"; inherits:true; initial-value:#1b1e2e }
+@property --accent { syntax:"<color>"; inherits:true; initial-value:#b6a8ff }
+@property --bright { syntax:"<color>"; inherits:true; initial-value:#9780ff }
+@property --action { syntax:"<color>"; inherits:true; initial-value:#7456d9 }
+@property --deep { syntax:"<color>"; inherits:true; initial-value:#5842b3 }
+@property --second { syntax:"<color>"; inherits:true; initial-value:#73d6c8 }
+@property --ink { syntax:"<color>"; inherits:true; initial-value:#f2f2fc }
+@property --text { syntax:"<color>"; inherits:true; initial-value:#d3d5e3 }
+@property --dim { syntax:"<color>"; inherits:true; initial-value:#a0a5be }
+
+:root,[data-sky=dusk] {
+  --bg:#0e1019; --pane:#131520; --raised:#1b1e2e;
+  --ink:#f2f2fc; --text:#d3d5e3; --dim:#a0a5be;
+  --accent:#b6a8ff; --bright:#9780ff; --action:#7456d9; --deep:#5842b3; --second:#73d6c8;
+}
+:root[data-theme=aurora],[data-sky=aurora] {
+  --bg:#071719; --pane:#0b2022; --raised:#113033;
+  --ink:#ecfff9; --text:#cbe6e1; --dim:#99bbb8;
+  --accent:#70ebc6; --bright:#39d8b0; --action:#087761; --deep:#08605d; --second:#81cbff;
+}
+:root[data-theme=ember],[data-sky=ember] {
+  --bg:#1b1211; --pane:#241917; --raised:#32211d;
+  --ink:#fff4ed; --text:#f0dbce; --dim:#c6a99b;
+  --accent:#ffb77b; --bright:#ff9651; --action:#b4491f; --deep:#913217; --second:#f693a4;
+}
+:root {
+  --line:color-mix(in srgb,var(--text) 10%,transparent);
+  --edge:color-mix(in srgb,var(--text) 18%,transparent);
+  --hover:color-mix(in srgb,var(--text) 6%,transparent);
+  --tint:color-mix(in srgb,var(--bright) 13%,transparent);
+  --soft:color-mix(in srgb,var(--accent) 66%,var(--ink));
+  --selected:color-mix(in srgb,var(--bright) 21%,var(--pane));
+  --rail:color-mix(in srgb,var(--pane) 77%,var(--bg));
+  --header:color-mix(in srgb,var(--rail) 96%,transparent);
+  --glow:color-mix(in srgb,var(--bright) 30%,transparent);
+  --faint:color-mix(in srgb,var(--accent) 16%,transparent);
+  --thread:color-mix(in srgb,var(--accent) 54%,var(--pane));
+  --ring:color-mix(in srgb,var(--accent) 65%,transparent);
+  --elevated:color-mix(in srgb,var(--raised) 65%,var(--pane));
+}
+@media(prefers-reduced-motion:no-preference) {
+  :root:not(:has([data-still=true])) {
+    transition-property:--bg,--pane,--raised,--accent,--bright,--action,--deep,--second,--ink,--text,--dim;
+    transition-duration:.38s;
+    transition-timing-function:ease-out
+  }
+}
+:root[data-theme=aurora] .sky { filter:hue-rotate(-73deg) saturate(1.1) }
+:root[data-theme=ember] .sky { filter:hue-rotate(90deg) saturate(1.23) }
+.themes { display:flex; gap:7px }
+.themes legend { font-size:13px; color:var(--dim); margin-bottom:8px }
+.themes button[data-sky] { flex:1; padding:7px; color:inherit; border:1px solid var(--edge); border-radius:10px; font-size:13px }
+.themes [data-sky]:before {
+  content:""; display:block; height:34px; margin-bottom:5px; border-radius:6px;
+  background:radial-gradient(circle at 69% 39%,#fff6da 3px,transparent 4px),
+    linear-gradient(157deg,transparent 65%,var(--raised) 66%),
+    linear-gradient(23deg,var(--pane) 36%,transparent 37%),
+    linear-gradient(155deg,var(--deep) 12%,var(--bright) 66%,var(--second))
+}
+.themes button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--tint) }
+.themes button:hover { border-color:var(--accent) }
+.panel .themes { width:min(100%,378px); margin:20px auto 0 }

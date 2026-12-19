@@ -1,3 +1,5 @@
+import { ThemePicker } from "./theme-picker";
+import { Sky } from "./sky";
 import { renameItem, capture, chat, library, searchLibrary, signIn, signOut } from "./session";
 import { AccountMenu, Login, Shelf } from "./workspace";
 
@@ -16,11 +18,10 @@ export default async function Home() {
       <section className="panel">
         {brand}
         <Login action={signIn} expired={data.state === "expired"} />
+        <ThemePicker />
       </section>
       <aside className="landscape" aria-hidden="true">
-        <i className="sun" />
-        <i className="ridge far" /><i className="ridge middle" /><i className="ridge near" />
-        <i className="ridge shore" />
+        <Sky />
       </aside>
     </main>;
   }

@@ -56,7 +56,7 @@ export function KnowledgeMap({ chat, items, open }: {
 
   return <section className="brain" aria-label="Brain map">
     <div className="brainHead">
-      <h2>Brain map</h2>
+      <h2>Citation connections</h2>
       <button className="outline" disabled={busy} onClick={() => load(0)}>Refresh map</button>
     </div>
     <p role="status">{busy ? "Loading connections…" : rows.length ?
@@ -69,7 +69,7 @@ export function KnowledgeMap({ chat, items, open }: {
           <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
             {visible.map(([key, count], i) => <path key={key}
               d={`M50 ${hubY} Q50 ${positions[i].y} ${positions[i].x} ${positions[i].y}`}
-              fill="none" stroke="#699683" vectorEffect="non-scaling-stroke" strokeWidth={Math.min(5, 1 + count)} />)}
+              fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth={Math.min(5, 1 + count)} />)}
           </svg>
           <div className="hub" style={{ top: hubY + "%" }}><small>{center.kind}</small><strong>{center.title}</strong></div>
           {visible.map(([key], i) => {
