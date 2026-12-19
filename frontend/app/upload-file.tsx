@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { acceptedFiles, inspectFile, megabyte } from "./file-types";
 
 export function UploadFile({ onSaved, setUploading }: {
-  onSaved: () => void;
+  onSaved: (message: string) => void;
   setUploading: (active: boolean) => void;
 }) {
   const picker = useRef<HTMLInputElement>(null);
@@ -11,12 +11,10 @@ export function UploadFile({ onSaved, setUploading }: {
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<number>();
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const busy = progress !== undefined;
 
   function choose(files?: FileList | null) {
     if (busy) return;
-    setNotice("");
     const selected = files?.[0];
     const problem = files && files.length > 1 ? "Choose one file at a time."
       : selected && inspectFile(selected).error;
@@ -46,9 +44,9 @@ export function UploadFile({ onSaved, setUploading }: {
       }
       setFile(undefined);
       setTitle("");
-      setNotice(request.response?.labelled === false ? "File saved. Retry the title using Rename item." : request.response?.queued ? "File saved. Check its status below." :
+      onSaved(request.response?.labelled === false ? "File saved. Retry the title using Rename item." : request.response?.queued ? "File saved. Processing started." :
         "File saved. Processing could not be confirmed.");
-      onSaved();
+
     };
     setError("");
     setProgress(0);
@@ -85,7 +83,7 @@ export function UploadFile({ onSaved, setUploading }: {
     {busy && <progress aria-label="Upload progress" max={100} value={progress} />}
     <div className="savebar">
       <span role="status" className={error ? "error" : "notice"}>
-        {busy ? (progress === 100 ? "Saving file…" : "Uploading " + progress + "%") : error || notice}
+        {busy ? (progress === 100 ? "Saving file…" : "Uploading " + progress + "%") : error}
       </span>
       <button type="button" className="primary" disabled={!file || busy} onClick={upload}>
         {busy ? "Uploading…" : "Upload file"}

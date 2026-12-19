@@ -201,3 +201,19 @@ Added scope recovery after unanswered references, direct calculation and extract
 ## 19 December 2026 · Part 8.2 candidate
 
 Restored verbatim passage review following the Part 8.1 Mac regression. Added opt-in rejection codes and an end-to-end service test with a simulated reviewer and a different five-question conversation. Kept the original evaluation inputs, direct calculations and citation requirements.
+
+## 2026-12-19 · Part 9 · Responsive frontend
+
+Redesigned sign-in and the authenticated workspace with original local SVG artwork, a desktop rail, mobile navigation, capture and reader dialogs, grid and list preferences, sorting, top tags and dedicated search, conversation and citation views. Updated the frontend book and Mac runbook. No data model, API, paid service or AI changes. Production integration remains unverified.
+
+## 2026-12-19 · Part 9.1 · Explorer
+
+Added a dark file explorer, inline reading pane, shared-tag links and phone navigation. Grid and list remain available. No new dependency, migration, embedding request or model change.
+
+## 2026-12-19 · Part 9.2 · Dusk workspace
+
+Reworked sign-in, Explorer, grid, list, dialogs, search, chat, history and citation view. Added original layered cover art, quiet reading, Quick open, copy, reading estimates, selectable skies, reading fonts and motion controls. Added matching site icons, updated the manifest and disabled the floating Next development badge that overlapped the workspace. No new API, package, database or AI changes. See [Mac checks](../docs/part9-2.md).
+
+## Part 9.3 · Workspace themes
+
+Dusk, Aurora and Ember cover sign-in, navigation, dialogs, reading, search, chat and Brain map. The root restores a validated preference before paint and follows theme changes across tabs. See [Mac verification and proposed routes](../docs/part9-3.md). Routing, APIs and schema remain unchanged.

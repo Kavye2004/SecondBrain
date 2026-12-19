@@ -1,3 +1,3 @@
-# Part 8.2 · Validate answer review
+# Verify all three workspace themes
 
-Compare the same three seeds and ten evidence checks. Re-run the two browser batches in fresh chats. Collect only timing stage codes for remaining failures. See [the repair guide](../docs/part8-2.md).
+Follow [the combined Part 9 checks](../docs/part9-3.md). Check the installed app against real account data, local services and mobile Safari. The demo uses sample data. Commit and merge only after the owner approves the experience. Keep the known recognition follow-up failure on the AI backlog.

@@ -28,6 +28,10 @@
 - 2.7 Conversation identity, titles and history
 - 2.8 From saved answers to a brain map
 - 2.9 Development roots, chat sequencing and titles
+- 2.10 Responsive workspace and private view state
+- 2.11 Explorer and related sources
+- 2.12 Dusk, motion and keyboard navigation
+- 2.13 Persistent themes and shared layouts
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*
@@ -98,4 +102,4 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 
 ---
 
-**Status:** Volumes 01, 03, and 05 are in progress; Volume 07 is complete (see above). Volumes 02, 04, 06, 08–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.
+**Status:** Volumes 01, 02, 03, and 05 are in progress; Volume 07 is complete (see above). Volumes 04, 06, 08–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.

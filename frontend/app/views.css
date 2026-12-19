@@ -1,0 +1,126 @@
+.canvas:not(:has(.desk)) { width:min(92%,1140px); margin:26px auto 72px }
+.canvas:has(> div:not([hidden]) > :is(.semantic,.chatBox)) { max-width:960px }
+.hero { position:relative; isolation:isolate; padding:38px 4%; overflow:hidden; border-radius:20px; margin-bottom:20px; min-height:148px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 44px #08091240 }
+.hero:before { content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 91%,transparent),transparent 70%) }
+.hero .sky { z-index:-2 }
+.hero h1 { font-size:clamp(30px,3.5vw,48px); letter-spacing:-.045em; pointer-events:none }
+.hero div:not(.sky) { color:var(--text); margin-top:5px; pointer-events:none }
+.galleryControls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:22px }
+.galleryControls .filters { flex:1; min-width:0 }
+.galleryControls .topics { order:3; width:100%; margin:0 }
+.galleryControls .icon { width:34px; height:34px }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,288px),1fr)); gap:16px }
+.tile { width:100%; text-align:left; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; background:linear-gradient(140deg,var(--raised),var(--pane)); border:1px solid var(--line); border-radius:16px; padding:20px; overflow-wrap:anywhere }
+.tile:hover { border-color:var(--ring); box-shadow:0 8px 32px #0706156b; transform:translateY(-2px) }
+.meta,.badges { display:flex; align-items:center; gap:8px }
+.meta { font-weight:580; font-size:13px; color:var(--kind) }
+.meta svg { width:32px; height:32px; padding:6px; background:color-mix(in srgb,var(--kind) 11%,transparent); border-radius:9px }
+.tile time { font-size:12px }
+.tile strong,.snippet { grid-column:1/-1; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+.tile strong { font-size:18px; font-weight:610; letter-spacing:-.025em; margin:16px 0 8px; line-height:1.4 }
+.snippet { color:var(--dim); font-size:14px; line-height:1.6; min-height:3.2em; align-self:start }
+.badges { grid-column:1/-1; margin-top:20px; gap:6px; align-self:end; min-width:0 }
+.badges span,.badges b { font-size:12px; font-weight:450; color:var(--dim); max-width:44% }
+.badges span { background:var(--hover) }
+.badges svg { margin-left:auto; color:var(--dim); width:17px }
+.rows .tile { grid-template-columns:114px minmax(0,1fr) auto; gap:12px; margin-bottom:8px; padding:14px; border-radius:12px }
+.rows strong { grid-area:1/2; margin:0; font-size:16px }
+.rows .snippet,.rows .badges { display:none }
+
+.semantic,.chatBox,.brain { border-radius:20px; padding:clamp(16px,2.4vw,30px); background:var(--pane); border:1px solid var(--line); overflow-wrap:anywhere; animation:arrive .26s ease-out }
+.tools,.searchFeedback,.hitHeading,.previewOnly > div:first-child,.chatNav,.chatNav > div,.historyCount,.historyControls,.chatList button,.brainHead,.chatBox h3 { display:flex; align-items:center; gap:10px }
+.tools input,.historyControls input { flex:1 }
+.searchFeedback,.historyCount { justify-content:space-between; font-size:13px; color:var(--dim); margin:12px 0; flex-wrap:wrap }
+.searchFeedback button,.historyCount button { color:var(--accent); font-weight:550 }
+.suggestions { margin-top:26px; padding-top:22px; border-top:1px solid var(--line) }
+.suggestions h2 { font-size:16px; letter-spacing:-.015em }
+.suggestions button { padding:7px 12px }
+.semantic summary,.previewOnly { display:block; padding:20px 0 }
+.semantic .rank { color:var(--dim); width:2ch; font:italic 20px Georgia,serif }
+.semantic .excerpt { display:block; margin-top:10px; color:var(--dim); font-size:14px; line-height:1.65 }
+.semantic article { padding-bottom:20px }
+.semantic details[open] .excerpt { display:none }
+.hitHeading strong { flex:1; min-width:0 }
+:is(.hitHeading,.previewOnly,summary) small { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.055em; padding:5px 9px; color:var(--kind,var(--accent)); background:var(--hover); border-radius:7px }
+
+.chatNav,.brainHead { justify-content:space-between; flex-wrap:wrap }
+.chatNav { padding-bottom:16px; border-bottom:1px solid var(--line) }
+.chatNav h2 { flex:1 1 240px; min-width:0 }
+.chatNav > div { flex-wrap:wrap; gap:7px }
+.chatNav .outline,.brain .outline { padding:9px 13px; font-size:13px }
+.chatNav .outline:last-child { background:var(--tint); color:var(--soft); border-color:transparent }
+.chatLog,.chatList { max-height:clamp(244px,calc(100dvh - 525px),68dvh); overflow:auto; overscroll-behavior:contain }
+.chatStart { text-align:center; max-width:420px; margin:32px auto }
+.chatStart svg { margin:auto; width:46px; height:46px; padding:10px; color:var(--accent); background:var(--tint); border-radius:16px }
+.exchange { padding:22px 8px 12px 0 }
+.question { margin:0 0 20px auto; width:fit-content; max-width:90%; background:linear-gradient(125deg,var(--selected),color-mix(in srgb,var(--bright) 13%,var(--raised))); color:var(--ink); padding:11px 16px; border-radius:16px 16px 3px 16px }
+.chatBox h3 { font-size:14px; font-weight:600; color:var(--accent) }
+.chatBox h3 svg { width:16px; height:16px }
+.reply { font-size:16px; margin:7px 0 12px }
+.exchange > details { background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:0 14px; margin:6px 0 }
+.chatBox summary { padding:10px 0 }
+.exchange > details[open] { padding-bottom:12px }
+.chatBox blockquote { padding:6px 14px; border-left:2px solid var(--bright); margin-bottom:12px }
+.chatBox form:not(.historyControls) { padding:15px; border:1px solid var(--edge); border-radius:16px; margin-top:14px; background:var(--bg) }
+.chatBox form:not(.historyControls):focus-within { border-color:var(--ring); box-shadow:0 0 0 3px var(--faint) }
+.chatBox textarea,.chatBox .nameField { background:none; border:none; padding:0; box-shadow:none }
+.chatBox .nameField { border-bottom:1px solid var(--line); border-radius:0; padding-bottom:12px; margin-bottom:12px }
+.chatBox .savebar { margin-top:10px }
+.chatBox .savebar button:not(.primary) { color:var(--accent) }
+.historyControls { margin:14px 0; flex-wrap:wrap }
+.historyControls .savebar { margin:0 }
+.historyControls input { flex-basis:160px }
+.chatList { padding:4px }
+.chatList button { width:100%; justify-content:space-between; padding:14px; text-align:left; border:1px solid var(--line); border-radius:12px; margin-bottom:10px }
+.chatList button:hover,.brainList button:hover { background:var(--hover) }
+.chatList button[aria-current=true],.directory button[aria-pressed=true] { background:var(--tint); color:var(--soft) }
+.chatList strong,.chatList time { display:block }
+.chatList time { margin-top:3px }
+.chatList button > span:last-child { color:var(--accent); font-size:20px }
+
+.brainLayout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:24px }
+.brain p { font-size:14px; margin:12px 0 18px }
+.brainHead h3 { flex:1 1 180px; font-size:18px; font-weight:600 }
+.brain small { display:block; text-transform:uppercase; font-size:11px; letter-spacing:.1em; font-weight:650; color:var(--soft) }
+.network { position:relative; height:310px; border-radius:16px; margin-bottom:20px; background:radial-gradient(var(--faint) 1px,transparent 1px) center/18px 18px,radial-gradient(ellipse,var(--selected),var(--bg)); border:1px solid var(--line) }
+.network[data-links="0"] { height:125px }
+.network[data-links="1"],.network[data-links="2"] { height:230px }
+.network svg { width:100%; height:100%; position:absolute; color:var(--thread) }
+.network button,.hub { position:absolute; translate:-50% -50%; width:44%; max-width:210px; padding:10px; line-height:1.4; background:var(--raised); border:1px solid var(--thread); color:var(--text); border-radius:14px; font-size:14px; text-align:center; box-shadow:0 4px 13px #0003 }
+.network strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-weight:560 }
+.network button:hover { border-color:var(--accent); transform:scale(1.03) }
+.hub { left:50%; width:58%; background:linear-gradient(150deg,var(--action),var(--deep)); color:white; border-color:var(--accent); box-shadow:0 0 30px var(--glow) }
+.hub small { color:var(--soft) }
+.brainList { max-height:320px; overflow:auto; padding:5px; font-size:14px }
+.brainList button { padding:12px; width:100%; text-align:left; border-radius:10px; margin-bottom:4px }
+.brainList span { display:block; color:var(--dim); font-size:13px }
+.directory { margin-top:10px }
+.brain details div { max-height:280px; overflow:auto; padding:12px }
+@media(max-width:760px) {
+  .canvas:not(:has(.desk)) { margin:16px auto 30px }
+  .hero { border-radius:14px; padding:22px 5%; min-height:110px; margin-bottom:14px }
+  .galleryControls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px }
+  .galleryControls .filters { display:contents }
+  .galleryControls .quick { grid-column:1/-1 }
+  .galleryControls .switcher { grid-column:1/-1; justify-self:end }
+  .galleryControls .topics { grid-column:1/-1 }
+  .filters .quick input { font-size:16px }
+  .cards { gap:12px }
+  .tile { padding:16px }
+  .rows .tile { grid-template-columns:36px minmax(0,1fr) }
+  .rows .meta { font-size:0 }
+  .rows time { display:none }
+  .brainLayout { grid-template-columns:minmax(0,1fr) }
+  .chatNav .outline { padding:8px; font-size:12px }
+  .chatNav > div { gap:5px }
+  .chatBox,.semantic,.brain { padding:12px; border-radius:16px }
+  .semantic .tools { gap:6px }
+  .semantic .primary { padding-inline:12px }
+  .semantic input { padding-inline:8px }
+  .chatLog { max-height:46dvh }
+  .network button,.hub { font-size:12px; padding:8px }
+}
+.popular { display:flex; gap:8px; margin:-9px 0 18px; padding:3px; overflow:auto; scrollbar-width:thin }
+.popular button { flex:none; white-space:nowrap; padding:5px 10px; font-size:13px; border:1px solid var(--line); color:var(--text); border-radius:18px }
+.popular button:hover { background:var(--tint) }
+.popular span { margin-left:4px; color:var(--dim); font-size:12px }

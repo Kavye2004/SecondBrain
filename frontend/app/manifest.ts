@@ -5,18 +5,18 @@ import type { MetadataRoute } from "next";
 // PRD Phase 3 polish, not Phase 0 — see AI_MEMORY/TASK_CONTEXT.md.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Second Brain",
-    short_name: "Second Brain",
+    name: "SecondBrain",
+    short_name: "SecondBrain",
     description: "An AI-powered personal knowledge management system.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#171717",
+    background_color: "#0e1019",
+    theme_color: "#10121d",
     icons: [
       {
-        src: "/favicon.ico",
+        src: "/icon.svg",
         sizes: "any",
-        type: "image/x-icon",
+        type: "image/svg+xml",
       },
     ],
   };

@@ -109,3 +109,53 @@ A lockfile in a parent folder can broaden what the development server watches. S
 In a demo, send two unrelated questions together. Watch the first turn appear while the second is processing. A loop awaits each response so a follow-up can use the saved turn and each answer retains its own citations. A failed request stops the loop. The draft keeps unconfirmed work because network failure can occur after a database write.
 
 Now name a link before extraction finishes. Show that the chosen label survives processing, then reset it to reveal the extracted title. Two fields let the worker and the user update different information independently. Naming happens after capture, so the UI must distinguish a failed title write from a failed save.
+
+## 2.10 Responsive workspace and private view state
+
+A useful way to present the redesign is to follow one note. Open **New item**, type a draft, close the dialog and reopen it. A native HTML dialog controls visibility and keyboard focus. React keeps the composer mounted, so closing it preserves the draft. The existing session-scoped storage hook can also restore text after reload. File bytes stay out of browser storage.
+
+Save the note. The server still checks ownership. The client returns to Library and clears filters so the new entry is visible. The grid and compact list render the same filtered collection. Switching layouts changes CSS and the saved view preference. It does not require another database query. The API already supplies newest-first ordering. Reversing the filtered copy produces oldest-first order without mutating the source array.
+
+Open a card and choose a tag. The reader looks up the selected ID in the latest item list, so a refresh can show a changed title or completed extraction. A tag shortcut resets conflicting filters and applies an exact case-insensitive comparison. Keyword filtering scans loaded fields. Semantic search makes a separate authenticated request for conceptually related text.
+
+On desktop the navigation sits in a side rail. On a phone the same controls move to the bottom. The selected state is exposed through aria-pressed. Keyboard focus has its own outline. A single navigation component avoids conflicting active views.
+
+For a demonstration, switch from a search result to Chat and back. Hidden panels keep in-memory state. After a reload the app requests private results again. Sign out to show that session-specific workspace fields are cleared. A successful interface test still leaves a separate question for evaluation. Does each cited excerpt actually support the answer?
+
+## 2.11 Explorer and related sources
+
+Explorer reuses the same authenticated item list as grid and list. Each folder is a group computed from source type. Collapsing Notes changes the screen without moving files in private storage. The tab remembers a selected ID. The reader resolves it from the current filtered results each time, so a filter cannot expose an excluded item.
+
+Open two notes that share a tag, then one with an unrelated tag. The side panel ranks up to eight other matching items by the number of shared, case-insensitive tags. Each point opens a document. The list below gives the same links with titles and matching tags. A shared topic suggests a reading path. Only the separate Brain map represents evidence cited by chats.
+
+On mobile, selecting a source opens the reader and Files returns to the tree. Switching to grid or list restores the original Part 9 presentation. Titles remain editable, while extracted text is read-only.
+
+## 2.12 Dusk, motion and keyboard navigation
+
+To demonstrate this milestone, open a source, move over the sky, then enter focus mode. The reading surface is the same document in both views. Hiding the artwork and side panels leaves the reader free to concentrate on the original text.
+
+### How a landscape fits into a web app
+
+The Sky component draws stars, an illuminated sky, a lake and progressively darker ridges on two canvases. Midpoint displacement creates the irregular mountain outlines. Each step inserts a point between two existing heights and adds a smaller seeded offset. This yields large peaks and fine detail without storing thousands of SVG elements.
+
+A ResizeObserver requests a fresh painting when the cover changes size. Backing dimensions are capped to limit memory on high-density screens. Moving the pointer changes two CSS variables. The background and foreground translate at different rates, so the scene gains depth without repainting every tree per frame. The veil and meteor use CSS. The operating system can disable animation. The Still setting also disables it in the workspace. All artwork stays behind the controls.
+
+### From shortcut to source
+
+Quick open handles Command-K and Ctrl-K and searches authorized titles and tags already in memory. An input keeps keyboard focus while aria-activedescendant identifies the current option. Default Enter handling is cancelled to avoid reactivating the launcher when the dialog closes. A selection clears filters and resolves an ID against current library data. Semantic search remains a separate server request.
+
+### What the dots mean
+
+A hollow point represents a tag from the open source. It acts as a filter. A filled point opens a related file. Both are actionable buttons and related titles also appear in a list. Unrelated files never acquire edges just to fill a diagram. Brain map uses recorded chat citations. This is a useful distinction to explain during a project presentation.
+
+### What to measure
+
+Check navigation with keyboard only, small screens, long titles, disabled storage, reduced motion and a second account. Test repeated Enter and Escape events as well as appearance. A browser fixture can validate an interaction without proving that a real Supabase session or AI answer is correct.
+
+## 2.13 Persistent themes and shared layouts
+
+Try switching from Dusk to Ember while reading a note. The text stays in place because the picker changes a data attribute on the document. CSS variables translate that one choice into surface, text, action and accent colours. A new component can use those same variables to inherit every palette.
+
+A server cannot see browser local storage. A short script in the head checks the saved name against an allow-list before the first paint. React starts with a stable server snapshot and then reads the document through useSyncExternalStore. A local event informs controls in this document. The browser storage event informs other tabs. Storage failures leave the current selection usable in memory.
+
+For a demo, open two windows and change the theme in one. Then sign out. The colour preference survives because it belongs to this browser, while account content must stay isolated. A future shared Next.js layout can keep these controls mounted as individual pages change. See [the route plan](../docs/part9-3.md).
