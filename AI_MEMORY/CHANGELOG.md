@@ -217,3 +217,7 @@ Reworked sign-in, Explorer, grid, list, dialogs, search, chat, history and citat
 ## Part 9.3 · Workspace themes
 
 Dusk, Aurora and Ember cover sign-in, navigation, dialogs, reading, search, chat and Brain map. The root restores a validated preference before paint and follows theme changes across tabs. See [Mac verification and proposed routes](../docs/part9-3.md). Routing, APIs and schema remain unchanged.
+
+## Part 9.4 · Multipage navigation
+
+Added sign-in, library and item, search, chat and conversation, map and settings routes. Connected search results, citations and map sources to Explorer. Extended session refresh to the new URLs. Kept search and chat state in the shared layout and scoped saved conversation drafts by ID.

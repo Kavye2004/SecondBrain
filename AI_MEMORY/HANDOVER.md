@@ -1,3 +1,3 @@
-# Part 9.3 handover
+# Part 9.4 handover
 
-The Mac transcript confirms develop f78ef36 reached main 503f6f9 before the frontend work. Verify current refs and check the combined Parts 9 through 9.3 locally. Follow [the runbook](../docs/part9-3.md). Keep the 3D graph exploration separate and retain accessible navigation, explicit citation semantics, video and reels, improved transcription, Behaviour Engine expansion and varied grounding tests.
+The Mac log verifies PR #28, develop cb1303f and main 1eced60. Part 9.4 builds on that baseline. Follow [the live runbook](../docs/part9-4.md) before integration. Test direct links with two accounts and inspect mobile Safari. Keep the 3D graph exploration separate and preserve accessible navigation and explicit citation semantics.

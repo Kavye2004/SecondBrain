@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { detail } from "./routes";
+
 import { useTabField } from "./tab-state";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { SearchResult } from "./search-api";
@@ -108,6 +111,7 @@ export function SemanticSearch({ search, items, scope, visible }: {
           }}>
             <summary><span className="hitHeading">{heading}<span aria-hidden="true">+</span></span>{preview}</summary>
             <article>
+              <Link href={detail("filter", item.id)} prefetch={false}>Open in library →</Link>
               {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
               {item.summary && <section className="digest"><h3>AI summary</h3>{item.summary}</section>}
               {item.text || hit.excerpt}

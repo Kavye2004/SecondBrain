@@ -231,3 +231,7 @@ per Section 7 above).
 
 ## 11. Reasons for Architectural Decisions
 Don't duplicate here — every decision with its reasoning belongs in `DECISIONS.md` (fast, chronological log) and, for decisions substantial enough to warrant one, a full standalone record in `adr/` (see `adr/README.md` for which decisions qualify). This file describes *what* the architecture is; `DECISIONS.md` and `adr/` explain *why*.
+
+## Workspace routing · Part 9.4
+
+The root layout owns theme initialization. The signed-in route group owns the library load, shared workspace and persistent panels. Next links and browser history select pages. The proxy refreshes cookies and overwrites the incoming path header. Sign-in validates the destination on the server. Item links resolve only against the authenticated library. Saved chats use the existing owner-scoped messages endpoint. Revalidate the shared layout after capture and title edits. See [routes and live checks](../docs/part9-4.md).

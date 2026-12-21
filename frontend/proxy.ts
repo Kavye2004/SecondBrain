@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookieName, refreshName, renew, sessionCookies } from "./app/web-session";
 
-export const config = { matcher: ["/", "/upload"] };
+export const config = { matcher: ["/", "/upload", "/login", "/library/:path*", "/chat/:path*", "/search", "/brain-map", "/settings"] };
 
 export async function proxy(request: NextRequest) {
+  request.headers.set("x-sb-path", request.nextUrl.pathname);
   const refresh = request.cookies.get(refreshName)?.value;
   request.headers.delete("x-sb-renewal");
   const next = () => {

@@ -10,11 +10,11 @@ type Item = Items[number];
 const groups: Record<string,string> = { text:"Notes", article:"Articles", audio:"Audio", image:"Images", pdf:"PDFs" };
 const date = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 
-export function Explorer({ selected, select, reading, setReading, items, matches, controls, layouts, rename, chooseTag, openComposer }: {
+export function Explorer({ selected, select, reading, back, items, matches, controls, layouts, rename, chooseTag, openComposer }: {
   selected: string;
   select: (id: string) => void;
   reading: boolean;
-  setReading: (value: boolean) => void;
+  back: () => void;
   items: Items;
   matches: Items;
   controls: ReactNode;
@@ -24,18 +24,16 @@ export function Explorer({ selected, select, reading, setReading, items, matches
   openComposer: () => void;
 }) {
   const [focus, setFocus] = useState(false);
-  const current = matches.find(item => item.id === selected) ?? matches[0];
+  const current = reading ? items.find(item => item.id === selected) : matches.find(item => item.id === selected) ?? matches[0];
   const [closed, setClosed] = useState<string[]>([]);
 
   function open(item: Item) {
     setClosed(previous => previous.filter(type => type !== item.type));
     select(item.id);
-    setReading(true);
   }
 
   function filter(tag: string) {
     chooseTag(tag);
-    setReading(false);
     setFocus(false);
   }
 
@@ -68,7 +66,7 @@ export function Explorer({ selected, select, reading, setReading, items, matches
           <div className="cover">
             <Sky/>
             <div className="tabline">
-              <button className="back" onClick={() => { setReading(false); setFocus(false); }}>‹ Files</button>
+              <button className="back" onClick={() => { back(); setFocus(false); }}>‹ Files</button>
               <div className="path"><Icon name={current.type}/>{groups[current.type] || current.type}</div>
               <button className="icon" aria-pressed={focus} title={focus ? "Exit focus mode" : "Focus mode"}
                 aria-label="Focus mode" onClick={() => setFocus(!focus)}><Icon name={focus ? "shrink" : "expand"}/></button>
