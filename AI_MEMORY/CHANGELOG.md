@@ -225,3 +225,7 @@ Added sign-in, library and item, search, chat and conversation, map and settings
 ## Part 10 · Interactive citation map
 
 Replaced the four-neighbour diagram with a bounded force layout, orbit and pan, temporary node placement, zoom, a flat view, expanded mode, directory filters and citation counts. Retained session checks and the existing graph endpoint. Updated the README to describe local AI.
+
+## Part 11 · Related sources
+
+Added a semantic map layer, similarity controls, topic groups and non-destructive duplicate review. Requires migration 0012 for suggestions. See [verification](../docs/part11.md).

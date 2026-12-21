@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test ../tests/search-ui.test.ts ../tests/chat-ui.test.ts ../tests/web-session.test.ts ../tests/theme.test.ts ../tests/routes.test.ts ../tests/constellation.test.ts",
+    "test": "node --import tsx --test ../tests/search-ui.test.ts ../tests/chat-ui.test.ts ../tests/web-session.test.ts ../tests/theme.test.ts ../tests/routes.test.ts ../tests/constellation.test.ts ../tests/relationships.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

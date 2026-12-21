@@ -1,3 +1,3 @@
-# Verify Part 10
+# Verify Part 11
 
-The owner handles Git operations after live checks. Follow [the map guide](../docs/part10.md). Confirm the citation count against saved answers from two chats. Record performance on an older phone and a large library. Keep the identifying-sticker follow-up on the separate grounding backlog.
+The owner runs 0012, checks [Part 11](../docs/part11.md) with real accounts and handles Git. Verify native pgvector, latency with 200 indexed sources, cross-account isolation, duplicate warnings, Safari controls and unchanged citation counts. Keep the identifying-sticker follow-up on the grounding backlog.

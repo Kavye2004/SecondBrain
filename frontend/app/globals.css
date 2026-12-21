@@ -248,5 +248,5 @@ details[open] > summary span[aria-hidden] { transform:rotate(45deg) }
 .preferences p { color:var(--dim); margin:6px 0 24px }
 .preferences h2 { font-weight:650 }
 .preferences fieldset { padding-bottom:12px }
-.canvas a[href^="/library/"] { display:block; width:fit-content; margin-block:10px; color:var(--accent); font-weight:550 }
-.canvas a[href^="/library/"]:hover { text-decoration:underline }
+.canvas a[href^="/library/"]:not(.primary) { display:block; width:fit-content; margin-block:10px; color:var(--accent); font-weight:550 }
+.canvas a[href^="/library/"]:not(.primary):hover { text-decoration:underline }

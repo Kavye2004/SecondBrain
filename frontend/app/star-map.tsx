@@ -70,7 +70,7 @@ export function StarMap({nodes, flat, selected, choose, types, matches}: {
   const labels=new Set<number>();
   const occupied:Offset[]=[];
   const rank=(i:number)=>nodes[i].key===hover ? 5 : nodes[i]===active ? 4 :
-    matches?.has(nodes[i].key) ? 3 : active.edges.has(nodes[i].key) ? 2 : 1;
+    matches?.has(nodes[i].key) ? 3 : (active.edges.has(nodes[i].key) || active.related?.has(nodes[i].key)) ? 2 : 1;
   const order=points.map((_,i)=>i).sort((a,b)=>rank(b)-rank(a)||points[b].z-points[a].z);
   const labelWidth=w<460?108:148;
   for (const i of order) {
@@ -119,10 +119,12 @@ export function StarMap({nodes, flat, selected, choose, types, matches}: {
           {[.23,.39,.45].map(r=><circle key={r} r={Math.min(w,h)*r} strokeOpacity=".1" strokeDasharray={r===.39?"3 8":"none"}/>)}
           <circle r={Math.min(w,h)*.452} strokeOpacity=".22" strokeWidth="4" strokeDasharray="1 14"/>
         </g>}
-        {lines.map(({a,b,weight})=>{
+        {lines.map(({a,b,weight,semantic})=>{
           const start=points[a], end=points[b];
           const lit=nodes[a]===active||nodes[b]===active;
           const path=`M${start.x} ${start.y} L${end.x} ${end.y}`;
+          if (semantic) return <path key={a+"-"+b} d={path} className="similarityLine"
+            strokeWidth={lit ? 2.5 : 1.55} opacity={lit ? 1 : .57}/>;
           return <g key={a+"-"+b} opacity={lit?1:.44}>
             <path d={path} stroke={lit ? (start.x===end.x||start.y===end.y?"var(--second)":"url(#filament)") : "var(--accent)"} strokeOpacity={lit ? .8 : .74}
               strokeWidth={Math.min(3.3,.85+Math.log2(weight)*.65)}/>
@@ -133,7 +135,7 @@ export function StarMap({nodes, flat, selected, choose, types, matches}: {
       {points.map(({x,y,z,scale},i)=>{
         const v=nodes[i], current=v===active, type=types.get(v.key)!;
         const marked=hover===v.key || current;
-        const radius=(current?21:clamp(9+Math.sqrt(v.edges.size)*2.2,10,15))*(flat?1:scale);
+        const radius=(current?21:clamp(9+Math.sqrt(v.edges.size+(v.related?.size??0))*2.2,10,15))*(flat?1:scale);
         return <div key={v.key} data-star={i} data-kind={v.kind} data-current={current}
           className="star" title={v.title} aria-hidden="true"
           onPointerEnter={()=>setHover(v.key)} onPointerLeave={()=>setHover("")}

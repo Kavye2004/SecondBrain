@@ -239,3 +239,7 @@ The root layout owns theme initialization. The signed-in route group owns the li
 ## Part 10 · Graph rendering
 
 KnowledgeMap combines the current library with paginated authenticated citation data. The directory also includes uncited items. constellation.ts chooses a bounded subgraph and calculates coordinates. StarMap projects those points into SVG lines and HTML nodes. The camera changes the projection without re-running the simulation. A flat radial view and ordinary buttons offer alternate navigation. Presentation state stays in memory. No new API or schema.
+
+## Part 11 · Semantic links
+
+On map load or refresh, Fastify sends the authenticated owner ID to source_relationships. PostgreSQL computes a bounded reciprocal neighbour graph. The shared parser validates and strips extra fields at API and frontend boundaries. React intersects pairs with loaded ready items and recomputes groups locally. Suggestions never enter chat evidence or the citation history.

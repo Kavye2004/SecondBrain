@@ -2,6 +2,7 @@
 
 An AI-powered Second Brain that helps organize, retrieve, and interact with knowledge collected from across the web.
 
+See [Part 11](docs/part11.md) for automatic source links, topic groups and duplicate review in Brain Map.
 ---
 
 ## 🚧 Status

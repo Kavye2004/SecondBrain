@@ -34,6 +34,7 @@
 - 2.13 Persistent themes and shared layouts
 - 2.14 Multipage navigation and private deep links
 - 2.15 From saved citations to a 3D map
+- 2.16 Finding related sources without changing the evidence
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*

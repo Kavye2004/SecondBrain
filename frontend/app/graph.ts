@@ -1,5 +1,6 @@
+import type { Suggestion } from "@second-brain/shared/src/relations.mjs";
 export type GraphChat = { id: string; title: string; links: { item_id: string; turns: number }[] };
-export type Vertex = { key: string; id: string; title: string; kind: "Chat" | "Source"; edges: Map<string, number> };
+export type Vertex = { key: string; id: string; title: string; kind: "Chat" | "Source"; edges: Map<string, number>; related?: Map<string, Suggestion> };
 
 export function buildGraph(chats: GraphChat[], items: { id: string; title: string }[]) {
   const titles = new Map(items.map(item => [item.id, item.title]));

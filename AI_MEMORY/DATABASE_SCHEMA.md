@@ -67,3 +67,7 @@ public.citation_graph(uuid, integer) runs with invoker rights for service_role o
 ## 0011 item titles
 
 public.item.custom_title is an optional display override. The worker continues to write title. The service role can update custom_title through the owner-filtered API. No backfill is required. Source rollback can leave the column intact.
+
+## 0012 · source_relationships(uuid)
+
+Read-only stable SQL function, invoker privileges, execute granted to service_role and revoked from public, anon and authenticated. Joins ready owner items to fresh item_search_embedding rows. See [limits and rollback](../docs/part11.md). No new tables or background jobs.

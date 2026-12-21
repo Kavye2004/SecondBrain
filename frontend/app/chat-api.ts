@@ -1,3 +1,4 @@
+import { parseRelations, type Relations } from "@second-brain/shared/src/relations.mjs";
 import type { GraphChat } from "./graph";
 import { chatTitle } from "./chat-title";
 type Citation = { label: number; item_id: string; title: string | null; source_type: string; excerpt: string };
@@ -5,12 +6,14 @@ type Answer = { status: "answered" | "insufficient_context"; answer: string; cit
 export type Turn = { question: string; result: Answer };
 export type Conversation = { id: string; created_at: string; title: string };
 export type ChatRequest =
+  | { kind: "related" }
   | { kind: "graph"; offset: number }
   | { kind: "list"; offset: number; query?: string }
   | { kind: "rename"; id: string; title: string | null }
   | { kind: "open"; id: string; offset: number }
   | { kind: "ask"; id: string | null; question: string };
 export type ChatResponse =
+  | { related: Relations }
   | { graph: GraphChat[] }
   | { sessions: Conversation[] }
   | { turns: Turn[]; customTitle?: string | null }
@@ -38,8 +41,8 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
   const expired = "Session expired. Reload and sign in again.";
   if (!auth) return { error: expired };
   const invalid = { error: "Check the conversation or question and try again." };
-  if (!input || !["graph", "ask", "open", "list", "rename"].includes(input.kind)) return invalid;
-  if (input.kind !== "graph" && input.kind !== "list" && !(input.kind === "ask" && input.id === null) &&
+  if (!input || !["related", "graph", "ask", "open", "list", "rename"].includes(input.kind)) return invalid;
+  if (input.kind !== "related" && input.kind !== "graph" && input.kind !== "list" && !(input.kind === "ask" && input.id === null) &&
       (typeof input.id !== "string" || !uuid.test(input.id))) return invalid;
   if ((input.kind === "graph" || input.kind === "list" || input.kind === "open") && (!Number.isInteger(input.offset) || input.offset < 0 || input.offset > 2147483597)) return invalid;
   const call = (path: string, body?: object, method = body ? "POST" : "GET") => request(auth.api + "/chat/sessions" + path, {
@@ -61,6 +64,16 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
   }
   let id: string | undefined;
   try {
+    if (input.kind === "related") {
+      const response = await call("/graph/related");
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        if (response.status === 401) return { error: expired };
+        return {error: problem?.error?.code === "SEARCH_DISABLED"
+          ? "Semantic search is off." : "Related sources unavailable. Check migration 0012 or retry."};
+      }
+      return {related:parseRelations(await response.json())};
+    }
     if (input.kind === "graph") {
       const response = await call("/graph?offset=" + input.offset);
       if (!response.ok) return { error: response.status === 503 ? "Map unavailable. Check migration 0010." : await problem(response) };
@@ -120,6 +133,7 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
       return { question, result: answer(result) };
     }) };
   } catch {
+    if (input.kind === "related") return {error:"Related sources unavailable. Refresh the map to retry."};
     return { error: "Could not confirm the response. Check saved chats before retrying.", id };
   }
 }

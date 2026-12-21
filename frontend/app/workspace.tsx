@@ -360,7 +360,7 @@ function Workspace({ outlet, items, rename, capture, search, chat, scope }: Shel
           <p>Your theme stays in this browser. Reading font and motion apply to this tab.</p>
           <Preferences font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
         </section></>,
-        map: <KnowledgeMap chat={chat} items={items} open={key => {
+        map: <KnowledgeMap scope={scope} chat={chat} items={items} open={key => {
           if (!canOpenChat.current?.()) return false;
           router.push(detail("chat", key));
           return true;
