@@ -221,3 +221,7 @@ Dusk, Aurora and Ember cover sign-in, navigation, dialogs, reading, search, chat
 ## Part 9.4 · Multipage navigation
 
 Added sign-in, library and item, search, chat and conversation, map and settings routes. Connected search results, citations and map sources to Explorer. Extended session refresh to the new URLs. Kept search and chat state in the shared layout and scoped saved conversation drafts by ID.
+
+## Part 10 · Interactive citation map
+
+Replaced the four-neighbour diagram with a bounded force layout, orbit and pan, temporary node placement, zoom, a flat view, expanded mode, directory filters and citation counts. Retained session checks and the existing graph endpoint. Updated the README to describe local AI.

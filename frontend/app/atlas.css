@@ -1,0 +1,83 @@
+.shelf[data-mode=map] .canvas { width:min(94%,1510px); margin:24px auto 48px }
+section.brain { padding:0; border:0; background:transparent }
+.atlas .brainHead { margin:0 0 20px; gap:14px }
+.atlas h1 { font-size:clamp(26px,3vw,36px); letter-spacing:-.048em }
+.atlas [role=status] { color:var(--dim); font-size:13px; margin-top:4px }
+.atlasActions,.legend,.lookup,.selectedRecord small,.spaceControls { display:flex; align-items:center; gap:8px }
+.atlasActions .switcher button { font-size:13px; padding:6px 13px; border-radius:7px; font-weight:600 }
+.atlasActions .outline[aria-pressed=true],.spaceControls button[aria-pressed=true] { background:var(--tint); color:var(--accent); border-color:var(--ring) }
+.atlasLayout { display:grid; grid-template-columns:minmax(0,1fr) clamp(315px,27vw,400px); gap:18px; --height:clamp(530px,calc(100dvh - 213px),1100px) }
+.skyPanel,.inspector { border-radius:20px; border:1px solid var(--edge); min-width:0; background:var(--pane) }
+.skyPanel { position:relative; overflow:hidden; height:var(--height); background:
+ radial-gradient(ellipse at 45% 45%,color-mix(in srgb,var(--bright) 15%,transparent),transparent 64%),
+ radial-gradient(ellipse at 85% 85%,color-mix(in srgb,var(--second) 9%,transparent),transparent 52%),
+ color-mix(in srgb,var(--bg) 75%,black) }
+.inspector { padding:18px; overflow:auto; max-height:var(--height); scrollbar-gutter:stable }
+.legend { position:absolute; top:0; width:100%; padding:18px 21px; gap:20px; font-size:13px; color:var(--text) }
+.legend span:before { content:""; display:inline-block; margin-right:8px; width:8px; height:8px; background:currentColor; color:var(--accent); border-radius:50%; box-shadow:0 0 9px currentColor }
+.legend span+span:before { color:var(--second) }
+.legend em { margin-left:auto }
+.atlas em { font-style:normal; color:var(--dim); font-size:12px }
+.skyPanel footer { position:absolute; inset:auto 15px 15px 20px; font-size:12px; color:var(--dim); pointer-events:none }
+.universe { position:absolute; inset:48px 0 41px }
+.space { position:absolute; inset:0 0 44px; cursor:grab; user-select:none; touch-action:none; overflow:hidden; outline-offset:-3px }
+.space:active { cursor:grabbing }
+.space>svg { position:absolute; inset:0 }
+.spaceControls { position:absolute; right:16px; bottom:0; border-radius:12px; background:var(--pane); border:1px solid var(--edge); padding:3px; gap:0 }
+.spaceControls button { display:grid; place-items:center; width:34px; height:34px; border-radius:8px; font-size:19px }
+.spaceControls output { text-align:center; min-width:42px; font-size:12px; font-variant-numeric:tabular-nums }
+.spaceControls button:hover { background:var(--tint) }
+.spaceControls svg { width:16px }
+#spaceHelp { position:absolute; bottom:12px; left:20px; color:var(--text); font-size:12px; pointer-events:none }
+.star { --color:var(--accent); position:absolute; width:44px; height:44px; transform:translate(-50%,-50%); display:grid; place-items:center; color:var(--color); cursor:pointer }
+.star[data-kind=Source] { --color:var(--second) }
+.star span { display:grid; place-items:center; border-radius:50%; border:1px solid var(--color);
+ background:radial-gradient(circle at 33% 24%,color-mix(in srgb,var(--color) 70%,white),var(--color) 46%,color-mix(in srgb,var(--color) 64%,black));
+ box-shadow:0 0 6px color-mix(in srgb,currentColor 56%,transparent),0 0 24px color-mix(in srgb,currentColor 44%,transparent) }
+.star span svg { width:65%; height:65%; stroke-width:2; color:#111524 }
+.star[data-current=true] span { outline:1px solid currentColor; outline-offset:6px; box-shadow:0 0 14px currentColor,0 0 58px currentColor }
+.star:hover span { outline:2px solid white; outline-offset:3px }
+.star b { pointer-events:none; position:absolute; translate:-50% -50%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--ink); font-weight:520; text-align:center; text-shadow:0 1px 4px #000,0 0 4px #000,0 0 7px #000 }
+.star[data-current=true] b,.star:hover b { background:var(--pane); border:1px solid var(--thread); color:var(--color); padding:4px 8px; border-radius:8px }
+.signal { stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-dasharray:5 95 }
+@media(prefers-reduced-motion:no-preference) {
+  .signal { animation:travel 4s ease-in-out 2 }
+}
+@keyframes travel { from { stroke-dashoffset:0 } to { stroke-dashoffset:-100 } }
+.lookup :is(input,select) { padding:10px; font-size:13px; border-radius:9px }
+.lookup input { min-width:0; flex:1 }
+.lookup select { min-width:96px; padding-left:8px }
+.atlas summary { cursor:pointer; color:var(--soft); font-size:13px; padding:10px 0 }
+.records { margin-top:4px; border-bottom:1px solid var(--line) }
+.records .directory { max-height:210px; margin:0 }
+.selectedRecord { padding:18px 0; border-bottom:1px solid var(--line) }
+.selectedRecord small { display:flex; color:var(--accent) }
+.selectedRecord h2 { font-size:20px; line-height:1.36; margin:10px 0 16px }
+.selectedRecord .primary { width:100%; min-height:40px }
+.selectedRecord details div { white-space:pre-wrap }
+.inspector h3 { margin:18px 0 6px; font-size:14px; font-weight:600 }
+.inspector h3 span { margin-left:5px; color:var(--dim) }
+.adjacent { padding:0 }
+.adjacent button { display:flex; align-items:center; gap:12px; padding:12px 5px }
+.adjacent button span { color:var(--text); font-size:14px }
+.adjacent em { display:block; margin-top:2px }
+.adjacent svg { color:var(--second); width:17px }
+.adjacent svg:last-child { color:var(--dim); margin-left:auto }
+dialog.mapDialog { width:100vw; height:100dvh; max-width:none; max-height:none; border:none; border-radius:0; padding:20px; background:var(--bg) }
+.mapDialog .atlasLayout { --height:calc(100dvh - 134px) }
+@media(max-width:1060px) { #spaceHelp { display:none } }
+@media(max-width:840px) {
+  .atlasLayout { grid-template-columns:minmax(0,1fr); gap:12px }
+  .skyPanel { height:clamp(375px,58dvh,570px) }
+  .inspector { max-height:none; padding:16px }
+  .legend { padding:13px; font-size:12px; gap:12px }
+  .skyPanel footer { inset:auto 12px 10px; font-size:11px }
+  .universe { inset:37px 0 49px }
+  .lookup input { font-size:16px }
+  .spaceControls { right:10px }
+  .star b { font-size:11px }
+  .shelf[data-mode=map] .canvas { margin:16px auto 80px }
+  .atlas .brainHead { margin-bottom:12px }
+  dialog.mapDialog { padding:12px }
+  .mapDialog .skyPanel { height:70dvh; min-height:385px }
+}

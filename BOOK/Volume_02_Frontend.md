@@ -169,3 +169,13 @@ The URL owns the current page. The shared layout keeps ongoing work mounted. Ses
 A link identifies a record. The signed-in account determines access. Demonstrate this by opening a private item in two browser profiles belonging to different accounts. Explorer must show an unavailable state for the second account. A saved chat link goes through the existing authenticated messages API. The sign-in form accepts only known workspace destinations so an arbitrary return address cannot send someone elsewhere.
 
 After the first successful batch, replacing /chat with the saved conversation address avoids a redundant history entry. Reopening that address reads saved messages. It never repeats the question submission.
+
+## 2.15 From saved citations to a 3D map
+
+Imagine two chats citing the same PDF. One cites it in three answers and the other in one. You get three vertices and two edges with weights 3 and 1. This is a bipartite graph. Each edge joins a chat to a source. A note with no citations has degree zero. If two notes sit close together on the screen, their positions alone tell you nothing about their topics.
+
+The frontend constructs an adjacency map so either endpoint can find its neighbours. It chooses up to 80 vertices for the 3D layout, prioritising direct citations. A spiral distributes the initial points. Springs pull connected vertices together, repulsion separates pairs, and the centre stays pinned. Each of the 72 iterations compares at most 3,160 pairs. The directory remains available beyond that limit.
+
+Orbit changes the camera by rotating each point around two axes. Perspective multiplies its horizontal and vertical coordinates by 3.6 divided by (3.6 minus its rotated depth). Closer points look larger. The browser draws SVG lines and HTML nodes from the resulting screen coordinates. The alternative 2D view places neighbours on a circle and skips the force simulation.
+
+For a presentation, select the PDF and compare the two answer counts. Orbit, reset and switch to 2D. The layout changes while the same citations remain. Then open a saved chat and show the evidence behind one edge.

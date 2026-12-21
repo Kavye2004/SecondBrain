@@ -1,5 +1,7 @@
 # Part 7 · Brain map and grounding checks
 
+For the current interactive 3D and 2D views see [Part 10](part10.md). The original four-link diagram below is historical.
+
 ## Install on development
 
 Stop the development processes before installing. Keep the ZIP beside the script. The installer compares the relevant Part 6 files, including pending changes from earlier milestones, and creates a source backup. It never changes your database. If a checksum differs, compare your edits first. Do not reset the working tree.

@@ -36,7 +36,7 @@ See:
 - **Database:** PostgreSQL + `pgvector` (via Supabase)
 - **Auth & Storage:** Supabase
 - **Background jobs:** BullMQ (Redis-backed)
-- **AI:** Claude/GPT API (chat, tagging, summarization) + Whisper API (transcription) — hosted, not self-hosted
+- **Local AI** — Ollama for embeddings, Qwen for chat and enrichment, whisper.cpp and FFmpeg for audio. The default workflow requires no paid model API key.
 
 See `AI_MEMORY/DECISIONS.md` for the reasoning behind each choice, and `BOOK/Volume_01_Foundation.md` for a plain-language walkthrough.
 
