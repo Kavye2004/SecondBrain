@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { detail } from "./routes";
+
 import { useEffect, useMemo, useState } from "react";
 import { buildGraph, type GraphChat } from "./graph";
 import type { chat as sendChat, library } from "./session";
@@ -86,6 +89,7 @@ export function KnowledgeMap({ chat, items, open }: {
         </div>
         {warning && <p role="alert">Return to Chat to finish your draft, edit or pending request first.</p>}
         {source && <details key={center.key}><summary>Read saved source</summary>
+          <Link href={detail("filter", source.id)} prefetch={false}>Open in library →</Link>
           {source.url && <a href={source.url} target="_blank" rel="noopener noreferrer">Open article ↗</a>}
           <div>{source.text || "No text available."}</div>
         </details>}

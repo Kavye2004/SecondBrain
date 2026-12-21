@@ -32,6 +32,7 @@
 - 2.11 Explorer and related sources
 - 2.12 Dusk, motion and keyboard navigation
 - 2.13 Persistent themes and shared layouts
+- 2.14 Multipage navigation and private deep links
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*

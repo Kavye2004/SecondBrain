@@ -82,6 +82,13 @@ export function Appearance({font,setFont,motion,setMotion}: Settings) {
     <button className="icon" aria-label="Appearance" title="Appearance" popoverTarget="appearance"><Icon name="theme"/></button>
     <div id="appearance" popover="auto">
       <h2>Appearance</h2>
+      <Preferences font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
+    </div>
+  </>;
+}
+
+export function Preferences({font,setFont,motion,setMotion}: Settings) {
+  return <>
       <ThemePicker/>
       <fieldset><legend>Reading font</legend>
         <button aria-pressed={font==="sans"} onClick={()=>setFont("sans")}>Sans</button>
@@ -91,6 +98,5 @@ export function Appearance({font,setFont,motion,setMotion}: Settings) {
         <button aria-pressed={motion==="system"} onClick={()=>setMotion("system")}>System</button>
         <button aria-pressed={motion==="still"} onClick={()=>setMotion("still")}>Still</button>
       </fieldset>
-    </div>
   </>;
 }

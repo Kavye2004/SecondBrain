@@ -1,3 +1,3 @@
-# Verify all three workspace themes
+# Verify the multipage workspace
 
-Follow [the combined Part 9 checks](../docs/part9-3.md). Check the installed app against real account data, local services and mobile Safari. The demo uses sample data. Commit and merge only after the owner approves the experience. Keep the known recognition follow-up failure on the AI backlog.
+Follow [Part 9.4 verification](../docs/part9-4.md). Verify sign-in returns, account isolation, Back and Forward, tab drafts, multi-question chat, search and settings against the configured services. The owner handles Git publication. Keep the known identification follow-up miss on the AI backlog.

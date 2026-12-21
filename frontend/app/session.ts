@@ -1,3 +1,4 @@
+import { destination } from "./routes";
 import { labelCapture, updateTitle, validTitle } from "./item-title";
 import "server-only";
 import { createHash } from "node:crypto";
@@ -34,7 +35,7 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
   } catch {
     return "Could not connect to sign-in. Check your connection and project settings.";
   }
-  redirect("/");
+  redirect(destination(form.get("next")));
 }
 
 export async function signOut() {
@@ -54,7 +55,7 @@ export async function signOut() {
       // Local sign-out must succeed even during a network outage.
     }
   }
-  redirect("/");
+  redirect("/login");
 }
 
 async function account(token: string) {
@@ -136,7 +137,7 @@ export async function renameItem(id: string, title: string | null) {
   "use server";
   const auth = await apiSession();
   if (!auth || !await updateTitle(auth, id, title)) return false;
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return true;
 }
 
@@ -184,7 +185,7 @@ export async function capture(form: FormData): Promise<CaptureResult> {
   } catch {
     return { error: "Could not confirm the save. Refresh the library before retrying." };
   }
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { saved: kind, labelled };
 }
 

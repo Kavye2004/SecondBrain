@@ -159,3 +159,13 @@ Try switching from Dusk to Ember while reading a note. The text stays in place b
 A server cannot see browser local storage. A short script in the head checks the saved name against an allow-list before the first paint. React starts with a stable server snapshot and then reads the document through useSyncExternalStore. A local event informs controls in this document. The browser storage event informs other tabs. Storage failures leave the current selection usable in memory.
 
 For a demo, open two windows and change the theme in one. Then sign out. The colour preference survives because it belongs to this browser, while account content must stay isolated. A future shared Next.js layout can keep these controls mounted as individual pages change. See [the route plan](../docs/part9-3.md).
+
+## 2.14 Multipage navigation and private deep links
+
+Start in Search, open a source and press Back. The address changes twice while the application keeps your query. Next.js maps a page file to a URL. The folder named (workspace) groups pages under a shared layout without adding a URL segment. A folder such as [itemId] represents a changing record identifier.
+
+The URL owns the current page. The shared layout keeps ongoing work mounted. Session storage restores tab preferences and drafts after a reload. Persistent browser storage holds the theme. The authenticated backend owns saved records. This division lets a bookmark open the same record without putting a question or note in the address.
+
+A link identifies a record. The signed-in account determines access. Demonstrate this by opening a private item in two browser profiles belonging to different accounts. Explorer must show an unavailable state for the second account. A saved chat link goes through the existing authenticated messages API. The sign-in form accepts only known workspace destinations so an arbitrary return address cannot send someone elsewhere.
+
+After the first successful batch, replacing /chat with the saved conversation address avoids a redundant history entry. Reopening that address reads saved messages. It never repeats the question submission.

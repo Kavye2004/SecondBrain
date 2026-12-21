@@ -1,5 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { detail } from "./routes";
+
 import { Icon } from "./art";
 import { askSequence, questions } from "./questions";
 import { chatTitle } from "./chat-title";
@@ -10,9 +14,21 @@ import type { ChatRequest, Conversation, Turn } from "./chat-api";
 
 type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
 
-export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObject<((key: string) => boolean) | null>; scope: string; visible: boolean; chat: typeof sendChat; items: Items }) {
-  const [selected, setSelected] = useTabField(scope, "chat", "", 36);
+type PanelProps = {
+  initialId: string;
+  remember: (id:string) => void;
+  jump: RefObject<(() => boolean) | null>;
+  scope: string;
+  visible: boolean;
+  chat: typeof sendChat;
+  items: Items;
+};
+
+export function ChatPanel({ chat, items, scope, visible, jump, initialId, remember }: PanelProps) {
+  const router = useRouter();
+  const [selected, setSelected] = useState(initialId);
   const id = selected || null;
+  const [loaded, setLoaded] = useState(!initialId);
   const restored = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [history, setHistory] = useState<Conversation[] | null>(null);
@@ -24,7 +40,7 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
   const title = chatTitle(turns[0]?.question, custom);
   const [more, setMore] = useState(false);
   const [moreChats, setMoreChats] = useState(false);
-  const [draft, setDraft] = useTabField(scope, "draft");
+  const [draft, setDraft] = useTabField(scope, initialId ? "draft:" + initialId : "draft");
   const [newTitle, setNewTitle] = useTabField(scope, "newChatTitle", "", 80);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -38,13 +54,14 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
     });
   }
 
-  useImperativeHandle(jump, () => (key: string) => {
-    if (lock.current || draft.trim() || editing) return false;
-    restored.current = true;
-    setHistory(null);
-    void run({ kind: "open", id: key, offset: 0 });
-    return true;
-  });
+  useImperativeHandle(jump, () => () => !lock.current && !draft.trim() && !editing);
+
+  // Wait for the full batch so navigation never restarts a partial submission.
+  useEffect(() => {
+    if (initialId || !id || busy || error || draft || editing) return;
+    if (visible) router.replace(detail("chat", id), { scroll: false });
+    else remember(id);
+  }, [initialId, id, busy, error, draft, editing, visible, router, remember]);
 
   async function run(input: ChatRequest) {
     if (lock.current) return;
@@ -99,6 +116,7 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
         setEditing(false);
         setMoreChats(data.sessions.length === 50);
       } else if ("turns" in data && input.kind === "open") {
+        setLoaded(true);
         setSelected(input.id);
         setCustom(data.customTitle ?? null);
         setTurns(input.offset ? [...turns, ...data.turns] : data.turns);
@@ -130,13 +148,14 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
     <div className="chatNav">
       <h2 dir="auto">{history ? "Saved chats" : id ? title : "Ask your library"}</h2>
       <div>
-        {id && !history && !editing && <button type="button" className="outline" disabled={!!busy}
+        {loaded && id && !history && !editing && <button type="button" className="outline" disabled={!!busy}
           onClick={() => { setName(title); setEditing(true); setError(""); }}>Rename</button>}
         <button className="outline" disabled={!!busy || editing} aria-expanded={history !== null}
           onClick={() => history ? setHistory(null) : void run({ kind: "list", query: applied, offset: 0 })}>
           {history ? "Back" : "Saved chats"}
         </button>
-        <button className="outline" disabled={!!busy || editing || !!draft.trim()} onClick={() => {
+        <button className="outline" disabled={!!busy || editing || (loaded && !!draft.trim())} onClick={() => {
+          if (initialId) { router.push("/chat"); return; }
           setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
         }}><Icon name="plus"/>New chat</button>
       </div>
@@ -173,9 +192,13 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
       {draft.trim() && <p>Go back and clear or send your draft before switching chats.</p>}
       {!history.length && <p>{applied ? "No matching chats. Try a shorter phrase." : "Ask a question to start your first chat."}</p>}
       <div className="chatList">
-        {history.map(session => <button key={session.id} disabled={!!busy || !!draft.trim()}
+        {history.map(session => <button key={session.id} disabled={!!busy || (loaded && !!draft.trim())}
           aria-current={session.id === id ? "true" : undefined}
-          onClick={() => void run({ kind: "open", id: session.id, offset: 0 })}>
+          onClick={() => {
+            if (session.id === initialId && !loaded) void run({ kind: "open", id: session.id, offset: 0 });
+            else if (session.id === initialId) setHistory(null);
+            else router.push(detail("chat", session.id));
+          }}>
           <span><strong dir="auto">{session.title}</strong>
             <time dateTime={session.created_at}>{new Date(session.created_at).toLocaleString(undefined,
               { dateStyle: "medium", timeStyle: "short" })}{session.id === id ? " · Current" : ""}</time>
@@ -185,7 +208,9 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
       {moreChats && <button className="outline" disabled={!!busy}
         onClick={() => void run({ kind: "list", query: applied, offset: history.length })}>Load older chats</button>}
     </section>}
-    <div hidden={!!history}>
+    {!loaded && !history && !busy && initialId && <button className="outline"
+      onClick={() => void run({kind:"open", id:initialId, offset:0})}>Retry conversation</button>}
+    <div hidden={!!history || !loaded}>
       <div className="chatLog" key={id} ref={log} role="log" aria-label="Conversation">
         {!turns.length && <div className="chatStart">
           <Icon name="sparkle"/>
@@ -202,6 +227,7 @@ export function ChatPanel({ chat, items, scope, visible, jump }: { jump: RefObje
                 <strong>[{source.label}] {item?.title || source.title || "Saved item"}</strong>
                 <span aria-hidden="true">+</span></summary>
               <blockquote dir="auto">{source.excerpt}</blockquote>
+              {item && <Link href={detail("filter", item.id)} prefetch={false}>Open in library →</Link>}
               {item?.url && <a href={item.url} target="_blank" rel="noopener noreferrer">Open article ↗</a>}
               {item?.text && item.text !== source.excerpt && <details className="original">
                 <summary>Read current saved text</summary>{item.text}

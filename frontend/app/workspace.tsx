@@ -1,11 +1,14 @@
 "use client";
 
 import { forgetWorkspace, useTabField } from "./tab-state";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { createContext, useContext, type ReactNode } from "react";
+import { paths, route, detail, validId, type View } from "./routes";
+import { usePathname, useRouter } from "next/navigation";
 import { useRef, useActionState, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Explorer } from "./explorer";
 import { Icon } from "./art";
-import { QuickOpen, Appearance } from "./workspace-tools";
+import { QuickOpen, Appearance, Preferences } from "./workspace-tools";
 import { Sky } from "./sky";
 import { UploadFile } from "./upload-file";
 import { KnowledgeMap } from "./knowledge-map";
@@ -46,12 +49,15 @@ export function AccountMenu({ profile, signOutAction }: {
           {profile.since && <><dt>Member since</dt><dd>{profile.since}</dd></>}
         </dl>
       </> : <p>Account details unavailable. Refresh to try again.</p>}
+      <Link className="settingsLink" href="/settings" prefetch={false}
+        onClick={() => document.getElementById("accountPanel")?.hidePopover()}>Settings</Link>
       <form action={signOutAction} onSubmit={forgetWorkspace}><button type="submit">Sign out</button></form>
     </div>
   </div>;
 }
 
-export function Login({ action, expired }: {
+export function Login({ action, expired, next }: {
+  next: string;
   action: (previous: string, form: FormData) => Promise<string>;
   expired: boolean;
 }) {
@@ -60,6 +66,7 @@ export function Login({ action, expired }: {
   const [visible, setVisible] = useState(false);
   const [error, submit, pending] = useActionState(action, "");
   return <form action={submit} className="login">
+    <input type="hidden" name="next" value={next}/>
     <h1>Welcome back</h1>
     <p>{expired ? "Your session expired. Sign in again." : "Sign in to your personal library."}</p>
     <label htmlFor="email">Email address</label>
@@ -180,7 +187,14 @@ function ItemName({ item, rename }: { item: Items[number]; rename: typeof rename
   </form>;
 }
 
+// The layout owns long-lived drafts and requests. Each page selects its own content.
+const PageContent = createContext<Partial<Record<View, ReactNode>>>({});
+export function WorkspaceView({view}: {view: View}) {
+  return useContext(PageContent)[view] ?? null;
+}
+
 type ShelfProps = {
+  outlet: ReactNode;
   rename: typeof renameItem;
   scope: string; chat: typeof sendChat; search: typeof searchLibrary; items: Items; capture: typeof saveItem;
 };
@@ -190,10 +204,18 @@ export function Shelf(props: ShelfProps) {
   return mounted ? <Workspace {...props} /> : <section className="shelf" aria-busy="true">Loading library…</section>;
 }
 
-function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) {
-  const [selected, setMode] = useTabField(scope, "mode", "filter");
-  const jump = useRef<((id: string) => boolean) | null>(null);
-  const mode = selected === "map" || selected === "chat" || selected === "search" ? selected : "filter";
+function Workspace({ outlet, items, rename, capture, search, chat, scope }: ShelfProps) {
+  const pathname = usePathname();
+  const {view: mode, id} = route(pathname);
+  const [lastChat, rememberChat] = useTabField(scope, "chat", "", 36);
+  const canOpenChat = useRef<(() => boolean) | null>(null);
+  const file = mode === "filter" ? id : "";
+  const missing = !!file && (!validId(file) || !items.some(entry => entry.id === file));
+  const invalidChat = mode === "chat" && !!id && !validId(id);
+  const currentChat = mode === "chat" && !invalidChat ? id : validId(lastChat) ? lastChat : "";
+  useEffect(() => {
+    if (mode === "chat" && !invalidChat) rememberChat(id);
+  }, [mode, id, invalidChat, rememberChat]);
   const [type, setType] = useTabField(scope, "type", "all");
   const [activeTag, setActiveTag] = useTabField(scope, "tag");
   const [query, setQuery] = useTabField(scope, "filter");
@@ -216,7 +238,6 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
     [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term)));
 
   function clearFilters() {
-    setMode("filter");
     setActiveTag("");
     setType("all");
     setQuery("");
@@ -224,7 +245,6 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
 
   const [layout, setLayout] = useTabField(scope, "layout", "explorer");
   const [source, setSource] = useTabField(scope, "sourceId");
-  const [openPage, setOpenPage] = useState(false);
   const [jumpVersion, setJumpVersion] = useState(0);
   const [font, setFont] = useTabField(scope, "font", "sans");
   const [motion, setMotion] = useTabField(scope, "motion", "system");
@@ -238,9 +258,8 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
   if (sort === "title") matches.sort((a,b) => a.title.localeCompare(b.title));
   if (sort === "oldest") matches.reverse();
 
-  function navigate(view: string) {
-    setMode(view);
-    if (view === "filter") setOpenPage(false);
+  function navigate(view: View) {
+    router.push(paths[view]);
     setMessage("");
     window.scrollTo(0, 0);
   }
@@ -250,7 +269,7 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
     navigate("filter");
   }
 
-  const exploring = layout === "explorer";
+  const exploring = !!file || layout === "explorer";
   const counts = new Map<string,number>();
   if (!exploring && mode === "filter") {
     for (const entry of items) {
@@ -262,15 +281,14 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
   const layouts = <div className="switcher" role="group" aria-label="Library layout">
     {["explorer","grid","list"].map(view =>
       <button className="icon" key={view} title={view} aria-label={view === "explorer" ? "Explorer view" : view === "grid" ? "Grid view" : "List view"}
-        aria-pressed={layout === view} onClick={() => setLayout(view)}><Icon name={view}/></button>)}
+        aria-pressed={(exploring ? "explorer" : layout) === view} onClick={() => { setLayout(view); if (file) navigate("filter"); }}><Icon name={view}/></button>)}
   </div>;
   function jumpToFile(id: string) {
     clearFilters();
     setSource(id);
     setLayout("explorer");
     setJumpVersion(n => n+1);
-    navigate("filter");
-    setOpenPage(true);
+    router.push(detail("filter", id));
   }
   function createItem() {
     setMessage("");
@@ -280,9 +298,9 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
         <div className="filters">
           <div className="quick"><Icon name="search"/>
             <input aria-label="Filter your library" type="search" placeholder="Search your library"
-              value={query} onChange={event => setQuery(event.target.value)} />
+              value={query} onChange={event => { if (file) navigate("filter"); setQuery(event.target.value); }} />
           </div>
-          <select aria-label="Item type" value={type} onChange={event => setType(event.target.value)}>
+          <select aria-label="Item type" value={type} onChange={event => { if (file) navigate("filter"); setType(event.target.value); }}>
             <option value="all">All types</option>
             {Array.from(new Set(items.map(entry => entry.type))).sort().map(value =>
               <option key={value} value={value}>{typeLabel(value)}</option>)}
@@ -301,9 +319,11 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
     <aside className="rail">
       <nav aria-label="Workspace">
         {Object.entries(views).map(([key, label]) =>
-          <button key={key} title={label} aria-label={label} aria-pressed={mode === key} onClick={() => navigate(key)}>
+          <Link key={key} title={label} aria-label={label} prefetch={false}
+            href={key === "chat" ? detail("chat", currentChat) : paths[key as View]}
+            aria-current={mode === key ? "page" : undefined} onClick={() => setMessage("")}>
             <Icon name={key}/><span>{label}</span>
-          </button>)}
+          </Link>)}
       </nav>
     </aside>
     <div className="bar">
@@ -331,21 +351,25 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
       }} />
     </dialog>
     <div className="canvas">
-      {(!exploring || mode !== "filter") && <div key={mode} className="hero">
-        <Sky/>
-        <h1>{views[mode]}</h1>
-        {mode === "filter" && <div>{items.length} saved {items.length === 1 ? "item" : "items"}</div>}
-      </div>}
       <div role="status" className="notice">{message}</div>
-      <div hidden={mode !== "search"}><SemanticSearch scope={scope} visible={mode === "search"} search={search} items={items} /></div>
-      <div hidden={mode !== "chat"}><ChatPanel jump={jump} scope={scope} visible={mode === "chat"} chat={chat} items={items} /></div>
-      {mode === "map" && <KnowledgeMap chat={chat} items={items} open={id => {
-        if (!jump.current?.(id)) return false;
-        navigate("chat");
-        return true;
-      }} />}
-      {mode === "filter" && <>
-        {exploring ? <Explorer key={jumpVersion} selected={source} select={setSource} reading={openPage} setReading={setOpenPage} items={items} matches={matches} controls={controls} layouts={layouts} openComposer={createItem}
+      <PageContent.Provider value={{
+        search: <Heading title={views.search}/>,
+        chat: invalidChat ? <Unavailable href="/chat"/> : <Heading title={views.chat}/>,
+        settings: <><Heading title="Settings"/><section className="preferences">
+          <h2>Appearance</h2>
+          <p>Your theme stays in this browser. Reading font and motion apply to this tab.</p>
+          <Preferences font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
+        </section></>,
+        map: <><Heading title={views.map}/><KnowledgeMap chat={chat} items={items} open={key => {
+          if (!canOpenChat.current?.()) return false;
+          router.push(detail("chat", key));
+          return true;
+        }}/></>,
+        filter: missing ? <Unavailable href="/library"/> : <>
+        {!exploring && <Heading title={views.filter} count={items.length}/>}
+        {exploring ? <Explorer key={jumpVersion} selected={file || source}
+          select={key => { setSource(key); router.push(detail("filter", key)); }}
+          reading={!!file} back={() => navigate("filter")} items={items} matches={matches} controls={controls} layouts={layouts} openComposer={createItem}
           chooseTag={chooseTag} rename={entry => <ItemName item={entry} rename={rename}/>}/> : <>
         <div className="galleryControls">{controls}{layouts}</div>
         {counts.size > 0 && !activeTag && <div className="popular" role="group" aria-label="Top tags">
@@ -374,6 +398,7 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
             <button className="icon" aria-label="Close" onClick={() => reader.current?.close()}><Icon name="close"/></button>
           </div>
           {item && <article>
+            <Link href={detail("filter", item.id)} prefetch={false}>Open in Explorer →</Link>
             <ItemName item={item} rename={rename} />
             {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
             {item.summary && <section className="digest">
@@ -391,9 +416,26 @@ function Workspace({ items, rename, capture, search, chat, scope }: ShelfProps) 
           </article>}
         </dialog>
         </>}
-      </>}
+        </>,
+      }}>{outlet}</PageContent.Provider>
+      <div hidden={mode !== "search"}><SemanticSearch scope={scope} visible={mode === "search"} search={search} items={items} /></div>
+      <div hidden={mode !== "chat" || invalidChat}>
+        <ChatPanel key={currentChat} initialId={currentChat} remember={rememberChat}
+          jump={canOpenChat} scope={scope} visible={mode === "chat" && !invalidChat} chat={chat} items={items} />
+      </div>
     </div>
   </section>;
+}
+
+function Heading({title,count}: {title:string; count?:number}) {
+  return <div className="hero"><Sky/><h1>{title}</h1>
+    {count !== undefined && <div>{count} saved {count === 1 ? "item" : "items"}</div>}
+  </div>;
+}
+
+function Unavailable({href}: {href:string}) {
+  return <section className="empty"><h1>{href === "/chat" ? "Conversation" : "Item"} unavailable</h1>
+    <Link className="outline" href={href}>Back to {href.slice(1)}</Link></section>;
 }
 
 function typeLabel(type: string) {
