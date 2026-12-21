@@ -2,6 +2,7 @@
 @import "./themes.css";
 @import "./explorer.css";
 @import "./views.css";
+@import "./atlas.css";
 
 :root {
   color-scheme:dark;

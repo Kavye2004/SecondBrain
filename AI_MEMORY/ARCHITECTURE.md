@@ -235,3 +235,7 @@ Don't duplicate here — every decision with its reasoning belongs in `DECISIONS
 ## Workspace routing · Part 9.4
 
 The root layout owns theme initialization. The signed-in route group owns the library load, shared workspace and persistent panels. Next links and browser history select pages. The proxy refreshes cookies and overwrites the incoming path header. Sign-in validates the destination on the server. Item links resolve only against the authenticated library. Saved chats use the existing owner-scoped messages endpoint. Revalidate the shared layout after capture and title edits. See [routes and live checks](../docs/part9-4.md).
+
+## Part 10 · Graph rendering
+
+KnowledgeMap combines the current library with paginated authenticated citation data. The directory also includes uncited items. constellation.ts chooses a bounded subgraph and calculates coordinates. StarMap projects those points into SVG lines and HTML nodes. The camera changes the projection without re-running the simulation. A flat radial view and ordinary buttons offer alternate navigation. Presentation state stays in memory. No new API or schema.

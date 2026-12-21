@@ -1,3 +1,3 @@
-# Verify the multipage workspace
+# Verify Part 10
 
-Follow [Part 9.4 verification](../docs/part9-4.md). Verify sign-in returns, account isolation, Back and Forward, tab drafts, multi-question chat, search and settings against the configured services. The owner handles Git publication. Keep the known identification follow-up miss on the AI backlog.
+The owner handles Git operations after live checks. Follow [the map guide](../docs/part10.md). Confirm the citation count against saved answers from two chats. Record performance on an older phone and a large library. Keep the identifying-sticker follow-up on the separate grounding backlog.
