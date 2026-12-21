@@ -179,3 +179,13 @@ The frontend constructs an adjacency map so either endpoint can find its neighbo
 Orbit changes the camera by rotating each point around two axes. Perspective multiplies its horizontal and vertical coordinates by 3.6 divided by (3.6 minus its rotated depth). Closer points look larger. The browser draws SVG lines and HTML nodes from the resulting screen coordinates. The alternative 2D view places neighbours on a circle and skips the force simulation.
 
 For a presentation, select the PDF and compare the two answer counts. Orbit, reset and switch to 2D. The layout changes while the same citations remain. Then open a saved chat and show the evidence behind one edge.
+
+## 2.16 Finding related sources without changing the evidence
+
+Imagine a PDF on volcanic eruptions, a note about lava and a photo of a geology diagram. A chat might cite only the PDF. The map can still suggest the note through its indexed text, and the photo through OCR. A citation answers “what did this answer use?” A suggestion answers “what else might I read?”
+
+Each source has a vector representing a short portion of its text. PostgreSQL compares two directions using cosine similarity. For example, a distance of 0.18 gives a similarity of 0.82. That pair clears Balanced and disappears on Strict. A score of 0.82 does not mean an 82% chance of truth. Requiring both sources to rank one another highly limits the links a general introduction can attract.
+
+React keeps citation counts and suggested neighbours in separate maps. Starting from an unseen source, it follows suggested links until no new source is reachable. This connected component is a topic group. If A links to B and B to C, all three can appear together without a direct A–C match. Hiding B–C can split the group. The saved evidence stays intact.
+
+For a demo, switch from Citations to Related, inspect one link, then change the threshold. Explain why two documents with the same introduction can score highly despite different conclusions.

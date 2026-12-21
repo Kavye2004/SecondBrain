@@ -7,12 +7,16 @@ import Link from "next/link";
 import { detail } from "./routes";
 
 import { useEffect, useMemo, useState, useRef, useSyncExternalStore } from "react";
-import { buildGraph, type GraphChat } from "./graph";
+import type {GraphChat} from "./graph";
+import type {Relations} from "@second-brain/shared/src/relations.mjs";
+import {buildLayers, strongest, type Layer} from "./relationships";
+import {RelatedList, Groups} from "./relation-panel";
 import type { chat as sendChat, library } from "./session";
 
 type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
 
-export function KnowledgeMap({ chat, items, open }: {
+export function KnowledgeMap({ chat, items, open, scope }: {
+  scope:string;
   chat: typeof sendChat; items: Items; open: (id: string) => boolean;
 }) {
   const [rows, setRows] = useState<GraphChat[]>([]);
@@ -25,7 +29,7 @@ export function KnowledgeMap({ chat, items, open }: {
   const [warning, setWarning] = useState(false);
   useEffect(() => {
     let active = true;
-    chat({ kind: "graph", offset: page.offset }).then(data => {
+    chat({ kind: "graph", offset: page.offset },scope).then(data => {
       if (!active) return;
       if ("graph" in data) {
         setRows(previous => Array.from(new Map([...(page.offset ? previous : []), ...data.graph]
@@ -35,27 +39,43 @@ export function KnowledgeMap({ chat, items, open }: {
     }).catch(() => { if (active) setError("Could not load the map."); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [chat, page]);
+  }, [chat, page, scope]);
 
   function load(offset: number) {
     setWarning(false);
     setBusy(true);
     setError("");
     setPage({ offset });
+    if (!offset) {
+      setRelations(null);
+      setIssue("");
+      refreshRelations(n=>n+1);
+    }
   }
   function choose(key: string) {
     setSelection(key);
     setWarning(false);
   }
 
-  const graph = useMemo(()=>{
-    const result=buildGraph(rows,items);
-    for (const item of items) {
-      const key="Source"+item.id;
-      if (!result.has(key)) result.set(key,{key,id:item.id,title:item.title,kind:"Source",edges:new Map()});
-    }
-    return result;
-  },[rows,items]);
+  const [layer,setLayer]=useState<Layer>("All");
+  const [threshold,setThreshold]=useState(.75);
+  const [hidden,setHidden]=useState<Set<string>>(()=>new Set());
+  const [relations,setRelations]=useState<Relations|null>(null);
+  const [issue,setIssue]=useState("");
+  const [revision,refreshRelations]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    chat({kind:"related"},scope).then(data=>{
+      if (!active) return;
+      if ("related" in data) setRelations(data.related);
+      else setIssue("error" in data?data.error:"Related sources unavailable.");
+    }).catch(()=>{if(active) setIssue("Related sources unavailable.");});
+    return ()=>{active=false;};
+  },[chat,scope,revision]);
+  const currentLayer=relations?layer:"Citations";
+  const data=useMemo(()=>buildLayers(rows,items,relations?.links??[],currentLayer,threshold,hidden),
+    [rows,items,relations,currentLayer,threshold,hidden]);
+  const {graph,groups,links}=data;
   const types=useMemo(()=>new Map<string,string>([
     ...items.map(v=>["Source"+v.id,v.type] as const),
     ...rows.map(v=>["Chat"+v.id,"chat"] as const),
@@ -77,7 +97,7 @@ export function KnowledgeMap({ chat, items, open }: {
   const term=query.trim().toLowerCase();
   const matches=all.filter(v=>(filter==="all"||types.get(v.key)===filter)&&v.title.toLowerCase().includes(term));
   const highlight=term||filter!=="all" ? new Set(matches.map(v=>v.key)) : null;
-  const primary=all.reduce((best,v)=>v.kind==="Chat" && v.edges.size>best.edges.size?v:best,all[0]);
+  const primary=strongest(graph,currentLayer);
   const center=graph.get(selection)??primary;
   const source=center?.kind==="Source" && items.find(item=>item.id===center.id);
   const edges=[...(center?.edges??[])].sort((a,b)=>b[1]-a[1]);
@@ -86,7 +106,7 @@ export function KnowledgeMap({ chat, items, open }: {
   const anchor=String((flat||focus||!overview.includes(center)?center?.key:defaultKey)??"");
   const nodes=useMemo(()=>anchor===defaultKey&&!flat&&!focus?overview:neighborhood(graph,anchor,focus,flat),
     [anchor,defaultKey,flat,focus,overview,graph]);
-  const count=rows.reduce((n,row)=>n+(graph.get("Chat"+row.id)?.edges.size??0),0);
+  const count=rows.reduce((n,row)=>n+row.links.filter(l=>types.has("Source"+l.item_id)).length,0);
   const controls=<div className="atlasActions">
     <div className="switcher">{(["3D","2D"] as const).map(value=>
       <button key={value} aria-pressed={flat===(value==="2D")} onClick={()=>setMode(value)}>{value}</button>)}</div>
@@ -102,13 +122,31 @@ export function KnowledgeMap({ chat, items, open }: {
       </div>
       {controls}
     </div>
+    <div className="layerBar">
+      <div className="switcher" role="group" aria-label="Map layers">
+        {(["All","Citations","Related"] as const).map(value=><button key={value}
+          aria-pressed={value===currentLayer} disabled={!relations&&value!=="Citations"}
+          onClick={()=>{setLayer(value);setWarning(false);setFilter("all");setQuery("");}}>{value}</button>)}
+      </div>
+      {issue?<span role="status">{issue} <button onClick={()=>load(0)}>Retry</button></span>:
+        !relations?<span>Checking indexed sources…</span>:currentLayer!=="Citations"&&<>
+        <select aria-label="Minimum similarity" value={threshold} onChange={e=>setThreshold(Number(e.target.value))}>
+          <option value="0.65">Broad · 0.65</option><option value="0.75">Balanced · 0.75</option><option value="0.85">Strict · 0.85</option>
+        </select>
+        <span>{links.length} suggestions · {relations.limited?"Latest ":""}{relations.indexed} indexed</span>
+        {!!hidden.size&&<button onClick={()=>setHidden(new Set())}>Restore hidden ({hidden.size})</button>}
+      </>}
+    </div>
     {error && <p role="alert">{error} <button disabled={busy} onClick={()=>load(page.offset)}>Retry</button></p>}
     {center ? <div className="atlasLayout">
       <div className="skyPanel">
         <div className="legend"><span>Chat</span><span>Source</span><em>{nodes.length} of {all.length} nodes</em></div>
         <StarMap key={anchor+flat+focus} nodes={nodes} flat={flat} selected={center.key}
           choose={choose} types={types} matches={highlight}/>
-        <footer>Lines show citations. Thicker lines mean more answers cited that source.</footer>
+        <footer className="edgeLegend">
+          {currentLayer!=="Related"&&<span>Recorded citation</span>}
+          {currentLayer!=="Citations"&&<span className="suggested">Suggested similarity</span>}
+        </footer>
       </div>
       <aside className="inspector" aria-label="Selected node">
         <div className="lookup">
@@ -127,6 +165,7 @@ export function KnowledgeMap({ chat, items, open }: {
             </button>
           </li>)}</ul>
         </details>
+        {groups.length>0&&<Groups data={data} choose={choose}/>}
         <div className="selectedRecord" aria-live="polite">
           <small><Icon name={types.get(center.key)!}/>{labels[types.get(center.key)!]}</small>
           <h2 dir="auto">{center.title}</h2>
@@ -141,13 +180,17 @@ export function KnowledgeMap({ chat, items, open }: {
           }}>Open chat <Icon name="arrow"/></button>}
           {warning&&<p role="alert">Return to Chat to finish your draft, edit or pending request first.</p>}
         </div>
+        {source&&currentLayer!=="Citations"&&<RelatedList node={center} graph={graph} choose={choose}
+          hide={key=>setHidden(prev=>new Set(prev).add(key))}/>}
+        {currentLayer!=="Related"&&<>
         <h3>{source?"Cited by":"Sources cited"} <span>{edges.length}</span></h3>
         {!edges.length && <p>No citations in the loaded conversations.</p>}
         <ul className="brainList adjacent">{edges.map(([key,n])=><li key={key}>
           <button onClick={()=>choose(key)}><Icon name={types.get(key)!}/><span>{graph.get(key)!.title}
             <em>{n} {n===1?"answer":"answers"}</em></span><Icon name="chevron"/></button>
         </li>)}</ul>
-        {more&&!error&&<button className="outline" disabled={busy} onClick={()=>load(page.offset+50)}>Load older chats</button>}
+        </>}
+        {more&&!error&&currentLayer!=="Related"&&<button className="outline" disabled={busy} onClick={()=>load(page.offset+50)}>Load older chats</button>}
       </aside>
     </div>:!busy&&!error&&<p>Save a source or start a chat to build your map.</p>}
   </div>;

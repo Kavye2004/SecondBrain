@@ -81,3 +81,38 @@ dialog.mapDialog { width:100vw; height:100dvh; max-width:none; max-height:none; 
   dialog.mapDialog { padding:12px }
   .mapDialog .skyPanel { height:70dvh; min-height:385px }
 }
+
+/* Suggestions are dashed and independent of the recorded citation count. */
+.atlas { --suggestion:#f5c47a }
+[data-theme=ember] .atlas { --suggestion:#91e3eb }
+.layerBar,.edgeLegend,.edgeLegend span,.relationRow { display:flex; align-items:center }
+.layerBar { flex-wrap:wrap; gap:12px; margin-bottom:14px; font-size:13px; color:var(--dim) }
+.layerBar select { padding:8px 10px; font-size:13px; border-radius:10px }
+.layerBar .switcher button { padding:6px 14px; font-weight:550; border-radius:7px }
+.layerBar button:not(.switcher button) { color:var(--accent); text-decoration:underline }
+.similarityLine { stroke:var(--suggestion); stroke-dasharray:5 6; stroke-linecap:round; fill:none }
+.edgeLegend { gap:18px; flex-wrap:wrap }
+.edgeLegend span { gap:8px }
+.edgeLegend span:before { content:""; width:21px; border-top:2px solid var(--accent) }
+.edgeLegend .suggested:before { border-top:2px dashed var(--suggestion) }
+.atlas .atlasLayout { --height:clamp(530px,calc(100dvh - 264px),1100px) }
+.mapDialog .atlas .atlasLayout { --height:calc(100dvh - 191px) }
+.groups>details,.relatedList { border-bottom:1px solid var(--line) }
+.groups details[open] { max-height:245px; overflow:auto }
+.groups details details,.groups .pair { padding:0 7px 7px 12px; border-left:2px solid var(--edge) }
+.groups button,.relationRow button:first-child { flex:1; min-width:0; text-align:left; font-size:14px; padding:8px; border-radius:9px; width:100%; overflow-wrap:anywhere }
+.groups button:hover,.relationRow button:first-child:hover { background:var(--hover) }
+.groups .pair { margin:6px 0 12px }
+.relationRow strong,.relationRow em { display:block; font-weight:500 }
+.relationRow em,.groups .pair em { color:var(--suggestion) }
+.groups p,.relatedList p { font-size:12px }
+.inspector .selectedRecord a.primary { display:flex; text-decoration:none; color:white; justify-content:center; align-items:center; gap:6px }
+@media(max-width:680px) {
+  .layerBar { gap:7px }
+  .layerBar .switcher { width:100% }
+  .layerBar .switcher button { flex:1; padding-inline:7px }
+  .layerBar span { font-size:12px }
+  .edgeLegend { gap:6px 11px }
+  .edgeLegend span { gap:5px }
+  .edgeLegend span:before { width:13px }
+}

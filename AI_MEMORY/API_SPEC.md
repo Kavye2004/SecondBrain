@@ -156,3 +156,7 @@ PATCH /items/:id/title accepts a bearer token and JSON with only title, a single
 ## Part 8
 
 Existing chat endpoints and response formats are unchanged. Proposed model answers and fallback spans receive a local evidence review. Insufficient support returns insufficient_context with no citations. A reviewer transport failure uses the existing unavailable response. No additional client request or API key is required.
+
+## Part 11 · GET /chat/sessions/graph/related
+
+Authenticated, no query parameters, no-store. The verified user ID is the sole owner input. Returns {indexed, limited, links} with up to 200 indexed sources and 400 undirected links. Each link contains ordered UUIDs a and b, numeric cosine score and boolean same for exact extracted text equality. No vectors or source bodies. Disabled semantic search or failed lookup returns 503. The existing graph route remains independent.

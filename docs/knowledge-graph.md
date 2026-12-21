@@ -81,3 +81,7 @@ git status --short --branch
 ```
 
 If the ancestry check fails, inspect the PR and merge method before drawing conclusions.
+
+## Part 11 update
+
+The earlier citation rules apply to solid lines. Dashed links now represent suggested source similarity. Layout distance alone conveys no relationship. The Related layer excludes chats. Topic groups use suggested links only. See [setup and verification](part11.md).

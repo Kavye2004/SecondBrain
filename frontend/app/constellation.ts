@@ -13,7 +13,9 @@ export function neighborhood(graph: Map<string,Vertex>, root: string, local: boo
   const max = flat ? 13 : limit;
   const chosen = new Set([first]);
   function include(node: Vertex) {
-    for (const [key] of [...node.edges].sort((a,b) => b[1]-a[1])) {
+    const related=[...(node.related ?? [])].sort((a,b)=>b[1].score-a[1].score);
+    const citations=[...node.edges].sort((a,b)=>b[1]-a[1]);
+    for (const [key] of [...related,...citations]) {
       if (chosen.size >= max) break;
       const target = graph.get(key);
       if (target) chosen.add(target);
@@ -27,7 +29,7 @@ export function neighborhood(graph: Map<string,Vertex>, root: string, local: boo
     }
     for (const node of graph.values()) {
       if (chosen.size >= max) break;
-      if (node.edges.size) { chosen.add(node); include(node); }
+      if (node.edges.size || node.related?.size) { chosen.add(node); include(node); }
     }
   }
   // A library with no citations can still be explored, without inventing links.
@@ -42,8 +44,12 @@ export function neighborhood(graph: Map<string,Vertex>, root: string, local: boo
 
 export function connections(nodes: Vertex[]) {
   const indices = new Map(nodes.map((v,i) => [v.key,i]));
-  const lines: {a:number; b:number; weight:number}[] = [];
+  const lines: {a:number; b:number; weight:number; semantic?:boolean}[] = [];
   nodes.forEach((node,a) => {
+    for (const key of node.related?.keys() ?? []) {
+      const b=indices.get(key);
+      if (b !== undefined && b > a) lines.push({a,b,weight:1,semantic:true});
+    }
     for (const [key,weight] of node.edges) {
       const b = indices.get(key);
       if (b !== undefined && b > a) lines.push({a,b,weight});
