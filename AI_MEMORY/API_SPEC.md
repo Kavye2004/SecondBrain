@@ -174,3 +174,7 @@ Opt-in authenticated GET /account/profile returns {profile} or {profile:null}. P
 POST /internal/check handles server-only challenge creation, attempts and consumption. Protected Fastify requests in account mode require a web_login record for the verified session. See [Mac checks](../docs/account-checks.md).
 
 The internal password operation approves only a confirmed Supabase owner with a password authentication claim. The remaining code purposes are signup and reset. Old login-code URLs redirect to login.
+
+## 12.1B · Google
+
+POST /internal/google is a loopback-only account bridge with the existing shared secret. Start returns a raw nonce for the Next server. Finish consumes that nonce and exchanges a Google credential for a checked Supabase session. Never log either body. See [setup and verification](../docs/google-signin.md).

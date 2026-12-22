@@ -43,3 +43,7 @@ Library, Semantic search, Chat and Brain map now use dedicated views. Explorer o
 - [ ] Update API and schema notes, the frontend book and the Mac setup guide with an owner-run migration, rollback plan and provider test matrix.
 
 Reference guides — [Supabase social sign-in](https://supabase.com/docs/guides/auth/social-sign-in), [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [user profiles](https://supabase.com/docs/guides/auth/managing-user-data).
+
+## 12.1B · Google
+
+Google button, optional One Tap, new profile setup and Google avatar fallback are implemented behind configuration. Live provider tests, identity linking and isolation checks remain pending. See [setup and verification](../docs/google-signin.md).

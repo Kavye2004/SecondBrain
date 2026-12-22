@@ -1,5 +1,6 @@
 "use client";
 
+import { GoogleButton } from "./google-button";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { forgetWorkspace } from "./tab-state";
@@ -31,12 +32,13 @@ function Password({ name, label, login }: { name: string; label: string; login?:
   </>;
 }
 
-export function AccountForm({ mode, next, expired, reset, confirmed, enabled }: {
+export function AccountForm({ google, suggestedName, mode, next, expired, reset, confirmed, enabled }: {
+  google: {client: string; hasFlow: boolean; prompt: boolean} | null; suggestedName?: string;
   mode: Mode; next: string; expired: boolean; reset: boolean; confirmed: boolean; enabled: boolean;
 }) {
   useEffect(() => { if (mode !== "complete") forgetWorkspace(); }, [mode]);
   const [error, submit, pending] = useActionState(submitAccount, "");
-  const [fields, setFields] = useState<Record<string,string>>({});
+  const [fields, setFields] = useState<Record<string,string>>({ first_name: suggestedName?.slice(0, 60) ?? "" });
   function bind(name: string) {
     return { name, id: name, value: fields[name] ?? "",
       onChange: (e: React.ChangeEvent<HTMLInputElement>) => setFields({ ...fields, [name]: e.target.value }) };
@@ -83,6 +85,7 @@ export function AccountForm({ mode, next, expired, reset, confirmed, enabled }: 
       {error && <div role="alert">{error}</div>}
       <button className="primary" disabled={pending}>{pending ? "Please wait…" : action}<span aria-hidden="true">→</span></button>
     </form>
+    {google && <GoogleButton {...google} next={next} />}
     {enabled && <div className="accountLinks">
       {login && <>New here? <Link href={"/signup" + suffix}>Create account</Link></>}
       {mode === "verify" && <Link href={"/resend" + suffix}>Request another code</Link>}

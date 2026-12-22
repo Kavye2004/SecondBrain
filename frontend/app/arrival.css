@@ -1,0 +1,34 @@
+dialog.sbTransit, dialog.sbArrival {
+  margin:auto; color:var(--ink); text-align:center; padding:36px 28px 30px;
+  background:radial-gradient(ellipse at 50% 12%,var(--selected),transparent 68%),var(--pane);
+  border:1px solid var(--edge); width:min(390px,90vw); overflow-wrap:anywhere;
+}
+dialog.sbTransit {
+  width:100vw; height:100dvh; max-height:none; max-width:none; border:none; border-radius:0;
+  background:radial-gradient(ellipse at center,var(--tint),transparent 55%),color-mix(in srgb,var(--bg) 80%,transparent);
+}
+dialog.sbTransit[open] { display:flex; flex-direction:column; justify-content:center; align-items:center }
+.sbTransit h2,.sbArrival h2 { font-size:clamp(23px,4vw,29px); line-height:1.22; font-weight:650; letter-spacing:-.038em }
+.sbArrival h2 bdi { color:var(--soft) }
+.sbArrival p,.sbTransit p { color:var(--text); margin:10px 0 0; font-size:15px }
+.sbArrival button.primary { margin:24px auto 0; width:100%; justify-content:center; gap:14px }
+.sbOrbit { position:relative; display:grid; place-items:center; width:108px; height:108px; margin:0 auto 24px }
+.sbOrbit span {
+  width:42px; height:42px; background:linear-gradient(135deg,var(--ink),var(--accent) 55%,var(--bright));
+  mask:repeating-radial-gradient(circle at 100% 100%,black 0 5px,transparent 6px 9px);
+  border-radius:50% 50% 14% 50%; transform:rotate(-11deg);
+}
+.sbOrbit i { position:absolute; inset:0; border:1px solid var(--thread); border-radius:50%; color:var(--accent) }
+.sbOrbit i:nth-child(2) { inset:13px; transform:rotate(155deg); color:var(--second); box-shadow:0 0 34px var(--glow) }
+.sbOrbit i::before,.sbGoogleWait::before {
+  content:""; display:inline-block; width:8px; height:8px; background:currentColor; border-radius:50%; box-shadow:0 0 12px currentColor;
+}
+.sbOrbit i::before { position:absolute; left:calc(50% - 4px); top:-4px }
+.sbGoogleWait::before { margin-right:10px; color:var(--accent); vertical-align:middle }
+@media (prefers-reduced-motion:no-preference) {
+  .sbTransit .sbOrbit i { animation:sbRevolve 3s linear infinite }
+  .sbTransit .sbOrbit i:nth-child(2) { animation:sbRevolve 2s linear reverse infinite }
+  .sbGoogleWait::before { animation:sbPulse .8s ease-in-out alternate infinite }
+}
+@keyframes sbRevolve { to { rotate:360deg } }
+@keyframes sbPulse { to { opacity:.35 } }

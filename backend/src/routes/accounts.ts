@@ -1,3 +1,4 @@
+import { challenges as googleChallenges, exchange } from "../services/google-access.js";
 import { challenges, verifiedSession, type Purpose } from "../services/web-check.js";
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
@@ -79,6 +80,24 @@ export async function accountsRoute(app: FastifyInstance, deps: {
     try { return { identity: await (deps.lookup ?? lookup)(name) }; }
     catch { return reply.code(503).send(unavailable); }
   });
+
+  const google = process.env.SB_GOOGLE_CLIENT_ID ?? "";
+  if (/^[0-9]+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(google)) {
+    const states = googleChallenges();
+    app.post<{ Body: { op: string; nonce: string; credential: string } }>("/internal/google", {
+      bodyLimit: 16384, onRequest: guard,
+    }, async (req, reply) => {
+      reply.header("Cache-Control", "no-store");
+      const { op, nonce, credential } = req.body ?? {};
+      try {
+        if (op === "start") return { nonce: states.issue() };
+        if (op !== "finish" || !states.consume(nonce)) return reply.code(403).send({});
+        const session = await exchange(credential, nonce, google);
+        if (!session) return reply.code(403).send({});
+        return session;
+      } catch { return reply.code(503).send({}); }
+    });
+  }
 
   const pending = challenges();
   type Request = { op: string; purpose: Purpose; id: string; email: string; owner: string; token: string };

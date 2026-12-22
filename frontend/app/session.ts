@@ -1,3 +1,4 @@
+import { googleProfile } from "./google-profile";
 import { readProfile } from "./account-service";
 import { labelCapture, updateTitle, validTitle } from "./item-title";
 import "server-only";
@@ -16,6 +17,9 @@ export async function signOut() {
   const token = jar.get(cookieName)?.value;
   jar.delete(cookieName);
   jar.delete(refreshName);
+  jar.delete("sb-google-flow");
+  jar.set("sb-google-signed-out", "1", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 86400,
+    secure: (await headers()).get("origin")?.startsWith("https://") ?? true });
   for (const name of ["login", "signup", "reset"]) jar.delete("sb-check-" + name);
   if (token) {
     try {
@@ -43,9 +47,10 @@ async function account(token: string) {
     const user = await response.json();
     if (typeof user.email !== "string" || !user.email) return null;
     const email: string = user.email;
+    const google = googleProfile(user.identities);
     const metadata = user.user_metadata;
     const profile = await readProfile(token);
-    const displayName = [profile && [profile.first_name, profile.last_name].filter(Boolean).join(" "), metadata?.full_name, metadata?.name, metadata?.display_name]
+    const displayName = [profile && [profile.first_name, profile.last_name].filter(Boolean).join(" "), google?.name, metadata?.full_name, metadata?.name, metadata?.display_name]
       .find(value => typeof value === "string" && value.trim());
     const name: string = displayName?.trim().slice(0, 80) || email.split("@")[0];
     const words = name.split(/[\s._+-]+/u).filter(Boolean);
@@ -55,7 +60,7 @@ async function account(token: string) {
     const since = Number.isFinite(created)
       ? new Date(created).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
       : null;
-    return { email, name, initials, since, username: profile?.username, incomplete: profile === null };
+    return { email, name, initials, since, googleName: google?.name, avatar: google?.avatar, username: profile?.username, incomplete: profile === null };
   } catch {
     // A profile lookup failure should not prevent access to the authenticated library.
     return null;
@@ -63,7 +68,7 @@ async function account(token: string) {
 }
 
 // Called only after /items authenticates the token. This key never grants access.
-function workspaceKey(token: string) {
+export function workspaceKey(token: string) {
   let scope = token;
   try {
     const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());

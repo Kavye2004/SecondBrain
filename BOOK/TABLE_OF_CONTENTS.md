@@ -37,6 +37,7 @@
 - 2.16 Finding related sources without changing the evidence
 - 2.17 Verified accounts and private profiles
 - 2.18 Matching a username and verifying a session
+- 2.19 Google sign-in and account ownership
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*

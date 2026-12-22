@@ -48,3 +48,5 @@ See `AI_MEMORY/DECISIONS.md` for the reasoning behind each choice, and `BOOK/Vol
 MIT License
 
 [Part 12.1A · Optional accounts and Mac acceptance](docs/accounts.md)
+
+[Optional Google Sign-In and One Tap](docs/google-signin.md) · Part 12.1B
