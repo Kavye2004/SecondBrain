@@ -1,19 +1,13 @@
 import type { FastifyInstance } from "fastify";
-import { embedText, searchEnabled } from "@second-brain/shared/src/embeddings.mjs";
+import { searchPassages } from "../services/passage-search.js";
+import { searchEnabled } from "@second-brain/shared/src/embeddings.mjs";
 import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
 
 const authenticate = createAuthPreHandler();
 
 async function findItems(userId: string, query: string, limit: number) {
-  const vector = await embedText(query, "query");
-  const { supabase } = await import("../db/supabase.js");
-  const { data, error } = await supabase.rpc("find_items_by_embedding", {
-    p_user_id: userId,
-    p_embedding: JSON.stringify(vector),
-    p_limit: limit,
-  });
-  if (error) throw new Error("Could not read the search index.");
-  return data ?? [];
+  const hits = await searchPassages(userId,query,limit);
+  return hits.map(({passage,...hit}) => ({ ...hit, excerpt: passage.slice(0,280).replace(/[\uD800-\uDBFF]$/, "") }));
 }
 
 export async function searchRoute(app: FastifyInstance, deps: {

@@ -599,3 +599,19 @@ For ordinary model answers, the backend numbers sentences and asks the reviewer 
 The sentence-ID experiment in 5.21 passed its simulated tests. On the Mac the same three supported prompts failed at review across all three seeds. A mock checks how the code interprets a response. It cannot predict the response a real model will produce. Part 8.2 restores full passages and exact quotations while keeping deterministic calculations.
 
 To isolate a regression, hold the evaluation questions fixed and change one stage at a time. Separate a rejected draft from an invalid label or quotation. If the first answer has no citation, subsequent pronoun questions may all fail from that one missing reference. Count those downstream effects separately when debugging.
+
+## 5.23 Finding evidence beyond the opening page
+
+A geography book begins with a preface. Its rainfall table appears in chapter seven. Even a perfect answer model cannot quote the rainfall measurement if retrieval supplies only the preface. First inspect what the model actually received.
+
+The worker cuts extracted text into overlapping windows. Near a boundary, a sentence can survive intact in the next window. The worker stores vectors and character offsets. PostgreSQL counts code points while JavaScript indexes UTF-16 units, so a single emoji can shift every later citation unless the offset is converted.
+
+Search compares each query with the windows. The best window represents each document so one long book cannot occupy every result. Missing passage vectors fall back to the original index. An updated document invalidates stale vectors. A disadvantage is that comparing two chapters of the same book may still require more evidence than one window supplies.
+
+For a follow-up about one short source, the server reloads it under the signed-in owner. A direct reference can save an embedding call. A recognizable marking can provide an exact draft, but the evidence reviewer can still reject it. To diagnose errors, distinguish missing evidence, incorrect generation and rejected verification. Measure each step separately.
+
+## 5.24 Why a passing evaluation can miss a live question
+
+A vector matched to itself checks storage and offsets. A paraphrase has a different vector. A test that supplies the right passage to a reviewer skips the step that finds it. A live conversation also needs a saved citation before a pronoun can refer back to it.
+
+For a short location statement, compare the exact possession with the question and quote the location. A later visible feature is eligible only when the sentence names the same container. For example, a label on a toolbox says nothing about a mark on the shelf. Never use the same text to invent an insurance date. Recheck ownership and the current note on each turn.

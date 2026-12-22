@@ -71,3 +71,7 @@ public.item.custom_title is an optional display override. The worker continues t
 ## 0012 · source_relationships(uuid)
 
 Read-only stable SQL function, invoker privileges, execute granted to service_role and revoked from public, anon and authenticated. Joins ready owner items to fresh item_search_embedding rows. See [limits and rollback](../docs/part11.md). No new tables or background jobs.
+
+## 0013 · Private passage index
+
+item_passage stores source ID, content hash, code point position and size, and a 768-dimensional embedding. RLS is enabled. The backend uses rank_passages and the worker uses replace_passages with a locked ownership and freshness check. Keep the original item index. See [audit and backfill](../docs/part12.md).

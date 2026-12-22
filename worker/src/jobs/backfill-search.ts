@@ -13,7 +13,7 @@ async function main() {
   const { supabase } = await import("../db/supabase.js");
   const limit = 25;
   let cursor: string | undefined;
-  let indexed = 0;
+  let indexed = 0, failed = 0, scanned = 0;
 
   for (;;) {
     let page = supabase.from("item").select("id, extracted_text").eq("user_id", userId)
@@ -22,12 +22,19 @@ async function main() {
     const { data, error } = await page;
     if (error || !data) throw new Error("Could not read items for search backfill.");
     for (const item of data) {
-      if (await indexItemText({ itemId: item.id, userId }, item.extracted_text)) indexed++;
+      scanned++;
+      try {
+        if (await indexItemText({ itemId: item.id, userId }, item.extracted_text)) indexed++;
+      } catch (error) {
+        failed++;
+        console.warn("Indexing failed at item", scanned, error instanceof Error ? error.message : "unknown error");
+      }
     }
     if (data.length < limit) break;
     cursor = data.at(-1)?.id;
   }
-  console.info(`Indexed ${indexed} items.`);
+  console.info({scanned, indexed, failed});
+  if (failed) process.exitCode = 1;
 }
 
 try {

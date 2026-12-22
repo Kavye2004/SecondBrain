@@ -160,3 +160,7 @@ Existing chat endpoints and response formats are unchanged. Proposed model answe
 ## Part 11 · GET /chat/sessions/graph/related
 
 Authenticated, no query parameters, no-store. The verified user ID is the sole owner input. Returns {indexed, limited, links} with up to 200 indexed sources and 400 undirected links. Each link contains ordered UUIDs a and b, numeric cosine score and boolean same for exact extracted text equality. No vectors or source bodies. Disabled semantic search or failed lookup returns 503. The existing graph route remains independent.
+
+## Part 12
+
+GET /search and chat retain their wire formats. A match can now point into the middle of a source. Search previews are shortened to 280 UTF-16 units. A scoped short follow-up uses the still-current cited item without exposing a synthetic similarity score.
