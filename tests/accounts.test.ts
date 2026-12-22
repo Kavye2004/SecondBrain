@@ -19,3 +19,13 @@ test("local limits share case variants, cap total attempts and expire", () => {
   assert.equal(allow("next", 5), false);
   assert.ok(allow("a", 60001));
 });
+
+test("profile suggests a name and limits avatars to Google's HTTPS thumbnail hosts", async () => {
+  const { googleProfile } = await import("../frontend/app/google-profile");
+  const parse = (picture: string) => googleProfile([{ provider: "google", identity_data: { full_name: " Lee ", picture } }]);
+  const avatar = "https://lh3.googleusercontent.com/a/photo=s96-c";
+  assert.deepEqual(parse(avatar), { name: "Lee", avatar });
+  for (const url of ["http://lh3.googleusercontent.com/photo","https://lh3.googleusercontent.com.evil.example/a","data:text/plain,x"])
+    assert.equal(parse(url)?.avatar, null);
+  assert.equal(googleProfile([]), null);
+});

@@ -1,7 +1,3 @@
-# Part 12.1A · Accounts
+# Part 12.1B · Google sign-in
 
-PR #32 synchronized Part 12. Follow the [accounts runbook](../docs/accounts.md) on an isolated test project. The owner handles migration 0014 and publication. Keep private mode as the default. Verify two users, real email delivery, session renewal and recovery before provider work. Google and One Tap come first in 12.1B.
-
-## 12.1A · Login checks
-
-Check exact spelling, verified-only recovery and direct password sign-in for verified users. Retain 0015 and test registration and recovery codes. See [Mac checks](../docs/account-checks.md).
+Follow the [Google runbook](../docs/google-signin.md) on an isolated project after checking 0014 and 0015. Keep private mode restricted. The owner verifies the real provider, same-account UUID, cross-user isolation, email recovery and logout before publication. Other providers remain pending.

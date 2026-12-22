@@ -253,3 +253,7 @@ Check exact spelling, verified-only recovery and a new email code per password l
 ## 12.1A.2 · Verified password login
 
 Removed the recurring sign-in email. Retained registration verification, recovery, case-sensitive handles and server-approved sessions. Existing 0015 installations require no further migration.
+
+## 12.1B · Google
+
+Added opt-in Google sign-in on login and signup, optional login prompts and profile suggestions. Preserved the direct verified password flow. See [setup and verification](../docs/google-signin.md).

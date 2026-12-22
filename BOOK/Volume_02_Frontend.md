@@ -207,3 +207,9 @@ Reservation and sign-in use different comparisons. If River belongs to one user,
 Email verification proves mailbox access during registration. Returning users prove their identity with the password. Fastify checks the authenticated user and password method before recording the session ID. Cookies then preserve that session on reload. Removing the recurring code trades a second check for convenience, so a stolen password alone can now grant access.
 
 The recovery form gives the same instructions for every address. A different message for unknown accounts would let strangers discover who uses the app. In a demo, show the separate steps of requesting a reset, proving mailbox access and signing in with the new password.
+
+## 2.19 Google sign-in and account ownership
+
+A Google credential proves identity only after the provider exchange succeeds. The browser receives a hash of a random challenge. The server checks the original value against a short-lived request and supplies it to Supabase during exchange. A second attempt with that value fails.
+
+Supabase chooses the user UUID. Existing profiles keep their names, items and chats. A new user chooses a username before entering the workspace. Profile suggestions and photos are presentation data. They never establish ownership. The [runbook](../docs/google-signin.md) includes a two-user check for that boundary.

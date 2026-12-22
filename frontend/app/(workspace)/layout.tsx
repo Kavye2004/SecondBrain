@@ -1,3 +1,4 @@
+import { Welcome } from "../arrival";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { destination } from "../routes";
@@ -18,6 +19,7 @@ export default async function WorkspaceLayout({children}: {children: React.React
     </a>
   );
   return <main className="workspace">
+    {data.state === "ready" && <Welcome key={data.sessionKey} scope={data.sessionKey} name={data.profile?.name} />}
     <header>
       {brand}
       <AccountMenu profile={data.state === "ready" ? data.profile : null} signOutAction={signOut} />

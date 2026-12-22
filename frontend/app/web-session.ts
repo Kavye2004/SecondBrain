@@ -66,3 +66,11 @@ export function accountSecret() {
     return !(process.env.AUTH_ALLOWED_EMAIL || env.AUTH_ALLOWED_EMAIL) && /^[a-f0-9]{64}$/.test(secret) ? secret : "";
   } catch { return ""; }
 }
+
+export function googleSettings() {
+  if (!accountSecret()) return null;
+  const env = parseEnv(readFileSync(resolve(process.cwd(), "../.env"), "utf8"));
+  const client = process.env.SB_GOOGLE_CLIENT_ID ?? env.SB_GOOGLE_CLIENT_ID ?? "";
+  if (!/^[0-9]+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(client)) return null;
+  return { client, prompt: (process.env.SB_GOOGLE_ONE_TAP ?? env.SB_GOOGLE_ONE_TAP) === "1" };
+}

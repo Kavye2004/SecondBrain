@@ -19,6 +19,16 @@ import type { renameItem, capture as saveItem, chat as sendChat, searchLibrary, 
 type ReadyLibrary = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>;
 type Items = ReadyLibrary["items"];
 
+function Avatar({ profile }: { profile: ReadyLibrary["profile"] }) {
+  const [broken, setBroken] = useState(false);
+  return <span className="avatar" aria-hidden="true">
+    {profile?.avatar && !broken ?
+      // eslint-disable-next-line @next/next/no-img-element -- allowlisted Google thumbnail, no proxy or referrer
+      <img alt="" src={profile.avatar} referrerPolicy="no-referrer" onError={() => setBroken(true)} /> :
+      profile?.initials ?? "?"}
+  </span>;
+}
+
 export function AccountMenu({ profile, signOutAction }: {
   profile: ReadyLibrary["profile"];
   signOutAction: () => Promise<void>;
@@ -27,7 +37,7 @@ export function AccountMenu({ profile, signOutAction }: {
   return <div className="account">
     <button className="accountTrigger" type="button" popoverTarget="accountPanel"
       aria-label={profile ? "Account for " + profile.email : "Account"}>
-      <span className="avatar" aria-hidden="true">{profile?.initials ?? "?"}</span>
+      <Avatar profile={profile} />
       <span className="accountLabel">{profile?.email ?? "Account"}</span>
       <span className="caret" aria-hidden="true" />
     </button>
@@ -36,7 +46,7 @@ export function AccountMenu({ profile, signOutAction }: {
     }}>
       {profile ? <>
         <div className="identity">
-          <span className="avatar" aria-hidden="true">{profile.initials}</span>
+          <Avatar profile={profile} />
           <div><strong dir="auto">{profile.name}</strong><div>{profile.email}</div></div>
         </div>
         <button className="profileToggle" type="button" aria-expanded={expanded}

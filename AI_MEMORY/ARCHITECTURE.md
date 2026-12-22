@@ -255,3 +255,7 @@ Next Server Actions handle credentials and sessions. Fastify owns private handle
 ## 12.1A · Login checks
 
 Account mode checks confirmed email and the password authentication method before approving the session. Signup and recovery still require codes. Fastify tracks pending requests for five minutes and checks the approved session ID after Supabase validates each token. See [Mac checks](../docs/account-checks.md).
+
+## 12.1B · Google
+
+Next holds a five-minute HTTP-only challenge cookie. Google receives the SHA-256 digest. One Fastify process consumes the original challenge once. Supabase verifies the signed token. The backend checks the returned Google subject, confirmed email and session owner before registering web_login. No application-level merge or new table. See [setup and verification](../docs/google-signin.md).
