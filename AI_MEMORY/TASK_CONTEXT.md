@@ -1,3 +1,3 @@
-# Verify Part 11
+# Verify Part 12
 
-The owner runs 0012, checks [Part 11](../docs/part11.md) with real accounts and handles Git. Verify native pgvector, latency with 200 indexed sources, cross-account isolation, duplicate warnings, Safari controls and unchanged citation counts. Keep the identifying-sticker follow-up on the grounding backlog.
+The owner handles migrations and Git publication. Run [Mac checks](../docs/part12.md). Record pgvector results, backfill counts, discovery of deep facts, absent attributes and median warm timing. Verify the identifying-mark regression against live Qwen before closing it.

@@ -1,12 +1,12 @@
-# SecondBrain · Phase 1 · Part 11
+# SecondBrain · Phase 1 · Part 12
 
-The Mac transcript confirms develop cb437a7 reached main 157759f via PR #30 with identical trees. Part 11 adds automatic related sources, topic groups and duplicate review. Mac checks passed for 195 tests, typecheck, frontend lint and build. The live map showed 14 indexed items and one 0.824 match at Broad and Balanced, zero at Strict. Confirm account isolation, indexing coverage, duplicate handling and Git publication separately. See [the runbook](../docs/part11.md).
+The Mac log confirms PR #31 merged develop 4669fde into main c4f911f with identical trees. Part 12 adds passage retrieval, a coverage audit and scoped follow-ups. Mac backfill scanned 26 items, updated 15 and reported zero failures. The deep self-match succeeded at offset 214209. Live short-note fixes need retesting. See [the runbook](../docs/part12.md).
 
-Library, Semantic search, Chat and Brain map now use dedicated views. Explorer opens sources inline with an optional focused reader. Quick open searches loaded titles and tags. The workspace includes three browser-persistent themes, two reading fonts and a motion preference. Grid and list retain the original reader dialog. The local AI pipeline is unchanged. The latest nine-question sample missed the identifying sticker. Keep this regression open and evaluate other subjects too.
+Library, Semantic search, Chat and Brain map now use dedicated views. Explorer opens sources inline with an optional focused reader. Quick open searches loaded titles and tags. The workspace includes three browser-persistent themes, two reading fonts and a motion preference. Grid and list retain the original reader dialog. The existing local models are reused. Check the identifying mark and the independent archive chain with fresh chats before publishing. See the Part 12 runbook addendum.
 
 ## Proposed roadmap
 
-- Part 12 · Grounding and speed. Measure retrieval misses, false abstentions and response times separately across unseen subjects. Evaluate longer documents and calibrate similarity cutoffs.
+- Part 12 acceptance · Grounding and speed. Measure retrieval misses, false abstentions and response times separately across unseen subjects. Evaluate longer documents and calibrate similarity cutoffs.
 - Part 12.1 · Accounts and onboarding. See the [pending work](#part-121--accounts-and-onboarding) below. Complete before expanding access beyond trusted testers.
 - Part 13 · Expand document and media intake. Improve Whisper transcription. Add permitted uploads and accessible transcripts for videos, YouTube, Shorts and reels. Preserve timestamps and original URLs. Explain when a transcript or upload is needed.
 - Part 14 · Study workspace. Turn each supported source into a summary, chapter notes, key concepts and examples. Open relevant passages or timestamps inside the workspace. Separate saved evidence, generated explanations and checked official documentation. Require a verified publisher URL before displaying an official reference. Make online lookup opt-in and keep private text local.

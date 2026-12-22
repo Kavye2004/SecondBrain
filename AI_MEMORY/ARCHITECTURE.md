@@ -243,3 +243,7 @@ KnowledgeMap combines the current library with paginated authenticated citation 
 ## Part 11 · Semantic links
 
 On map load or refresh, Fastify sends the authenticated owner ID to source_relationships. PostgreSQL computes a bounded reciprocal neighbour graph. The shared parser validates and strips extra fields at API and frontend boundaries. React intersects pairs with loaded ready items and recomputes groups locally. Suggestions never enter chat evidence or the citation history.
+
+## Part 12
+
+The worker builds overlapping passages locally. A single transaction replaces a document's vectors only when its owner and text hash still match. Search and chat rank the best passage per eligible source. The map continues to use item vectors. See [the runbook](../docs/part12.md).

@@ -23,6 +23,7 @@ test("a cited multi-sentence note anchors a sequence and does not license a miss
     assert.notEqual(index, 2);
     if (index >= 3) assert.ok(data.previousQuestion.includes(pairs[1][0]));
     const review = body.format.required.includes("evidence");
+    if (index === 3) assert.ok(review, "explicit mark only needs verification");
     if (review) {
       reviews++;
       assert.equal(body.format.properties.evidence.items.type, "object");
@@ -39,7 +40,7 @@ test("a cited multi-sentence note anchors a sequence and does not license a miss
       { id: "note", title: null, source_type: "text", similarity: .9, passage },
     ], undefined, topic);
     if (index < 4) {
-      assert.equal(result.answer, answer);
+      assert.equal(result.answer, index === 3 ? "The pouch has a silver tag." : answer);
       assert.equal(result.citations[0].item_id, "note");
     } else {
       assert.equal(result.status, "insufficient_context");

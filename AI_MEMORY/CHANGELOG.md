@@ -229,3 +229,15 @@ Replaced the four-neighbour diagram with a bounded force layout, orbit and pan, 
 ## Part 11 · Related sources
 
 Added a semantic map layer, similarity controls, topic groups and non-destructive duplicate review. Requires migration 0012 for suggestions. See [verification](../docs/part11.md).
+
+## Part 12 · Search and chat
+
+Added passage indexing, coverage diagnostics, source-scoped follow-up retrieval and reviewed identification drafts. The account milestone stays pending.
+
+## Part 12 maintenance · Explicit facts in short notes
+
+The Mac evaluation passed 10/10 evidence cases and 8/8 on each of seeds 6842 and 9648. Live conversations still missed a visible marking and failed to anchor a second note. Added a conservative owner-scoped text lookup with exact quotations, plus conversation regressions and a read-only note diagnostic. No schema change.
+
+## Part 12 maintenance · Follow-up replay
+
+The owner reported 11 of 12 expected live outcomes. The archive and reeds chains passed. The keys note still missed an explicit marking. The typed five-turn sequence succeeded locally but variant whitespace broke the short-note parser. Normalize parser input while preserving the original citation. A read-only local replay checks saved context without logging note bodies or identifiers. Live cause remains unconfirmed.

@@ -73,6 +73,7 @@ export async function verifyAnswer(question: string, answer: string, sources: Pa
     "For comparisons require evidence for BOTH sides, including both names and the facts compared. " +
     "Return supported true only if every claim follows. Copy the shortest complete supporting sentences " +
     "verbatim into evidence with their integer labels. Otherwise return supported false and empty evidence.";
+  const identification = /\b(?:recogni[sz]e|identify|distinguish|distinctive|identifies)\b/i.test(question);
   const format = { type: "object", required: ["supported", "evidence"], additionalProperties: false,
     properties: { supported: { type: "boolean" }, evidence: { type: "array", maxItems: 5,
       items: { type: "object", additionalProperties: false, required: ["label", "quote"],
@@ -82,11 +83,15 @@ export async function verifyAnswer(question: string, answer: string, sources: Pa
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ model: "qwen3:4b", stream: false, think: false, format,
       options: { temperature: 0, num_predict: 768, num_ctx: 8192 },
-      messages: [{ role: "system", content: prompt },
+      messages: [{ role: "system", content: prompt + (identification ? " An explicitly described visual marking can identify an object. Check that the marking belongs to the referenced object." : "") },
         { role: "user", content: JSON.stringify({ question, previousQuestion, answer, sources }) }] }),
   });
   if (!response.ok) throw Error("Local verification unavailable");
   const result = await response.json();
   if (!result.done || result.done_reason !== "stop") throw Error("Incomplete verification");
-  return checkedLabels(JSON.parse(result.message.content), sources, question, trace);
+  const review = JSON.parse(result.message.content);
+  const labels = checkedLabels(review, sources, question, trace);
+  if (labels.length && identification && sources.some(s => s.passage.includes(answer)) &&
+      !review.evidence.some((row: {quote:string}) => row.quote.includes(answer) || answer.includes(row.quote.trim()))) return [];
+  return labels;
 }

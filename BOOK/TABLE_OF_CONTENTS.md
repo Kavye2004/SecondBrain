@@ -77,6 +77,8 @@ Planned: relational modeling fundamentals, migrations, the `Item` table, indexes
 - 5.20 Evidence review and comparison coverage
 - 5.21 When the system knows enough to calculate
 - 5.22 When a shorter reviewer response costs accuracy
+- 5.23 Finding evidence beyond the opening page
+- 5.24 Why a passing evaluation can miss a live question
 
 ## Volume 06 — RAG (Retrieval-Augmented Generation)
 *(not yet written)*
