@@ -1,3 +1,4 @@
+import { accountsRoute } from "./routes/accounts.js";
 // Loads the repo-root .env regardless of npm workspace cwd (see config/load-env.ts)
 import { loadRootEnv } from "./config/load-env.js";
 loadRootEnv();
@@ -56,6 +57,7 @@ export function buildServer() {
   });
 
   app.register(healthRoute);
+  app.register(accountsRoute);
   app.register(itemsRoute);
   app.register(searchRoute);
   app.register(chatRoute);

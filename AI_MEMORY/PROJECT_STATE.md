@@ -1,8 +1,8 @@
-# SecondBrain · Phase 1 · Part 12
+# SecondBrain · Phase 1 · Part 12.1A
 
-The Mac log confirms PR #31 merged develop 4669fde into main c4f911f with identical trees. Part 12 adds passage retrieval, a coverage audit and scoped follow-ups. Mac backfill scanned 26 items, updated 15 and reported zero failures. The deep self-match succeeded at offset 214209. Live short-note fixes need retesting. See [the runbook](../docs/part12.md).
+PR #32 merged develop 7a1da57 into main e13eb9b. The latest live examples recovered both identifying marks and abstained on missing dates. Broader evaluation remains open.
 
-Library, Semantic search, Chat and Brain map now use dedicated views. Explorer opens sources inline with an optional focused reader. Quick open searches loaded titles and tags. The workspace includes three browser-persistent themes, two reading fonts and a motion preference. Grid and list retain the original reader dialog. The existing local models are reused. Check the identifying mark and the independent archive chain with fresh chats before publishing. See the Part 12 runbook addendum.
+Library, Semantic search, Chat and Brain map now use dedicated views. Explorer opens sources inline with an optional focused reader. Quick open searches loaded titles and tags. The workspace includes three browser-persistent themes, two reading fonts and a motion preference. Grid and list retain the original reader dialog. The existing local models are reused. See the Part 12 runbook addendum.
 
 ## Proposed roadmap
 
@@ -18,12 +18,14 @@ Library, Semantic search, Chat and Brain map now use dedicated views. Explorer o
 
 ## Part 12.1 · Accounts and onboarding
 
-Pending after the grounding milestone and before media expansion. Preserve existing user IDs, private libraries and sessions. No runtime change in this roadmap update.
+[Account checks](../docs/account-checks.md) require migration 0015. Verified users now sign in by password without an email code. Username sign-in is case-sensitive. Live mail and isolation checks are pending.
+
+12.1A implements opt-in email verification, registration, private profiles, username login, recovery and completion. [Mac acceptance](../docs/accounts.md) is pending. Checklist items include live verification. Provider integration follows in 12.1B.
 
 ### 1. Account access and profile data
 
 - [ ] Audit the optional AUTH_ALLOWED_EMAIL restriction before enabling registration. Keep private installations private. Test two independent users against all owner-scoped routes, background jobs, storage, search, chat and both map layers before opening access.
-- [ ] Keep Supabase Auth as the identity authority. Add a private owner-only profile keyed to auth.users.id with first name, optional last name, unique normalized username, optional avatar and timestamps. Preserve international names and support people with a single name. Keep email and password management in Auth. Never store password confirmation or credentials in profiles or logs.
+- [ ] Keep Supabase Auth as the identity authority. Add a private owner-only profile keyed to auth.users.id with first name, optional last name, case-preserving username with a unique lowercase reservation, optional avatar and timestamps. Preserve international names and support people with a single name. Keep email and password management in Auth. Never store password confirmation or credentials in profiles or logs.
 - [ ] Enforce case-insensitive username uniqueness in PostgreSQL. Handle competing claims, expired registrations, missing provider fields and existing users without usernames. Make profile completion retryable without creating another account.
 
 ### 2. Sign in and create account

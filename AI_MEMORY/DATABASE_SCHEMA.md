@@ -75,3 +75,11 @@ Read-only stable SQL function, invoker privileges, execute granted to service_ro
 ## 0013 · Private passage index
 
 item_passage stores source ID, content hash, code point position and size, and a 768-dimensional embedding. RLS is enabled. The backend uses rank_passages and the worker uses replace_passages with a locked ownership and freshness check. Keep the original item index. See [audit and backfill](../docs/part12.md).
+
+## 0014 · Account profiles
+
+account_profile.user_id references auth.users.id with cascading deletion. An originally lowercase handle, names and creation time belong to one owner. RLS permits authenticated self-read. Fastify performs insert-only claims with the backend role. No email copy, credentials, identity rewrite or backfill.
+
+## 12.1A · Login checks
+
+Migration 0015 preserves username case, reserves lower(username) uniquely, adds a private web_login table and restricts the recovery eligibility function to service_role. See [Mac checks](../docs/account-checks.md).

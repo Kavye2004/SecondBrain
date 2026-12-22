@@ -164,3 +164,13 @@ Authenticated, no query parameters, no-store. The verified user ID is the sole o
 ## Part 12
 
 GET /search and chat retain their wire formats. A match can now point into the middle of a source. Search previews are shortened to 280 UTF-16 units. A scoped short follow-up uses the still-current cited item without exposing a synthetic similarity score.
+
+## Part 12.1A
+
+Opt-in authenticated GET /account/profile returns {profile} or {profile:null}. POST accepts first_name, nullable last_name and username. Fastify fixes the owner from the verified session. Creation returns 201, invalid fields 400, uniqueness conflicts 409, unavailable storage 503. POST /internal/account is a loopback-only Next server lookup protected by the account secret. Never proxy this endpoint to browsers. See [setup](../docs/accounts.md).
+
+## 12.1A · Login checks
+
+POST /internal/check handles server-only challenge creation, attempts and consumption. Protected Fastify requests in account mode require a web_login record for the verified session. See [Mac checks](../docs/account-checks.md).
+
+The internal password operation approves only a confirmed Supabase owner with a password authentication claim. The remaining code purposes are signup and reset. Old login-code URLs redirect to login.

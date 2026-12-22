@@ -1,3 +1,4 @@
+import { verifiedSession } from "../services/web-check.js";
 // Data access for authentication. Second Brain uses Supabase Auth
 // (Decision #4) as the identity provider — this file is the only place
 // that knows how a bearer token actually gets turned into a user. Every
@@ -45,6 +46,14 @@ export const authRepository: AuthRepository = {
 
     if (error || !data.user) {
       return { data: null, error: error?.message ?? "Invalid or expired token." };
+    }
+
+    if (process.env.SB_ACCOUNT_SECRET && !process.env.AUTH_ALLOWED_EMAIL) {
+      const session = verifiedSession(token, data.user.id);
+      if (!session) return { data: null, error: "Sign in again." };
+      const approved = await supabase.from("web_login").select("session_id")
+        .eq("user_id", data.user.id).eq("session_id", session).maybeSingle();
+      if (approved.error || !approved.data) return { data: null, error: "Sign in again." };
     }
 
     return {

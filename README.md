@@ -46,3 +46,5 @@ See `AI_MEMORY/DECISIONS.md` for the reasoning behind each choice, and `BOOK/Vol
 ## 📜 License
 
 MIT License
+
+[Part 12.1A · Optional accounts and Mac acceptance](docs/accounts.md)

@@ -189,3 +189,21 @@ Each source has a vector representing a short portion of its text. PostgreSQL co
 React keeps citation counts and suggested neighbours in separate maps. Starting from an unseen source, it follows suggested links until no new source is reachable. This connected component is a topic group. If A links to B and B to C, all three can appear together without a direct A–C match. Hiding B–C can split the group. The saved evidence stays intact.
 
 For a demo, switch from Citations to Related, inspect one link, then change the threshold. Explain why two documents with the same introduction can score highly despite different conclusions.
+
+## 2.17 Verified accounts and private profiles
+
+A username can change in a future release. Moving every note and chat when it changes would be risky. Instead each profile uses the permanent Supabase user ID that already owns the library. A user can finish setup later without losing their files.
+
+Imagine two students requesting River and river. Both can receive email codes. After verification the database compares lowercase forms for uniqueness and PostgreSQL accepts one insert. The other student keeps their verified identity and can retry with a different handle. A check in React alone could allow both requests through at the same time.
+
+When a student signs in with a handle, the Next server asks Fastify privately for the corresponding verified identity. Supabase checks the password. Next compares the returned ID to the expected owner before approving the session. Name fields are display data and cannot grant access.
+
+For a demo, open a private chat link while signed out. Sign in by username, return to the chat, then try the same link from a second account. Explain where the owner check happens and why hiding a navigation link alone cannot protect a chat.
+
+## 2.18 Matching a username and verifying a session
+
+Reservation and sign-in use different comparisons. If River belongs to one user, a second user cannot claim river. Only River matches the saved name during sign-in. Keeping the original case makes that distinction possible.
+
+Email verification proves mailbox access during registration. Returning users prove their identity with the password. Fastify checks the authenticated user and password method before recording the session ID. Cookies then preserve that session on reload. Removing the recurring code trades a second check for convenience, so a stolen password alone can now grant access.
+
+The recovery form gives the same instructions for every address. A different message for unknown accounts would let strangers discover who uses the app. In a demo, show the separate steps of requesting a reset, proving mailbox access and signing in with the new password.
