@@ -1,3 +1,4 @@
+import { githubLogin } from "../services/github-access.js";
 import { challenges as googleChallenges, exchange } from "../services/google-access.js";
 import { challenges, verifiedSession, type Purpose } from "../services/web-check.js";
 import { timingSafeEqual } from "node:crypto";
@@ -80,6 +81,23 @@ export async function accountsRoute(app: FastifyInstance, deps: {
     try { return { identity: await (deps.lookup ?? lookup)(name) }; }
     catch { return reply.code(503).send(unavailable); }
   });
+
+  const origin = process.env.SB_GITHUB_ORIGIN;
+  if (origin && /^(?:http:\/\/(?:localhost|127\.0\.0\.1)|https:\/\/[A-Za-z0-9.-]+)(?::[0-9]+)?$/.test(origin)) {
+    const login = githubLogin(origin);
+    app.post<{ Body: { op: string; flow: string; code: string; next: string } }>("/internal/github", {
+      bodyLimit: 2048, onRequest: guard,
+    }, async (req, reply) => {
+      reply.header("Cache-Control", "no-store");
+      const { op, flow, code, next } = req.body ?? {};
+      try {
+        if (op === "start" && typeof next === "string") return await login.start(next);
+        const pair = op === "finish" && await login.finish(flow, code);
+        if (!pair) return reply.code(403).send({});
+        return pair;
+      } catch { return reply.code(503).send(unavailable); }
+    });
+  }
 
   const google = process.env.SB_GOOGLE_CLIENT_ID ?? "";
   if (/^[0-9]+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(google)) {

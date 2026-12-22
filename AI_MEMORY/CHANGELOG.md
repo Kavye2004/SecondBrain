@@ -257,3 +257,7 @@ Removed the recurring sign-in email. Retained registration verification, recover
 ## 12.1B · Google
 
 Added opt-in Google sign-in on login and signup, optional login prompts and profile suggestions. Preserved the direct verified password flow. See [setup and verification](../docs/google-signin.md).
+
+## 12.1C.1 · GitHub
+
+Added GitHub sign-in, onboarding suggestions, restricted GitHub avatar URLs and the shared arrival card. Provider access remains opt-in. [Guide](../docs/github-signin.md)

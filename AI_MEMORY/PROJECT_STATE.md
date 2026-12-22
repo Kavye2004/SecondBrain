@@ -47,3 +47,7 @@ Reference guides — [Supabase social sign-in](https://supabase.com/docs/guides/
 ## 12.1B · Google
 
 Google button, optional One Tap, new profile setup and Google avatar fallback are implemented behind configuration. Live provider tests, identity linking and isolation checks remain pending. See [setup and verification](../docs/google-signin.md).
+
+## 12.1C.1 · GitHub
+
+GitHub sign-in is available behind SB_GITHUB_ORIGIN. Live GitHub linking and two-user isolation remain pending. Microsoft and LinkedIn follow. [Guide](../docs/github-signin.md)

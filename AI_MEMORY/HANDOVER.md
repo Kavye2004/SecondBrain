@@ -1,3 +1,7 @@
+# Part 12.1C.1 · GitHub
+
+Run the [GitHub checks](../docs/github-signin.md) before publishing. Test provider cancellation, matching and distinct accounts, isolation and existing password and Google sign-in. Owner manages secrets and Git. Microsoft is next.
+
 # Part 12.1B · Google sign-in
 
 Follow the [Google runbook](../docs/google-signin.md) on an isolated project after checking 0014 and 0015. Keep private mode restricted. The owner verifies the real provider, same-account UUID, cross-user isolation, email recovery and logout before publication. Other providers remain pending.

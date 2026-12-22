@@ -278,3 +278,11 @@ details[open] > summary span[aria-hidden] { transform:rotate(45deg) }
 .googleHost { width:min(400px,100%); margin:auto; overflow:hidden; border-radius:5px }
 .googleAccess button { color:var(--accent); text-decoration:underline }
 .avatar img { border-radius:inherit; width:100%; height:100%; object-fit:cover }
+
+.githubAccess { width:min(400px,100%); margin:12px auto 0; text-align:center }
+.githubAccess button.outline { width:100%; min-height:42px; justify-content:center; gap:10px; border-radius:6px; font-size:15px; background:var(--raised) }
+.githubAccess button.outline:hover { background:var(--selected) }
+.githubAccess p { margin-top:10px; color:var(--soft) }
+.githubReturn { min-height:100dvh; display:grid; justify-items:center; align-content:center; text-align:center; gap:18px; padding:24px; background:radial-gradient(ellipse at top,var(--selected),var(--bg) 70%) }
+.githubReturn h1 { font-size:clamp(24px,4vw,40px); font-weight:650; letter-spacing:-.04em }
+.githubReturn p { max-width:42ch; color:var(--text) }

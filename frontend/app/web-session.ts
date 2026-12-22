@@ -74,3 +74,10 @@ export function googleSettings() {
   if (!/^[0-9]+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(client)) return null;
   return { client, prompt: (process.env.SB_GOOGLE_ONE_TAP ?? env.SB_GOOGLE_ONE_TAP) === "1" };
 }
+
+export function githubOrigin() {
+  if (!accountSecret()) return "";
+  const env = parseEnv(readFileSync(resolve(process.cwd(), "../.env"), "utf8"));
+  const origin = process.env.SB_GITHUB_ORIGIN ?? env.SB_GITHUB_ORIGIN ?? "";
+  return /^(?:http:\/\/(?:localhost|127\.0\.0\.1)|https:\/\/[A-Za-z0-9.-]+)(?::[0-9]+)?$/.test(origin) ? origin : "";
+}

@@ -38,6 +38,7 @@
 - 2.17 Verified accounts and private profiles
 - 2.18 Matching a username and verifying a session
 - 2.19 Google sign-in and account ownership
+- 2.20 GitHub sign-in and redirect handling
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*
