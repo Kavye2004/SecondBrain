@@ -58,3 +58,11 @@ export function renew(refresh: string, settings = config(), request = fetch): Pr
   pending.set(refresh, task);
   return task;
 }
+
+export function accountSecret() {
+  try {
+    const env = parseEnv(readFileSync(resolve(process.cwd(), "../.env"), "utf8"));
+    const secret = process.env.SB_ACCOUNT_SECRET ?? env.SB_ACCOUNT_SECRET ?? "";
+    return !(process.env.AUTH_ALLOWED_EMAIL || env.AUTH_ALLOWED_EMAIL) && /^[a-f0-9]{64}$/.test(secret) ? secret : "";
+  } catch { return ""; }
+}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { paths, route, detail, validId, type View } from "./routes";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useActionState, useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useRef, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Explorer } from "./explorer";
 import { Icon } from "./art";
 import { QuickOpen, Appearance, Preferences } from "./workspace-tools";
@@ -45,42 +45,17 @@ export function AccountMenu({ profile, signOutAction }: {
         </button>
         <dl id="profileDetails" hidden={!expanded}>
           <dt>Display name</dt><dd dir="auto">{profile.name}</dd>
+          {profile.username && <><dt>Username</dt><dd>@{profile.username}</dd></>}
           <dt>Email address</dt><dd>{profile.email}</dd>
           {profile.since && <><dt>Member since</dt><dd>{profile.since}</dd></>}
         </dl>
       </> : <p>Account details unavailable. Refresh to try again.</p>}
+      {profile?.incomplete && <Link className="settingsLink" href="/complete-profile" prefetch={false}>Finish profile</Link>}
       <Link className="settingsLink" href="/settings" prefetch={false}
         onClick={() => document.getElementById("accountPanel")?.hidePopover()}>Settings</Link>
       <form action={signOutAction} onSubmit={forgetWorkspace}><button type="submit">Sign out</button></form>
     </div>
   </div>;
-}
-
-export function Login({ action, expired, next }: {
-  next: string;
-  action: (previous: string, form: FormData) => Promise<string>;
-  expired: boolean;
-}) {
-  useEffect(() => { forgetWorkspace(); }, []);
-  const [email, setEmail] = useState("");
-  const [visible, setVisible] = useState(false);
-  const [error, submit, pending] = useActionState(action, "");
-  return <form action={submit} className="login">
-    <input type="hidden" name="next" value={next}/>
-    <h1>Welcome back</h1>
-    <p>{expired ? "Your session expired. Sign in again." : "Sign in to your personal library."}</p>
-    <label htmlFor="email">Email address</label>
-    <input id="email" name="email" type="email" required autoComplete="email"
-      placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)} />
-    <label htmlFor="password">Password</label>
-    <div className="password">
-      <input id="password" name="password" type={visible ? "text" : "password"}
-        required autoComplete="current-password" placeholder="Enter your password" />
-      <button type="button" onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</button>
-    </div>
-    {error && <div className="error" role="alert">{error}</div>}
-    <button className="primary" disabled={pending}>{pending ? "Signing in…" : "Sign in"}<span aria-hidden="true">→</span></button>
-  </form>;
 }
 
 type Kind = "text" | "article" | "file";

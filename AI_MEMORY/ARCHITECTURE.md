@@ -247,3 +247,11 @@ On map load or refresh, Fastify sends the authenticated owner ID to source_relat
 ## Part 12
 
 The worker builds overlapping passages locally. A single transaction replaces a document's vectors only when its owner and text hash still match. Search and chat rank the best passage per eligible source. The map continues to use item vectors. See [the runbook](../docs/part12.md).
+
+## Part 12.1A
+
+Next Server Actions handle credentials and sessions. Fastify owns private handle resolution and verified profile claims. Supabase Auth remains authoritative. Only the colocated servers share SB_ACCOUNT_SECRET. Browser clients receive neither that secret nor the service role key. The local attempt limit is per process.
+
+## 12.1A · Login checks
+
+Account mode checks confirmed email and the password authentication method before approving the session. Signup and recovery still require codes. Fastify tracks pending requests for five minutes and checks the approved session ID after Supabase validates each token. See [Mac checks](../docs/account-checks.md).

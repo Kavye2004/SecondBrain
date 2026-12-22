@@ -1,42 +1,14 @@
-import { destination } from "./routes";
+import { readProfile } from "./account-service";
 import { labelCapture, updateTitle, validTitle } from "./item-title";
 import "server-only";
 import { createHash } from "node:crypto";
 import { chatRequest, type ChatRequest, type ChatResponse } from "./chat-api";
 import { searchIndex, type SearchResult } from "./search-api";
-import { config, cookieName, refreshName, sessionCookies } from "./web-session";
+import { config, cookieName, refreshName } from "./web-session";
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Item } from "@second-brain/shared";
-
-export async function signIn(_previous: string, form: FormData): Promise<string> {
-  "use server";
-  const email = String(form.get("email") ?? "").trim();
-  const password = String(form.get("password") ?? "");
-  if (!email || !password) return "Enter your email and password.";
-  try {
-    const { url, key } = config();
-    if (!url || !key) return "Check the Supabase URL and anonymous key in the project settings.";
-    const response = await fetch(new URL("/auth/v1/token?grant_type=password", url), {
-      method: "POST", redirect: "error", cache: "no-store",
-      headers: { apikey: key, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (response.status === 429) return "Too many attempts. Wait a moment and try again.";
-    if (response.status === 400) return "Check your email and password and try again.";
-    if (!response.ok) return "Sign-in is unavailable. Please try again.";
-    const session = await response.json();
-    if (!session.access_token || !(session.expires_in > 0)) return "Invalid sign-in response.";
-    const origin = (await headers()).get("origin");
-    const jar = await cookies();
-    for (const cookie of sessionCookies(session, origin?.startsWith("https://") ?? true)) jar.set(cookie);
-  } catch {
-    return "Could not connect to sign-in. Check your connection and project settings.";
-  }
-  redirect(destination(form.get("next")));
-}
 
 export async function signOut() {
   "use server";
@@ -44,6 +16,7 @@ export async function signOut() {
   const token = jar.get(cookieName)?.value;
   jar.delete(cookieName);
   jar.delete(refreshName);
+  for (const name of ["login", "signup", "reset"]) jar.delete("sb-check-" + name);
   if (token) {
     try {
       const { url, key } = config();
@@ -71,7 +44,8 @@ async function account(token: string) {
     if (typeof user.email !== "string" || !user.email) return null;
     const email: string = user.email;
     const metadata = user.user_metadata;
-    const displayName = [metadata?.full_name, metadata?.name, metadata?.display_name]
+    const profile = await readProfile(token);
+    const displayName = [profile && [profile.first_name, profile.last_name].filter(Boolean).join(" "), metadata?.full_name, metadata?.name, metadata?.display_name]
       .find(value => typeof value === "string" && value.trim());
     const name: string = displayName?.trim().slice(0, 80) || email.split("@")[0];
     const words = name.split(/[\s._+-]+/u).filter(Boolean);
@@ -81,7 +55,7 @@ async function account(token: string) {
     const since = Number.isFinite(created)
       ? new Date(created).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
       : null;
-    return { email, name, initials, since };
+    return { email, name, initials, since, username: profile?.username, incomplete: profile === null };
   } catch {
     // A profile lookup failure should not prevent access to the authenticated library.
     return null;

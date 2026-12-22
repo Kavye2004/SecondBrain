@@ -241,3 +241,15 @@ The Mac evaluation passed 10/10 evidence cases and 8/8 on each of seeds 6842 and
 ## Part 12 maintenance · Follow-up replay
 
 The owner reported 11 of 12 expected live outcomes. The archive and reeds chains passed. The keys note still missed an explicit marking. The typed five-turn sequence succeeded locally but variant whitespace broke the short-note parser. Normalize parser input while preserving the original citation. A read-only local replay checks saved context without logging note bodies or identifiers. Live cause remains unconfirmed.
+
+## Part 12.1A
+
+Added optional verified registration, profile completion, username login and recovery. Kept private email-only mode. Live acceptance and provider registration remain pending.
+
+## 12.1A · Login checks
+
+Check exact spelling, verified-only recovery and a new email code per password login. Apply 0015, restore legacy spelling explicitly and configure the Magic Link template before live testing. See [Mac checks](../docs/account-checks.md).
+
+## 12.1A.2 · Verified password login
+
+Removed the recurring sign-in email. Retained registration verification, recovery, case-sensitive handles and server-approved sessions. Existing 0015 installations require no further migration.
