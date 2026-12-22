@@ -259,3 +259,7 @@ Account mode checks confirmed email and the password authentication method befor
 ## 12.1B · Google
 
 Next holds a five-minute HTTP-only challenge cookie. Google receives the SHA-256 digest. One Fastify process consumes the original challenge once. Supabase verifies the signed token. The backend checks the returned Google subject, confirmed email and session owner before registering web_login. No application-level merge or new table. See [setup and verification](../docs/google-signin.md).
+
+## 12.1C.1 · GitHub
+
+Each GitHub flow owns a Supabase SDK PKCE verifier. A single-use cookie references the attempt. After exchange, match the numeric GitHub subject and verified primary email before recording the Supabase session in web_login. No database change. [Guide](../docs/github-signin.md)

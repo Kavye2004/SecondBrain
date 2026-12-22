@@ -213,3 +213,7 @@ The recovery form gives the same instructions for every address. A different mes
 A Google credential proves identity only after the provider exchange succeeds. The browser receives a hash of a random challenge. The server checks the original value against a short-lived request and supplies it to Supabase during exchange. A second attempt with that value fails.
 
 Supabase chooses the user UUID. Existing profiles keep their names, items and chats. A new user chooses a username before entering the workspace. Profile suggestions and photos are presentation data. They never establish ownership. The [runbook](../docs/google-signin.md) includes a two-user check for that boundary.
+
+## 2.20 GitHub sign-in and redirect handling
+
+GitHub returns to Supabase, then Supabase returns a code to the app. The app removes the code from the address bar and submits it through a server action. The PKCE verifier stays with the server that started the attempt. The app checks the provider identity before granting workspace access. The saved destination is validated again before navigation. [Setup and tests](../docs/github-signin.md).

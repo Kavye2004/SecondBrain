@@ -6,7 +6,7 @@ import { Sky } from "./sky";
 import { library, signOut } from "./session";
 import { AccountForm, type Mode } from "./account-form";
 import { destination } from "./routes";
-import { accountSecret, cookieName, googleSettings } from "./web-session";
+import { accountSecret, cookieName, githubOrigin, googleSettings } from "./web-session";
 import { readProfile } from "./account-service";
 
 export type PageProps = { searchParams: Promise<{ next?: string; expired?: string; confirmed?: string; reset?: string }> };
@@ -19,7 +19,7 @@ export async function AccountPage({ mode, searchParams }: PageProps & { mode: Mo
   const settings = mode === "login" || mode === "signup" ? googleSettings() : null;
   const google = settings && { ...settings, hasFlow: (await cookies()).has("sb-google-flow") };
   if (google && (mode !== "login" || (await cookies()).has("sb-google-signed-out"))) google.prompt = false;
-  const suggestedName = mode === "complete" && data.state === "ready" ? data.profile?.googleName : undefined;
+  const suggestedName = mode === "complete" && data.state === "ready" ? data.profile?.providerName : undefined;
   if (mode === "complete" && enabled && data.state === "ready") {
     const token = (await cookies()).get(cookieName)?.value;
     if (token && await readProfile(token)) redirect(next);
@@ -35,7 +35,7 @@ export async function AccountPage({ mode, searchParams }: PageProps & { mode: Mo
   return <main className="entry accounts">
     <section className="panel">
       <Link href="/" prefetch={false} className="brand w-fit"><span aria-hidden="true" />SecondBrain</Link>
-      <AccountForm key={mode} google={google} suggestedName={suggestedName} mode={mode} next={next} enabled={enabled}
+      <AccountForm key={mode} github={enabled && (mode === "login" || mode === "signup") && !!githubOrigin()} google={google} suggestedName={suggestedName} mode={mode} next={next} enabled={enabled}
         expired={data.state === "expired" || params.expired === "1"} confirmed={params.confirmed === "1"} reset={params.reset === "1"} />
       {mode === "complete" && <form action={signOut} className="leaveProfile"><button>Sign out</button></form>}
       <ThemePicker />

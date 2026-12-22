@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const marker = "sb:google-arrival";
+const marker = "sb:provider-arrival";
 
 export function rememberArrival(scope: string, onboarding: boolean) {
   try {

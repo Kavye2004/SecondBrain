@@ -178,3 +178,7 @@ The internal password operation approves only a confirmed Supabase owner with a 
 ## 12.1B · Google
 
 POST /internal/google is a loopback-only account bridge with the existing shared secret. Start returns a raw nonce for the Next server. Finish consumes that nonce and exchanges a Google credential for a checked Supabase session. Never log either body. See [setup and verification](../docs/google-signin.md).
+
+## 12.1C.1 · GitHub
+
+POST /internal/github accepts start with a return path or finish with an opaque flow and code. Only the loopback account bridge can call it. The browser returns to /auth/github. Never log codes or credentials. [Guide](../docs/github-signin.md)

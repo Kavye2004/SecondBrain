@@ -50,3 +50,5 @@ MIT License
 [Part 12.1A · Optional accounts and Mac acceptance](docs/accounts.md)
 
 [Optional Google Sign-In and One Tap](docs/google-signin.md) · Part 12.1B
+
+[Optional GitHub sign-in](docs/github-signin.md) · Part 12.1C.1
