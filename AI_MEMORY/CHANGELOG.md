@@ -261,3 +261,7 @@ Added opt-in Google sign-in on login and signup, optional login prompts and prof
 ## 12.1C.1 · GitHub
 
 Added GitHub sign-in, onboarding suggestions, restricted GitHub avatar URLs and the shared arrival card. Provider access remains opt-in. [Guide](../docs/github-signin.md)
+
+## 12.1C.2 · Microsoft
+
+Added Microsoft account access, profile name suggestions and the shared loading and welcome experience. [Guide](../docs/microsoft-signin.md)

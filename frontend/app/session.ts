@@ -19,6 +19,7 @@ export async function signOut() {
   jar.delete(refreshName);
   jar.delete("sb-google-flow");
   jar.delete("sb-github-flow");
+  jar.delete("sb-microsoft-flow");
   jar.set("sb-google-signed-out", "1", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 86400,
     secure: (await headers()).get("origin")?.startsWith("https://") ?? true });
   for (const name of ["login", "signup", "reset"]) jar.delete("sb-check-" + name);
@@ -50,12 +51,14 @@ async function account(token: string) {
     const email: string = user.email;
     const google = googleProfile(user.identities);
     const github = Array.isArray(user.identities) ? user.identities.find((i: {provider?:string}) => i?.provider === "github")?.identity_data : null;
+    const azure = Array.isArray(user.identities) ? user.identities.find((i: {provider?:string}) => i?.provider === "azure")?.identity_data : null;
+    const microsoftName = [azure?.full_name, azure?.name].find(v => typeof v === "string" && v.trim());
     const githubName = [github?.full_name, github?.name, github?.user_name].find(v => typeof v === "string" && v.trim());
     const photo = github?.avatar_url;
     const githubAvatar = typeof photo === "string" && /^https:\/\/avatars\.githubusercontent\.com\/u\/\d+(?:\?v=\d+)?$/.test(photo) ? photo : null;
     const metadata = user.user_metadata;
     const profile = await readProfile(token);
-    const displayName = [profile && [profile.first_name, profile.last_name].filter(Boolean).join(" "), google?.name, githubName, metadata?.full_name, metadata?.name, metadata?.display_name]
+    const displayName = [profile && [profile.first_name, profile.last_name].filter(Boolean).join(" "), google?.name, githubName, microsoftName, metadata?.full_name, metadata?.name, metadata?.display_name]
       .find(value => typeof value === "string" && value.trim());
     const name: string = displayName?.trim().slice(0, 80) || email.split("@")[0];
     const words = name.split(/[\s._+-]+/u).filter(Boolean);
@@ -65,7 +68,7 @@ async function account(token: string) {
     const since = Number.isFinite(created)
       ? new Date(created).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
       : null;
-    return { email, name, initials, since, providerName: google?.name || githubName, avatar: google?.avatar ?? githubAvatar, username: profile?.username, incomplete: profile === null };
+    return { email, name, initials, since, providerName: google?.name || githubName || microsoftName, avatar: google?.avatar ?? githubAvatar, username: profile?.username, incomplete: profile === null };
   } catch {
     // A profile lookup failure should not prevent access to the authenticated library.
     return null;

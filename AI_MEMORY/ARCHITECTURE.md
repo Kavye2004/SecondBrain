@@ -263,3 +263,7 @@ Next holds a five-minute HTTP-only challenge cookie. Google receives the SHA-256
 ## 12.1C.1 · GitHub
 
 Each GitHub flow owns a Supabase SDK PKCE verifier. A single-use cookie references the attempt. After exchange, match the numeric GitHub subject and verified primary email before recording the Supabase session in web_login. No database change. [Guide](../docs/github-signin.md)
+
+## 12.1C.2 · Microsoft
+
+GitHub and Microsoft use separate instances of the PKCE flow store. Microsoft verifies the active UserInfo subject against the Azure identity and requires a matching confirmed email before inserting web_login. No new schema. [Guide](../docs/microsoft-signin.md)

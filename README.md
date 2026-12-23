@@ -52,3 +52,5 @@ MIT License
 [Optional Google Sign-In and One Tap](docs/google-signin.md) · Part 12.1B
 
 [Optional GitHub sign-in](docs/github-signin.md) · Part 12.1C.1
+
+[Optional Microsoft sign-in](docs/microsoft-signin.md) · Part 12.1C.2

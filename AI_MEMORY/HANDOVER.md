@@ -1,3 +1,7 @@
+# Part 12.1C.2 · Microsoft
+
+Run the [Microsoft checks](../docs/microsoft-signin.md) with the owner before publication. Check the Azure claims, isolation and earlier login methods. LinkedIn follows.
+
 # Part 12.1C.1 · GitHub
 
 Run the [GitHub checks](../docs/github-signin.md) before publishing. Test provider cancellation, matching and distinct accounts, isolation and existing password and Google sign-in. Owner manages secrets and Git. Microsoft is next.

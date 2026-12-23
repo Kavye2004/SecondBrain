@@ -1,3 +1,5 @@
+import { providerLogin } from "../services/provider-login.js";
+import { verifyMicrosoft } from "../services/microsoft-access.js";
 import { githubLogin } from "../services/github-access.js";
 import { challenges as googleChallenges, exchange } from "../services/google-access.js";
 import { challenges, verifiedSession, type Purpose } from "../services/web-check.js";
@@ -82,10 +84,12 @@ export async function accountsRoute(app: FastifyInstance, deps: {
     catch { return reply.code(503).send(unavailable); }
   });
 
-  const origin = process.env.SB_GITHUB_ORIGIN;
-  if (origin && /^(?:http:\/\/(?:localhost|127\.0\.0\.1)|https:\/\/[A-Za-z0-9.-]+)(?::[0-9]+)?$/.test(origin)) {
-    const login = githubLogin(origin);
-    app.post<{ Body: { op: string; flow: string; code: string; next: string } }>("/internal/github", {
+  for (const [name, origin] of [
+    ["github", process.env.SB_GITHUB_ORIGIN], ["microsoft", process.env.SB_MICROSOFT_ORIGIN],
+  ] as const) {
+    if (!origin || !/^(?:http:\/\/(?:localhost|127\.0\.0\.1)|https:\/\/[A-Za-z0-9.-]+)(?::[0-9]+)?$/.test(origin)) continue;
+    const login = name === "github" ? githubLogin(origin) : providerLogin(origin, "azure", verifyMicrosoft);
+    app.post<{ Body: { op: string; flow: string; code: string; next: string } }>("/internal/" + name, {
       bodyLimit: 2048, onRequest: guard,
     }, async (req, reply) => {
       reply.header("Cache-Control", "no-store");

@@ -75,9 +75,10 @@ export function googleSettings() {
   return { client, prompt: (process.env.SB_GOOGLE_ONE_TAP ?? env.SB_GOOGLE_ONE_TAP) === "1" };
 }
 
-export function githubOrigin() {
+export function providerOrigin(provider: "github" | "microsoft") {
   if (!accountSecret()) return "";
   const env = parseEnv(readFileSync(resolve(process.cwd(), "../.env"), "utf8"));
-  const origin = process.env.SB_GITHUB_ORIGIN ?? env.SB_GITHUB_ORIGIN ?? "";
+  const key = provider === "github" ? "SB_GITHUB_ORIGIN" : "SB_MICROSOFT_ORIGIN";
+  const origin = process.env[key] ?? env[key] ?? "";
   return /^(?:http:\/\/(?:localhost|127\.0\.0\.1)|https:\/\/[A-Za-z0-9.-]+)(?::[0-9]+)?$/.test(origin) ? origin : "";
 }
