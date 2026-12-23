@@ -27,6 +27,15 @@ async function insert(id: string, profile: Profile) {
   return true;
 }
 
+async function edit(id: string, fields: Profile) {
+  const { supabase } = await import("../db/supabase.js");
+  const { data, error } = await supabase.from("account_profile")
+    .update(fields).eq("user_id", id).select("username").maybeSingle();
+  if (error?.code === "23505") return "conflict";
+  if (error) throw error;
+  return data ? "saved" : "missing";
+}
+
 async function lookup(username: string) {
   const { supabase } = await import("../db/supabase.js");
   const { data, error } = await supabase.from("account_profile")
@@ -40,7 +49,7 @@ async function lookup(username: string) {
 
 export async function accountsRoute(app: FastifyInstance, deps: {
   authenticate?: AuthPreHandler; own?: typeof own; insert?: typeof insert;
-  lookup?: typeof lookup; secret?: string;
+  edit?: typeof edit; lookup?: typeof lookup; secret?: string;
 } = {}) {
   const secret = deps.secret ?? process.env.SB_ACCOUNT_SECRET ?? "";
   if (!/^[a-f0-9]{64}$/.test(secret) || process.env.AUTH_ALLOWED_EMAIL) return;
@@ -51,8 +60,8 @@ export async function accountsRoute(app: FastifyInstance, deps: {
     try { return { profile: await (deps.own ?? own)(req.user!.id) }; }
     catch { return reply.code(503).send(unavailable); }
   });
-  app.post<{ Body: Profile }>("/account/profile", { onRequest: auth, bodyLimit: 2048 },
-    async (req, reply) => {
+  app.route<{ Body: Profile }>({ method: ["POST", "PATCH"], url: "/account/profile", onRequest: auth, bodyLimit: 2048,
+    async handler(req, reply) {
       reply.header("Cache-Control", "no-store");
       const { first_name, last_name, username } = req.body ?? {};
       const valid = (s: unknown) => typeof s === "string" && s.trim() && s.length <= 60 && !/\p{Cc}/u.test(s);
@@ -60,13 +69,19 @@ export async function accountsRoute(app: FastifyInstance, deps: {
           typeof username !== "string" || !/^[A-Za-z0-9_]{3,30}$/.test(username))
         return reply.code(400).send({ error: { code: "INVALID_PROFILE", message: "Check your details." } });
       try {
-        const ok = await (deps.insert ?? insert)(req.user!.id, {
-          first_name: first_name.trim(), last_name: last_name?.trim() ?? null, username,
-        });
+        const fields = { first_name: first_name.trim(), last_name: last_name?.trim() ?? null, username };
+        if (req.method === "PATCH") {
+          const result = await (deps.edit ?? edit)(req.user!.id, fields);
+          if (result === "missing") return reply.code(404).send({ error: { code: "PROFILE_MISSING" } });
+          if (result === "conflict") return reply.code(409).send({ error: { code: "USERNAME_TAKEN" } });
+          return { saved: true };
+        }
+        const ok = await (deps.insert ?? insert)(req.user!.id, fields);
         if (!ok) return reply.code(409).send({ error: { code: "PROFILE_CONFLICT", message: "Profile or username exists." } });
         return reply.code(201).send({ created: true });
       } catch { return reply.code(503).send(unavailable); }
-    });
+    }
+  });
 
   // Only the colocated Next server may resolve a handle. Never forward this response to a browser.
   const guard: AuthPreHandler = async (req, reply) => {

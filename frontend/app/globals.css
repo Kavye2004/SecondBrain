@@ -286,3 +286,13 @@ details[open] > summary span[aria-hidden] { transform:rotate(45deg) }
 .githubReturn { min-height:100dvh; display:grid; justify-items:center; align-content:center; text-align:center; gap:18px; padding:24px; background:radial-gradient(ellipse at top,var(--selected),var(--bg) 70%) }
 .githubReturn h1 { font-size:clamp(24px,4vw,40px); font-weight:650; letter-spacing:-.04em }
 .githubReturn p { max-width:42ch; color:var(--text) }
+
+.userEditor { margin-bottom:18px; overflow-wrap:anywhere }
+.userEditor .namePair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:0 16px }
+.userEditor label { display:block; font-size:14px; margin-top:18px }
+.userEditor input { width:100%; margin-top:7px; border-radius:10px; padding:12px; background:var(--hover); color:var(--ink); border:1px solid var(--edge) }
+.userEditor input:focus-visible { outline:2px solid var(--ring) }
+.userEditor form p { font-size:14px; line-height:1.5; margin:8px 0 16px }
+.preferences.userEditor button { padding:11px 17px; text-transform:none; margin-right:8px }
+.preferences.userEditor button:first-of-type { background:var(--tint); color:var(--soft); border-color:var(--ring) }
+.userEditor [role=status]:not(:empty) { margin-top:14px; color:var(--soft) }

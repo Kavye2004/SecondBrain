@@ -1,3 +1,7 @@
+## Part 12.1D · Profile editing
+
+LinkedIn deferred until verification. Profile editing implemented for existing profiles. Live two-user isolation and provider checks remain pending before broader access.
+
 # SecondBrain · Phase 1 · Part 12.1A
 
 PR #32 merged develop 7a1da57 into main e13eb9b. The latest live examples recovered both identifying marks and abstained on missing dates. Broader evaluation remains open.
@@ -55,3 +59,7 @@ GitHub sign-in is available behind SB_GITHUB_ORIGIN. Live GitHub linking and two
 ## 12.1C.2 · Microsoft
 
 Microsoft sign-in is opt-in via SB_MICROSOFT_ORIGIN. Live testing with Entra and two-user isolation are pending. LinkedIn follows. [Guide](../docs/microsoft-signin.md)
+
+## Part 12.1D.1 · Password sign-in
+
+Password login now shares the provider loading screen and welcome card. Workspace sibling keys are unique. Run the [login checks](../docs/profile-edit.md) before publishing with profile editing.

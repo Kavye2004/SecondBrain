@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { workspaceKey } from "./session";
 import { destination } from "./routes";
 import { accountSecret, config, cookieName, sessionCookies } from "./web-session";
 import { limiter, profileFields } from "./account-policy";
@@ -140,6 +141,10 @@ export async function submitAccount(_previous: string, form: FormData): Promise<
           if (await readProfile(pair.access_token) === null) target = "/complete-profile" + suffix;
         }
         for (const item of updates) jar.set(item);
+        // A short-lived UI hint only. Never use it to authorize a request.
+        jar.set("sb-password-arrival", workspaceKey(pair.access_token), {
+          secure, sameSite: "lax", path: "/", maxAge: 900, httpOnly: false,
+        });
       } else if (purpose) {
         const key = "sb-check-" + purpose;
         const id = jar.get(key)?.value;

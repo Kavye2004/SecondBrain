@@ -34,18 +34,34 @@ export function SigningIn({ opening }: { opening: boolean }) {
   </dialog>;
 }
 
+function consumeGreeting(scope: string) {
+  let password = false;
+  try {
+    password = document.cookie.split(";").some(part => part.trim() === "sb-password-arrival=" + scope);
+    if (password) document.cookie = "sb-password-arrival=; Max-Age=0; Path=/; SameSite=Lax" +
+      (window.location.protocol === "https:" ? "; Secure" : "");
+  } catch { /* Provider greetings can still use tab storage. */ }
+  try {
+    const value = sessionStorage.getItem(marker);
+    if (value) {
+      sessionStorage.removeItem(marker);
+      const entry = JSON.parse(value);
+      if (!password && entry?.scope === scope && entry.until > Date.now())
+        return entry.onboarding ? "Welcome" : "Welcome back";
+    }
+  } catch { /* Tab storage may be unavailable. */ }
+  return password ? "Welcome back" : null;
+}
+
 export function Welcome({ scope, name }: { scope: string; name?: string }) {
   const modal = useRef<HTMLDialogElement>(null);
   const greeting = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const node = modal.current!;
     try {
-      const value = sessionStorage.getItem(marker);
-      if (!value) return;
-      const entry = JSON.parse(value);
-      sessionStorage.removeItem(marker);
-      if (entry?.scope !== scope || !(entry.until > Date.now())) return;
-      greeting.current!.textContent = entry.onboarding ? "Welcome" : "Welcome back";
+      const text = consumeGreeting(scope);
+      if (!text) return;
+      greeting.current!.textContent = text;
       node.showModal();
     } catch { /* The workspace remains usable without a greeting. */ }
   }, [scope]);

@@ -17,6 +17,7 @@ export async function signOut() {
   const token = jar.get(cookieName)?.value;
   jar.delete(cookieName);
   jar.delete(refreshName);
+  jar.delete("sb-password-arrival");
   jar.delete("sb-google-flow");
   jar.delete("sb-github-flow");
   jar.delete("sb-microsoft-flow");
@@ -68,7 +69,7 @@ async function account(token: string) {
     const since = Number.isFinite(created)
       ? new Date(created).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
       : null;
-    return { email, name, initials, since, providerName: google?.name || githubName || microsoftName, avatar: google?.avatar ?? githubAvatar, username: profile?.username, incomplete: profile === null };
+    return { fields: profile, email, name, initials, since, providerName: google?.name || githubName || microsoftName, avatar: google?.avatar ?? githubAvatar, username: profile?.username, incomplete: profile === null };
   } catch {
     // A profile lookup failure should not prevent access to the authenticated library.
     return null;

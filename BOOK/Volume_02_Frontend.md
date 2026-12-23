@@ -221,3 +221,7 @@ GitHub returns to Supabase, then Supabase returns a code to the app. The app rem
 ## 2.21 Microsoft and provider-specific identity checks
 
 A shared button component can start two distinct authorization flows. Each provider keeps a separate cookie, callback and server-side verifier. For Microsoft, the backend checks the subject returned by UserInfo against the Azure identity. The workspace reads the profile only after sign-in. [Microsoft setup](../docs/microsoft-signin.md).
+
+## Part 12.1D · Profile editing
+
+Settings passes the saved profile into a controlled editor. Save checks the active workspace session and refreshes the layout. Cancel discards the draft. See [acceptance steps](../docs/profile-edit.md).
