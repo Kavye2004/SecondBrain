@@ -54,3 +54,7 @@ MIT License
 [Optional GitHub sign-in](docs/github-signin.md) · Part 12.1C.1
 
 [Optional Microsoft sign-in](docs/microsoft-signin.md) · Part 12.1C.2
+
+### Local speech and subtitle export
+
+[Part 13.1](docs/part13-1.md) adds local MP4 and MOV speech previews, SRT export and configurable transcription language. Web uploads support WAV and M4A.

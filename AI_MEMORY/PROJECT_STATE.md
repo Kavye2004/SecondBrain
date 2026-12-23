@@ -1,3 +1,7 @@
+## Part 13.1 · Local transcription
+
+PR #37 merged 744711a into f6d66b2. Local subtitle export and extended M4A decoding are implemented. Live speech checks and two-user isolation are pending. Video upload follows in 13.2.
+
 ## Part 12.1D · Profile editing
 
 LinkedIn deferred until verification. Profile editing implemented for existing profiles. Live two-user isolation and provider checks remain pending before broader access.
@@ -63,3 +67,11 @@ Microsoft sign-in is opt-in via SB_MICROSOFT_ORIGIN. Live testing with Entra and
 ## Part 12.1D.1 · Password sign-in
 
 Password login now shares the provider loading screen and welcome card. Workspace sibling keys are unique. Run the [login checks](../docs/profile-edit.md) before publishing with profile editing.
+
+## Part 13.1A · Adaptive transcription preview
+
+Local pause grouping, bounded retries, repetition review and timestamped output are opt-in. Compare Small and Medium on real speech before changing worker defaults. See [instructions](../docs/part13-1.md).
+
+## Part 13.1B · Retry checks
+
+Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.

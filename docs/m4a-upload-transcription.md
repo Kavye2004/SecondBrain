@@ -1,6 +1,8 @@
+> See [Part 13.1](part13-1.md) for the current language settings and duration limits. The original setup follows.
+
 # Direct M4A upload and transcription
 
-The existing authenticated `POST /items/audio` route accepts `.m4a` with `audio/mp4`, `audio/x-m4a`, or `audio/m4a`. It saves the original with the canonical media type `audio/mp4` in the private `secondbrain-audio` bucket. Each upload can be up to 1 MiB. This release supports a single AAC or Apple Lossless audio track and up to 30 seconds of decoded audio.
+The existing authenticated `POST /items/audio` route accepts `.m4a` with `audio/mp4`, `audio/x-m4a`, or `audio/m4a`. It saves the original with the canonical media type `audio/mp4` in the private `secondbrain-audio` bucket. Each upload can be up to 1 MiB. This release supports a single AAC or Apple Lossless audio track and up to 120 seconds of decoded audio.
 
 The API checks the extension, media type and container header before accepting an upload. The worker checks the stream, enforces the duration limit and converts the audio to temporary PCM for local Whisper. HTTP `201` confirms that the original was captured. Check `GET /items` for the final state. An unsupported stream or an overlong recording can reach `failed` after capture. If a tool was missing, install it and run `npm run requeue:audio --workspace=backend -- "<item-id>"` to retry the stored original.
 

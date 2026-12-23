@@ -6,7 +6,7 @@ import { AudioContentError } from "./audio-content-error.js";
 
 const run = promisify(execFile);
 const SAMPLE_RATE = 16_000;
-const MAX_PCM_BYTES = 30 * SAMPLE_RATE * 2;
+const MAX_PCM_BYTES = 120 * SAMPLE_RATE * 2;
 
 async function runMediaTool(tool: "ffprobe" | "ffmpeg", args: string[], directory: string, maxBuffer: number) {
   try {
@@ -25,13 +25,13 @@ async function runMediaTool(tool: "ffprobe" | "ffmpeg", args: string[], director
       throw new Error("Install FFmpeg and make sure ffmpeg and ffprobe are on the worker PATH.");
     }
     if (failure.killed || failure.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
-      throw new AudioContentError("M4A decoding exceeded its time or output limit.");
+      throw new AudioContentError("Media decoding exceeded its time or output limit.");
     }
-    throw new AudioContentError("Could not read the M4A audio.");
+    throw new AudioContentError("Could not decode the media file.");
   }
 }
 
-function pcmWaveHeader(byteLength: number): Buffer {
+export function pcmWaveHeader(byteLength: number): Buffer {
   const header = Buffer.alloc(44);
   header.write("RIFF");
   header.writeUInt32LE(36 + byteLength, 4);
@@ -52,9 +52,17 @@ export async function normalizeM4a(bytes: Uint8Array, directory: string, destina
   const input = join(directory, "input.m4a");
   await writeFile(input, bytes, { mode: 0o600 });
 
+  await decodeMedia(input, "m4a", directory, destination);
+}
+
+// Only the local preview command accepts a video path. Uploads always use
+// the private M4A copy above and retain the single-track restriction.
+export async function decodeMedia(input: string, kind: "m4a" | "video" | "wav",
+    directory: string, destination: string) {
   const inputOptions = [
     "-max_alloc", "67108864", "-max_streams", "4", "-protocol_whitelist", "file",
-    "-enable_drefs", "0", "-use_absolute_path", "0", "-f", "mov", "-i", input,
+    ...(kind === "wav" ? ["-f", "wav"] :
+      ["-enable_drefs", "0", "-use_absolute_path", "0", "-f", "mov"]), "-i", input,
   ];
   const probe = await runMediaTool("ffprobe", [
     "-v", "error", ...inputOptions, "-show_entries", "stream=codec_type,codec_name",
@@ -63,19 +71,24 @@ export async function normalizeM4a(bytes: Uint8Array, directory: string, destina
   const { streams } = JSON.parse(probe.toString("utf8")) as {
     streams?: Array<{ codec_type: string; codec_name: string }>;
   };
-  if (streams?.length !== 1 || streams[0]?.codec_type !== "audio" ||
-      !["aac", "alac"].includes(streams[0].codec_name)) {
+  if (kind === "m4a" && (streams?.length !== 1 || streams[0]?.codec_type !== "audio" ||
+      !["aac", "alac"].includes(streams[0].codec_name))) {
     throw new AudioContentError("M4A must contain a single AAC or Apple Lossless audio track.");
   }
+
+  if (!streams?.some(stream => stream.codec_type === "audio"))
+    throw new AudioContentError("This file has no audio track.");
+  if (kind === "video" && !streams.some(stream => stream.codec_type === "video"))
+    throw new AudioContentError("Expected a video with an audio track.");
 
   // Read slightly past the limit to detect overlong clips instead of transcribing a truncated clip.
   const pcm = await runMediaTool("ffmpeg", [
     "-nostdin", "-v", "error", "-xerror", "-filter_threads", "1", "-threads:a", "1",
     ...inputOptions, "-map", "0:a:0", "-af", "asetpts=N/SR/TB",
-    "-t", "30.1", "-ac", "1", "-ar", String(SAMPLE_RATE), "-c:a", "pcm_s16le",
+    "-t", "120.1", "-ac", "1", "-ar", String(SAMPLE_RATE), "-c:a", "pcm_s16le",
     "-f", "s16le", "pipe:1",
-  ], directory, 1024 * 1024);
-  if (pcm.length === 0) throw new AudioContentError("M4A did not contain playable audio.");
-  if (pcm.length > MAX_PCM_BYTES) throw new AudioContentError("Audio clips must be at most 30 seconds.");
+  ], directory, MAX_PCM_BYTES + 6400);
+  if (pcm.length === 0) throw new AudioContentError("File did not contain playable audio.");
+  if (pcm.length > MAX_PCM_BYTES) throw new AudioContentError("Audio clips must be at most 120 seconds.");
   await writeFile(destination, Buffer.concat([pcmWaveHeader(pcm.length), pcm]), { mode: 0o600 });
 }

@@ -1,3 +1,7 @@
+## Part 13.1 · Local transcription
+
+Added optional language selection, bounded PCM gain, silence rejection, up to two minutes of M4A and local transcript and subtitle export.
+
 ## Part 12.1D · Profile editing
 
 Settings now supports first name, optional last name and case-sensitive username changes. Microsoft remains the latest enabled provider milestone.
@@ -273,3 +277,11 @@ Added Microsoft account access, profile name suggestions and the shared loading 
 ## Part 12.1D.1 · Password sign-in
 
 Password login now shares the provider loading screen and welcome card. Workspace sibling keys are unique. Run the [login checks](../docs/profile-edit.md) before publishing with profile editing.
+
+## Part 13.1A · Adaptive transcription preview
+
+Local pause grouping, bounded retries, repetition review and timestamped output are opt-in. Compare Small and Medium on real speech before changing worker defaults. See [instructions](../docs/part13-1.md).
+
+## Part 13.1B · Retry checks
+
+Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.

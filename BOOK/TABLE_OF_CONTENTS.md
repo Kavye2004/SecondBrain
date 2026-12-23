@@ -115,3 +115,5 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 **Status:** Volumes 01, 02, 03, and 05 are in progress; Volume 07 is complete (see above). Volumes 04, 06, 08–10 are still empty skeletons, to be written as their respective phases begin. See `AI_MEMORY/TASK_CONTEXT.md` for the current task.
 
 - [Part 12.1D · Profile editing](../docs/profile-edit.md)
+
+- [Part 13.1 · Local speech and subtitle export](../docs/part13-1.md)

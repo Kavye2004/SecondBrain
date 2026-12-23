@@ -615,3 +615,11 @@ For a follow-up about one short source, the server reloads it under the signed-i
 A vector matched to itself checks storage and offsets. A paraphrase has a different vector. A test that supplies the right passage to a reviewer skips the step that finds it. A live conversation also needs a saved citation before a pronoun can refer back to it.
 
 For a short location statement, compare the exact possession with the question and quote the location. A later visible feature is eligible only when the sentence names the same container. For example, a label on a toolbox says nothing about a mark on the shelf. Never use the same text to invent an insurance date. Recheck ownership and the current note on each turn.
+
+## Part 13.1 · Local speech and subtitle export
+
+The worker decodes the first audio track, checks PCM samples and raises quiet peaks by at most four times. Digital silence is rejected before recognition. Whisper runs on a private temporary copy. The worker saves plain text, while the local preview also exports SRT cues. [Mac checks and limits](../docs/part13-1.md).
+
+### 13.1A · Adaptive preview
+
+An opt-in preview groups PCM activity intervals with padding. Mismatched counts or repetitions trigger bounded retries. Keep first-pass alternatives for review and never infer a missing sentence from its context. Normal web jobs remain unchanged.
