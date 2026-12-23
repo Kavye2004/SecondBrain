@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfileEditor } from "./profile-editor";
 import { forgetWorkspace, useTabField } from "./tab-state";
 import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
@@ -179,6 +180,7 @@ export function WorkspaceView({view}: {view: View}) {
 }
 
 type ShelfProps = {
+  profile: ReadyLibrary["profile"];
   outlet: ReactNode;
   rename: typeof renameItem;
   scope: string; chat: typeof sendChat; search: typeof searchLibrary; items: Items; capture: typeof saveItem;
@@ -189,7 +191,7 @@ export function Shelf(props: ShelfProps) {
   return mounted ? <Workspace {...props} /> : <section className="shelf" aria-busy="true">Loading library…</section>;
 }
 
-function Workspace({ outlet, items, rename, capture, search, chat, scope }: ShelfProps) {
+function Workspace({ profile, outlet, items, rename, capture, search, chat, scope }: ShelfProps) {
   const pathname = usePathname();
   const {view: mode, id} = route(pathname);
   const [lastChat, rememberChat] = useTabField(scope, "chat", "", 36);
@@ -340,7 +342,10 @@ function Workspace({ outlet, items, rename, capture, search, chat, scope }: Shel
       <PageContent.Provider value={{
         search: <Heading title={views.search}/>,
         chat: invalidChat ? <Unavailable href="/chat"/> : <Heading title={views.chat}/>,
-        settings: <><Heading title="Settings"/><section className="preferences">
+        settings: <><Heading title="Settings"/>
+          {profile?.fields && <ProfileEditor fields={profile.fields} scope={scope} />}
+          {profile?.incomplete && <Link className="settingsLink" href="/complete-profile">Finish profile</Link>}
+          <section className="preferences">
           <h2>Appearance</h2>
           <p>Your theme stays in this browser. Reading font and motion apply to this tab.</p>
           <Preferences font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>

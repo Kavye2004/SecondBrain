@@ -1,3 +1,7 @@
+## Part 12.1D · Profile editing
+
+0016 grants service_role column updates on first_name, last_name and username. The existing lowercase reservation index enforces uniqueness. Browser permissions are unchanged.
+
 # DATABASE_SCHEMA.md — Second Brain
 
 > Maintain ER diagrams, relationships, indexes, constraints, migration history, and optimization notes here. Draft pulled from PRD Section 11 — expand as real migrations are written.

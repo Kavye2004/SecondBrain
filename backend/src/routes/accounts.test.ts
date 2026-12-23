@@ -70,3 +70,43 @@ test("a private allowlist overrides even a configured account secret", async t =
   assert.equal((await app.inject({ method: "POST", url: "/internal/account",
     headers: { authorization: "Bearer " + secret }, payload: { username: "blue_jay" } })).statusCode, 404);
 });
+
+test("profile changes use the authenticated owner and only editable fields", async t => {
+  const previous = process.env.AUTH_ALLOWED_EMAIL;
+  delete process.env.AUTH_ALLOWED_EMAIL;
+  const app = Fastify();
+  t.after(async () => {
+    await app.close();
+    if (previous !== undefined) process.env.AUTH_ALLOWED_EMAIL = previous;
+  });
+  const writes: unknown[] = [];
+  await accountsRoute(app, {
+    secret,
+    authenticate: async (req, reply) => {
+      if (!req.headers.authorization) return reply.code(401).send({});
+      req.user = { id: "owner", email: null };
+    },
+    edit: async (id, fields) => {
+      writes.push({ id, fields });
+      if (fields.username === "Taken") return "conflict";
+      if (fields.username === "Missing") return "missing";
+      if (fields.username === "Offline") throw Error("private details");
+      return "saved";
+    },
+  });
+  const patch = (username: string, first_name = "  रिया ", auth = true) =>
+    app.inject({ method: "PATCH", url: "/account/profile", headers: auth ? { authorization: "test" } : {},
+      payload: { first_name, last_name: null, username, user_id: "other", email: "x@example.invalid" } });
+  assert.equal((await patch("Sky", "A", false)).statusCode, 401);
+  assert.equal((await patch("a!b")).statusCode, 400);
+  assert.equal((await patch("Sky", "   ")).statusCode, 400);
+  const result = await patch("Sky");
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.headers["cache-control"], "no-store");
+  assert.deepEqual(writes, [{ id: "owner", fields: { first_name: "रिया", last_name: null, username: "Sky" } }]);
+  assert.equal((await patch("Taken")).statusCode, 409);
+  assert.equal((await patch("Missing")).statusCode, 404);
+  const offline = await patch("Offline");
+  assert.equal(offline.statusCode, 503);
+  assert.doesNotMatch(offline.body, /private details/);
+});

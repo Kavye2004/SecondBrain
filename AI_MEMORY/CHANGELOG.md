@@ -1,3 +1,7 @@
+## Part 12.1D · Profile editing
+
+Settings now supports first name, optional last name and case-sensitive username changes. Microsoft remains the latest enabled provider milestone.
+
 # CHANGELOG.md — Second Brain
 
 > Every completed change: Date, Files Changed, Reason, Impact, Breaking Changes.
@@ -265,3 +269,7 @@ Added GitHub sign-in, onboarding suggestions, restricted GitHub avatar URLs and 
 ## 12.1C.2 · Microsoft
 
 Added Microsoft account access, profile name suggestions and the shared loading and welcome experience. [Guide](../docs/microsoft-signin.md)
+
+## Part 12.1D.1 · Password sign-in
+
+Password login now shares the provider loading screen and welcome card. Workspace sibling keys are unique. Run the [login checks](../docs/profile-edit.md) before publishing with profile editing.

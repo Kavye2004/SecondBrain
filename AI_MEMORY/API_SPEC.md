@@ -1,3 +1,7 @@
+## Part 12.1D · Profile editing
+
+PATCH /account/profile accepts first_name, nullable last_name and username. The session supplies the owner. Returns 200, 400, 401, 404 for missing profile, 409 for reservation conflicts or 503 on service failure.
+
 # API_SPEC.md — Second Brain
 
 > Complete API documentation. Every endpoint needs: Purpose, Request, Response, Validation, Authentication, Possible Errors, Status Codes, Examples. Fill each section in as it's actually implemented — this is a draft skeleton pulled from PRD Section 13.

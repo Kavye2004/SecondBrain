@@ -1,5 +1,6 @@
 "use client";
 
+import { SigningIn } from "./arrival";
 import { ProviderButton } from "./github-button";
 import { GoogleButton } from "./google-button";
 import Link from "next/link";
@@ -53,7 +54,8 @@ export function AccountForm({ microsoft, github, google, suggestedName, mode, ne
     <p>{login && expired ? "Your session expired. Sign in again." :
       login && confirmed ? "Email verified. Sign in with your password to continue." :
       login && reset ? "Password updated. Sign in again." : hint}</p>
-    <form action={submit}>
+    {login && pending && <SigningIn opening={false} />}
+    <form action={submit} aria-busy={pending}>
       <input type="hidden" name="mode" value={mode} />
       <input type="hidden" name="next" value={next} />
       {(mode === "signup" || mode === "complete") && <>
@@ -84,7 +86,7 @@ export function AccountForm({ microsoft, github, google, suggestedName, mode, ne
       </>}
       {login && enabled && <Link className="forgotLink" href={"/forgot-password" + suffix}>Forgot password?</Link>}
       {error && <div role="alert">{error}</div>}
-      <button className="primary" disabled={pending}>{pending ? "Please wait…" : action}<span aria-hidden="true">→</span></button>
+      <button className="primary" disabled={pending}>{pending ? (login ? "Signing you in…" : "Please wait…") : action}<span aria-hidden="true">→</span></button>
     </form>
     {google && <GoogleButton {...google} next={next} />}
     {(github || microsoft) && !google && <div className="providerDivider">or</div>}
