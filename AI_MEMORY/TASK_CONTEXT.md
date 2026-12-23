@@ -1,3 +1,7 @@
+## Part 13.1 · Local transcription
+
+Use the profile release as the baseline. LinkedIn is deferred. Validate audio first. Next add in-app video uploads with persistent timestamps.
+
 ## Part 12.1D · Profile editing
 
 Work from the Microsoft merge. LinkedIn is deferred. Test profile edits with two independent accounts.
@@ -17,3 +21,11 @@ Follow the [Google runbook](../docs/google-signin.md) on an isolated project aft
 ## Part 12.1D.1 · Password sign-in
 
 Password login now shares the provider loading screen and welcome card. Workspace sibling keys are unique. Run the [login checks](../docs/profile-edit.md) before publishing with profile editing.
+
+## Part 13.1A · Adaptive transcription preview
+
+Local pause grouping, bounded retries, repetition review and timestamped output are opt-in. Compare Small and Medium on real speech before changing worker defaults. See [instructions](../docs/part13-1.md).
+
+## Part 13.1B · Retry checks
+
+Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.

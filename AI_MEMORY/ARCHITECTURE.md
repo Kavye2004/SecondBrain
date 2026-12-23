@@ -1,3 +1,7 @@
+## Part 13.1 · Local transcription
+
+The local preview uses a bounded FFmpeg decoder and Whisper without storage, queues or enrichment. Web audio remains owner-scoped. No schema changes.
+
 # ARCHITECTURE.md — Second Brain
 
 > Complete architecture reference. Update whenever an architectural decision is made — cross-reference `DECISIONS.md` for the *why* behind each choice.

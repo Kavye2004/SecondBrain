@@ -1,8 +1,10 @@
+> See [Part 13.1](part13-1.md) for the current language settings and duration limits. The original setup follows.
+
 # Audio upload and local transcription
 
 Authenticated `POST /items/audio` accepts one multipart field named `file`. Use a `.wav` file with 16 kHz mono 16-bit PCM, at most 30 seconds and 1 MiB. The API validates the RIFF chunks and calculates duration from the sample bytes. For direct M4A capture, use the [M4A setup and smoke test](m4a-upload-transcription.md).
 
-The API captures the original in the private `secondbrain-audio` bucket at `<user-id>/<item-id>.wav` and queues it on the existing Redis worker. A `201` confirms capture. The item reaches `ready` after the worker saves the English transcript in `extracted_text`. A failed transcription leaves the original available for a retry. Audio inference runs locally with `whisper.cpp`. The existing optional LLM enrichment can send extracted text to its configured provider. Start the worker with `LLM_API_KEY=` for the local-only smoke test.
+The API captures the original in the private `secondbrain-audio` bucket at `<user-id>/<item-id>.wav` and queues it on the existing Redis worker. A `201` confirms capture. The item reaches `ready` after the worker saves the transcript in `extracted_text`. A failed transcription leaves the original available for a retry. Audio inference runs locally with `whisper.cpp`. The existing optional LLM enrichment can send extracted text to its configured provider. Start the worker with `LLM_API_KEY=` for the local-only smoke test.
 
 ## 1. Set up the development services
 

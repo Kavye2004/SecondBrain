@@ -74,11 +74,12 @@ export function UploadFile({ onSaved, setUploading }: {
       <span aria-hidden="true">↑</span>
       <strong>{file ? file.name : "Choose a file or drop it here"}</strong>
       <small>{file ? (file.size < megabyte ? Math.ceil(file.size / 1024) + " KB" :
-        (file.size / megabyte).toFixed(2) + " MB") : "PDF, PNG or JPEG up to 6 MB · WAV or M4A up to 1 MB, 30 seconds"}</small>
+        (file.size / megabyte).toFixed(2) + " MB") : "PDF, PNG or JPEG up to 6 MB · Audio up to 1 MiB · WAV 30 sec · M4A 2 min"}</small>
     </button>
     {file && <input className="nameField" aria-label="File title" placeholder="File title (optional)"
       readOnly={busy} maxLength={120} value={title} onChange={event => setTitle(event.target.value)} />}
-    {file?.name.toLowerCase().endsWith(".wav") && <p>WAV requires 16 kHz mono, 16-bit PCM.</p>}
+    {file?.name.toLowerCase().endsWith(".wav") && <p>WAV requires 16 kHz mono, 16-bit PCM, up to 30 seconds.</p>}
+    {file?.name.toLowerCase().endsWith(".m4a") && <p>Up to 2 minutes · one AAC or Apple Lossless track.</p>}
     {file && !busy && <button type="button" className="removeFile" onClick={() => choose()}>Remove file</button>}
     {busy && <progress aria-label="Upload progress" max={100} value={progress} />}
     <div className="savebar">

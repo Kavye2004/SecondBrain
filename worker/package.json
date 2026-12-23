@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
+    "transcribe:local": "node dist/transcribe-local.js",
     "backfill:search": "node dist/jobs/backfill-search.js",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",

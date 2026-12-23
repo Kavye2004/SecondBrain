@@ -1,3 +1,7 @@
+## Part 13.1 · Local transcription
+
+POST /items/audio retains 1 MiB. WAV stays at 30 seconds and M4A now accepts up to 120 decoded seconds at the worker. MP4 and MOV are local command inputs only.
+
 ## Part 12.1D · Profile editing
 
 PATCH /account/profile accepts first_name, nullable last_name and username. The session supplies the owner. Returns 200, 400, 401, 404 for missing profile, 409 for reservation conflicts or 503 on service failure.

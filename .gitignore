@@ -63,3 +63,6 @@ __pycache__/
 
 # Redis persistence
 dump.rdb
+
+# Private local speech exports
+SecondBrain-Transcript-*/
