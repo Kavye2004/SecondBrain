@@ -51,3 +51,7 @@ Google button, optional One Tap, new profile setup and Google avatar fallback ar
 ## 12.1C.1 · GitHub
 
 GitHub sign-in is available behind SB_GITHUB_ORIGIN. Live GitHub linking and two-user isolation remain pending. Microsoft and LinkedIn follow. [Guide](../docs/github-signin.md)
+
+## 12.1C.2 · Microsoft
+
+Microsoft sign-in is opt-in via SB_MICROSOFT_ORIGIN. Live testing with Entra and two-user isolation are pending. LinkedIn follows. [Guide](../docs/microsoft-signin.md)

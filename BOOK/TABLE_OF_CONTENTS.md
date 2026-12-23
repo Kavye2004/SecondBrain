@@ -39,6 +39,7 @@
 - 2.18 Matching a username and verifying a session
 - 2.19 Google sign-in and account ownership
 - 2.20 GitHub sign-in and redirect handling
+- 2.21 Microsoft and provider-specific identity checks
 
 ## Volume 03 — Backend
 *(in progress — started July 20, 2026)*

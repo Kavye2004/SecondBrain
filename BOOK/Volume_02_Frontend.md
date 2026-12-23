@@ -217,3 +217,7 @@ Supabase chooses the user UUID. Existing profiles keep their names, items and ch
 ## 2.20 GitHub sign-in and redirect handling
 
 GitHub returns to Supabase, then Supabase returns a code to the app. The app removes the code from the address bar and submits it through a server action. The PKCE verifier stays with the server that started the attempt. The app checks the provider identity before granting workspace access. The saved destination is validated again before navigation. [Setup and tests](../docs/github-signin.md).
+
+## 2.21 Microsoft and provider-specific identity checks
+
+A shared button component can start two distinct authorization flows. Each provider keeps a separate cookie, callback and server-side verifier. For Microsoft, the backend checks the subject returned by UserInfo against the Azure identity. The workspace reads the profile only after sign-in. [Microsoft setup](../docs/microsoft-signin.md).

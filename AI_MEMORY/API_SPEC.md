@@ -182,3 +182,7 @@ POST /internal/google is a loopback-only account bridge with the existing shared
 ## 12.1C.1 · GitHub
 
 POST /internal/github accepts start with a return path or finish with an opaque flow and code. Only the loopback account bridge can call it. The browser returns to /auth/github. Never log codes or credentials. [Guide](../docs/github-signin.md)
+
+## 12.1C.2 · Microsoft
+
+POST /internal/microsoft starts and completes a Microsoft attempt behind the loopback guard. The browser returns to /auth/microsoft. The server accepts only an approved Supabase session. [Guide](../docs/microsoft-signin.md)

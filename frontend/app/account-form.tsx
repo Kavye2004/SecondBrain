@@ -1,6 +1,6 @@
 "use client";
 
-import { GithubButton } from "./github-button";
+import { ProviderButton } from "./github-button";
 import { GoogleButton } from "./google-button";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
@@ -33,8 +33,8 @@ function Password({ name, label, login }: { name: string; label: string; login?:
   </>;
 }
 
-export function AccountForm({ github, google, suggestedName, mode, next, expired, reset, confirmed, enabled }: {
-  github: boolean; google: {client: string; hasFlow: boolean; prompt: boolean} | null; suggestedName?: string;
+export function AccountForm({ microsoft, github, google, suggestedName, mode, next, expired, reset, confirmed, enabled }: {
+  microsoft: boolean; github: boolean; google: {client: string; hasFlow: boolean; prompt: boolean} | null; suggestedName?: string;
   mode: Mode; next: string; expired: boolean; reset: boolean; confirmed: boolean; enabled: boolean;
 }) {
   useEffect(() => { if (mode !== "complete") forgetWorkspace(); }, [mode]);
@@ -87,8 +87,9 @@ export function AccountForm({ github, google, suggestedName, mode, next, expired
       <button className="primary" disabled={pending}>{pending ? "Please wait…" : action}<span aria-hidden="true">→</span></button>
     </form>
     {google && <GoogleButton {...google} next={next} />}
-    {github && !google && <div className="providerDivider">or</div>}
-    {github && <GithubButton next={next} />}
+    {(github || microsoft) && !google && <div className="providerDivider">or</div>}
+    {github && <ProviderButton provider="GitHub" next={next} />}
+    {microsoft && <ProviderButton provider="Microsoft" next={next} />}
     {enabled && <div className="accountLinks">
       {login && <>New here? <Link href={"/signup" + suffix}>Create account</Link></>}
       {mode === "verify" && <Link href={"/resend" + suffix}>Request another code</Link>}
