@@ -1,3 +1,4 @@
+import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 let rows=[],sessions=[];
@@ -26,6 +27,10 @@ if(path==='/items'||path==='/items/catalog'){
 if(path==='/items/matches')return send(rows.filter(r=>r.extracted_text.includes(b.query)).map(r=>r.id))
 if(path.startsWith('/items/')){
  let r=rows.find(r=>path.includes(r.id));if(!r)return send({},404);
+ if(path.endsWith('/study')){
+  if(b.action!=='guide')return send({},403);
+  return send({...studyGuide(studyPassages(r),b.page,b.query),revision:'0'.repeat(64),ai:false});
+ }
  if(req.method==='PATCH'){r.custom_title=b.title;return send(b)}
  if(req.method==='DELETE'){rows=rows.filter(x=>x!==r);return send(null,204)}
  return send(r)

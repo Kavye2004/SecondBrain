@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+POST /items/:id/study accepts action guide with optional page, query and revision or action explain with index and revision. Zero-based guide pages contain at most six passages. Returns a revision, counts and an AI availability flag. The explain response carries the selected index, revision and lesson. The frontend POST /study requires the workspace header and adds the bearer on the server. Errors include 400 invalid, 401 unauthenticated, 403 AI disabled, 404 inaccessible, 409 stale or pending, 422 empty, 429 busy and 503 unavailable. [Guide](../docs/part14-1.md)
+
 ## Part 13.1 · Local transcription
 
 POST /items/audio retains 1 MiB. WAV stays at 30 seconds and M4A now accepts up to 120 decoded seconds at the worker. MP4 and MOV are local command inputs only.

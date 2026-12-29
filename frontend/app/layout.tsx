@@ -6,6 +6,7 @@ import "./globals.css";
 import "./studio.css";
 import "./daybreak.css";
 import "./signature.css";
+import "./study.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",

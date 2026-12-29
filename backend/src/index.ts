@@ -1,3 +1,4 @@
+import { studyRoute } from "./routes/study.js";
 import { deleteItemRoute } from "./routes/delete-item.js";
 import { accountsRoute } from "./routes/accounts.js";
 // Loads the repo-root .env regardless of npm workspace cwd (see config/load-env.ts)
@@ -61,6 +62,7 @@ export function buildServer() {
   app.register(healthRoute);
   app.register(accountsRoute);
   app.register(itemsRoute);
+  app.register(studyRoute);
   app.register(searchRoute);
   app.register(chatRoute);
   app.register(graphRoute);

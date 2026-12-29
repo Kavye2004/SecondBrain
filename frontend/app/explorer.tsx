@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore, useState, type ReactNode } from "react";
+import type {Passage} from "@second-brain/shared/src/study.mjs";
+import { lazy,Suspense,useRef,useEffect,useSyncExternalStore, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ReadSource } from "./source-content";
 import { Icon } from "./art";
@@ -9,6 +10,8 @@ import { Divider } from "./panes";
 import {Thread} from "./signature";
 import { Sky } from "./sky";
 import type { library } from "./session";
+
+const StudyGuide=lazy(()=>import("./study-guide"));
 
 type Items = Extract<Awaited<ReturnType<typeof library>>, {state:"ready"}>["items"];
 type Item = Items[number];
@@ -113,6 +116,25 @@ function countWords(text:string) {
 
 function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
   const [copied,setCopied] = useState("");
+  const [studying,study]=useState(false);
+  const [target,setTarget]=useState<Passage>();
+  const highlight=useRef<HTMLElement>(null);
+  const seek=useRef<((index:number)=>void)|null>(null);
+  useEffect(()=>{
+    if(studying||!target)return;
+    if(target.cue!==undefined)seek.current?.(target.cue);
+    else {
+      highlight.current?.focus({preventScroll:true});
+      highlight.current?.scrollIntoView({block:"center"});
+    }
+  },[target,studying]);
+  function openSource(row:Passage){
+    const source=row.cue===undefined?item.text:item.cues[row.cue]?.text;
+    if(!source||source.slice(row.start,row.end)!==row.text)return false;
+    if(row.cue!==undefined&&item.cues[row.cue]?.start!==row.seconds)return false;
+    setTarget(row);
+    return true;
+  }
   const words = countWords(item.text);
   const timestamp = Date.parse(item.date);
   const untitled = !item.customTitle && item.type === "text" && item.text.startsWith(item.title) && item.title.length > 72;
@@ -137,14 +159,19 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
       </div>
     </div>
     <div role="status" className="notice">{copied}</div>
+    {item.status==="ready"&&(item.text.trim()||item.cues.length>0)&&
+      <button className="studyTrigger" onClick={()=>{setTarget(undefined);study(true)}}><Icon name="text"/>Study this source <Icon name="arrow"/></button>}
+    {studying&&<Suspense fallback={<p role="status">Opening study guide…</p>}>
+      <StudyGuide id={item.id} title={item.title} openSource={openSource} close={()=>study(false)}/>
+    </Suspense>}
     {item.tags.length > 0 && <div className="topics">{item.tags.map(tag =>
       <button key={tag} onClick={() => filter(tag)}>#{tag}</button>)}</div>}
     {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
     {item.type === "video" && item.status === "ready" && item.cues.length ?
-      <VideoReader id={item.id} cues={item.cues} title={item.title}/> :
+      <VideoReader seekRef={seek} id={item.id} cues={item.cues} title={item.title}/> :
       item.type === "video" && item.status === "failed" ?
       <p>Video processing failed. Check the audio track, two-minute limit and worker logs.</p> :
-      <div className="sourceText" dir="auto">{item.text || (item.status === "processing" ?
+      <div className="sourceText" dir="auto">{target&&target.cue===undefined?<>{item.text.slice(0,target.start)}<mark className="studyMark" tabIndex={-1} ref={highlight}>{target.text}</mark>{item.text.slice(target.end)}</>:item.text || (item.status === "processing" ?
       "Processing this item…" : "No extracted text available.")}</div>}
     {item.summary && <details className="insight" open>
       <summary><Icon name="sparkle"/>AI summary<Icon name="down"/></summary>

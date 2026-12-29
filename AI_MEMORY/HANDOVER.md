@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+Use the incremental SecondBrain-14.1.sh installer for the merged 13.2E baseline. Reuse the existing Ollama model only on request. The offline preview simulates explanations. Use model-test on the Mac for a synthetic check. Earlier release commands below are historical. [Guide](../docs/part14-1.md)
+
 ## Part 13.2E · Signature
 
 Use the 13.2E installer and wrap command. Earlier commands below are historical. The installer accepts known 13.2D.1 files and stops on unknown edits. The latest preflight shows DONE so skip SQL. Keep the project on develop and preserve local changes. [Current guide](../docs/part13-2e.md)

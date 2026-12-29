@@ -1,3 +1,4 @@
+import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import {AccountScene} from '../../frontend/app/signature';
 import {useState,Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -33,6 +34,19 @@ let refresh;
 const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
 window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
 window.fetch=async(path,options)=>{
+ if(path==='/study'){
+  const {id,action,index,query,page}=JSON.parse(options.body);
+  const row=items.find(x=>x.id===id);
+  if(!row)return Response.json({},{status:404});
+  const rows=studyPassages({source_type:row.type,extracted_text:row.text});
+  if(action==='guide')return Response.json({...studyGuide(rows,page,query),sample:true,ai:true,revision:'sample'});
+  const quote=rows[index].lead;
+  const memory=id===uid(1)&&index===0;
+  return Response.json({revision:'sample',index,lesson:{
+   concept:memory?'Connecting new ideas':row.title,quote,
+   explanation:memory?'Memory links unfamiliar information to things you already know. That connection gives you another way to recall it later.':'Try explaining this passage in your own words, then compare your explanation with the quotation below.',
+   example:memory?'When learning about circuits, connect the idea of current to water flowing through a familiar pipe.':''}});
+ }
  if(path!=='/content')throw Error('Offline preview');
  const {id,query}=JSON.parse(options.body);
  const row=items.find(x=>x.id===id);

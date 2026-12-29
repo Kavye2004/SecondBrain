@@ -133,3 +133,7 @@ Volume 02 covers the reader controls, illustrated themes and phone verification.
 ## Part 13.2E · Signature
 
 [Volume 02](Volume_02_Frontend.md#part-132e--signature) explains the account artwork, pane sizing and responsive controls. [Current guide](../docs/part13-2e.md)
+
+## Part 14.1 · Study one saved source
+
+Volumes 02, 03 and 05 cover the study reader, owner checks and local explanation validation. [Guide](../docs/part14-1.md)

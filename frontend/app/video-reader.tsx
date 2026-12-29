@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useImperativeHandle, type Ref } from "react";
 import type { Item } from "@second-brain/shared";
 
 type Cues = NonNullable<Item["video_cues"]>;
 const stamp = (seconds: number) => new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23);
 
-export function VideoReader({ id, cues, title }: { id: string; cues: Cues; title: string }) {
+export function VideoReader({ id, cues, title, seekRef }: { seekRef?:Ref<(index:number)=>void>; id: string; cues: Cues; title: string }) {
   const player = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(-1);
   const [failed, setFailed] = useState(false);
@@ -23,6 +23,19 @@ export function VideoReader({ id, cues, title }: { id: string; cues: Cues; title
     element.currentTime = start;
     void element.play().catch(() => { /* Native controls remain available. */ });
   }
+  useImperativeHandle(seekRef,()=>index=>{
+    if(!cues[index])return;
+    setQuery("");
+    setActive(index);
+    const video=player.current;
+    video?.scrollIntoView({block:"center"});
+    video?.focus({preventScroll:true});
+    seek(cues[index].start);
+    requestAnimationFrame(()=>{
+      const current=video?.parentElement?.querySelector<HTMLElement>(".clipLines [aria-current=true]");
+      if(current?.parentElement)current.parentElement.scrollTop=current.offsetTop-current.parentElement.offsetTop;
+    });
+  });
   return <section className="clipReader" aria-label="Video and transcript">
     <video controls playsInline preload="metadata" ref={player} src={"/media/" + id} aria-label={title}
       onError={() => setFailed(true)}

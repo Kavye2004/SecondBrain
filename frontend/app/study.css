@@ -1,0 +1,45 @@
+.pageBody .studyTrigger,.studyGuide button:not(.icon) {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  color:var(--soft);font-size:14px;font-weight:600;min-height:38px;line-height:1.4;
+  padding:7px 12px;border-radius:10px;background:var(--tint);
+}
+.pageBody .studyTrigger {margin:0 0 14px;border:1px solid var(--edge)}
+.pageBody .studyTrigger svg,.studyGuide button svg {width:16px;height:16px}
+.studyGuide button:not(.icon):enabled:hover,.studyTrigger:hover {background:var(--selected)}
+.studyGuide button:disabled {opacity:.54;cursor:default}
+.studyMark {background:var(--selected);color:var(--ink);border-radius:4px;box-shadow:0 0 0 2px var(--selected)}
+dialog.studyGuide {
+  width:min(680px,94vw);max-height:min(830px,92dvh);padding:0;
+  color:var(--text);background:var(--bg);overflow:hidden;
+  font:normal 15px/1.55 system-ui,sans-serif;letter-spacing:normal;
+  --inset:clamp(15px,4vw,30px);
+}
+dialog.studyGuide[open] {display:flex;flex-direction:column}
+.studyGuide header,.studyGuide footer,.studyGuide form,.studyRow>div {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;
+}
+.workspace .studyGuide header {position:static;background:var(--bg);padding:20px var(--inset) 10px;height:auto;border:0;width:auto}
+.studyGuide header>div {min-width:0}
+.studyGuide small {font-size:11px;letter-spacing:.07em;font-weight:650;color:var(--soft);text-transform:uppercase}
+.pageBody .studyGuide h2 {font-size:23px;line-height:1.3;margin:3px 0 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;letter-spacing:-.04em}
+.studyGuide form {padding:5px var(--inset) 16px;border-bottom:1px solid var(--line)}
+.studyGuide form input {width:0;min-width:0;flex:1;height:41px;font-size:15px}
+.studyGuide .studyBody {overflow:auto;overscroll-behavior:contain;padding:16px var(--inset) 22px;overflow-wrap:anywhere}
+.studyGuide h3,.studyGuide h4 {font-weight:640;font-size:18px;line-height:1.3;letter-spacing:-.03em;color:var(--ink);margin:4px 0}
+.studyGuide p {margin:7px 0 13px;text-wrap:pretty;white-space:pre-wrap}
+.studyGuide .studyHint {margin:4px 0 14px;font-size:13px;color:var(--dim)}
+.studyGuide .studyIntro {border:1px solid var(--edge);background:linear-gradient(135deg,var(--tint),var(--bg));padding:14px 18px;border-radius:16px;margin-bottom:20px}
+.studyGuide .studyIntro button:not(.icon) {text-align:left;display:flex;justify-content:flex-start;align-items:baseline;color:var(--text);font-weight:450;padding:8px 4px;background:none;width:100%;gap:13px}
+.studyIntro b {flex:none;color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
+.studyGuide .studyRow {padding:15px 0;border-top:1px solid var(--line)}
+.studyRow .lesson {margin-top:14px;padding:15px;border-left:3px solid var(--accent);background:var(--pane);border-radius:0 12px 12px 0}
+.studyGuide .lesson blockquote {margin:6px 0;font-style:italic}
+.studyGuide footer {padding:12px var(--inset);border-top:1px solid var(--line);font-size:13px}
+.studyGuide [role=alert] {color:var(--danger);padding-inline:var(--inset)}
+@media(max-width:560px) {
+  .studyGuide form input {font-size:16px}
+  .studyGuide .studyIntro {padding:11px}
+  .studyGuide button:not(.icon) {min-height:42px;padding-inline:9px}
+  dialog.studyGuide {max-height:94dvh;width:96vw}
+  .pageBody .studyGuide h2 {font-size:19px}
+}

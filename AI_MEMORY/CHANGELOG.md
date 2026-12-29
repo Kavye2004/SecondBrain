@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+Added paged study guides, literal passage search, exact text anchors, video cue navigation and opt-in local Qwen teaching notes. Added tests for owner isolation, stale revisions, model validation and the offline guide. [Guide](../docs/part14-1.md)
+
 ## Part 13.2E · Signature
 
 Added a custom S account background, black and light palettes, thread covers, adjustable Library and map panes, a direct Saved chats shortcut and phone tabs. The new wrap command asks for confirmation before staging. [Current guide](../docs/part13-2e.md)

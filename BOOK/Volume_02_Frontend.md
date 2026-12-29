@@ -259,3 +259,7 @@ PaneFrame exposes the widths as CSS variables. A pointer drag uses capture so th
 ### 3. Verify the interaction
 
 Drag each handle, reload and repeat with the keyboard. Check that the reading column shrinks by the combined change. Reset one handle, then reset them all. Switch to a phone width, open a file and return to the list. Restore desktop width and check that navigation remains usable. The automated examples live in tests/panes.test.ts and tests/phone/panes.py.
+
+## Part 14.1 · Study one saved source
+
+A guide opens on demand from the Explorer reader. The first request waits until the user selects Study this source. The view can show a summary of exact lead lines even when a model is unavailable. Selecting a text citation checks the saved slice against the open document before highlighting it. With video cues the reader clears the transcript filter and seeks to the recorded start time. Try a duplicate paragraph and verify that the second occurrence opens at its own position.
