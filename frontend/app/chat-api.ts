@@ -1,8 +1,9 @@
+import {validSelection,sameSelection,allowedCitations,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import { parseRelations, type Relations } from "@second-brain/shared/src/relations.mjs";
 import type { GraphChat } from "./graph";
 import { chatTitle } from "./chat-title";
 type Citation = { label: number; item_id: string; title: string | null; source_type: string; excerpt: string };
-type Answer = { status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
+type Answer = { selection?:Selection; status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
 export type Turn = { question: string; result: Answer };
 export type Conversation = { id: string; created_at: string; pinned?: boolean; title: string };
 export type ChatRequest =
@@ -13,7 +14,7 @@ export type ChatRequest =
   | { kind: "pin"; id: string; pinned: boolean }
   | { kind: "rename"; id: string; title: string | null }
   | { kind: "open"; id: string; offset: number }
-  | { kind: "ask"; id: string | null; question: string };
+  | { kind: "ask"; id: string | null; question: string; selection?:Selection };
 export type ChatResponse =
   | { related: Relations }
   | { graph: GraphChat[] }
@@ -29,11 +30,15 @@ const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 function check(ok: unknown): asserts ok {
   if (!ok) throw new Error("Invalid response");
 }
-function answer({ status, answer, citations }: Answer): Answer {
+function answer({ status, answer, citations, selection }: Answer): Answer {
+  if(selection!==undefined){
+    check(validSelection(selection));
+    check(status!=="answered"||allowedCitations(selection,citations.map(c=>c.item_id)));
+  }
   check(typeof answer === "string" && answer.trim() && Array.isArray(citations));
   check((status === "answered" && citations.length > 0 && citations.length <= 5) ||
     (status === "insufficient_context" && citations.length === 0));
-  return { status, answer, citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
+  return { status, answer,...(selection?{selection}:{}), citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
     check(Number.isInteger(label) && label > 0 && typeof item_id === "string" &&
       (title === null || typeof title === "string") && typeof source_type === "string" && typeof excerpt === "string");
     return { label, item_id, title, source_type, excerpt };
@@ -51,7 +56,7 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
   if ((input.kind === "graph" || input.kind === "list" || input.kind === "open") && (!Number.isInteger(input.offset) || input.offset < 0 || input.offset > 2147483597)) return invalid;
   const call = (path: string, body?: object, method = body ? "POST" : "GET") => request(auth.api + "/chat/sessions" + path, {
     method, cache: "no-store", redirect: "error",
-    signal: AbortSignal.timeout(body && "question" in body ? 120000 : 15000),
+    signal: AbortSignal.timeout(body && "question" in body ? 125000 : 15000),
     headers: { Authorization: "Bearer " + auth.token, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -62,6 +67,8 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
     if (response.status === 400) return "Check your question or behaviour command.";
     if (response.status === 429) return "Local chat is busy. Try again shortly.";
     const code = (await response.json().catch(() => null))?.error?.code;
+    if(code==="SELECTION_UNAVAILABLE")return "A selected source is no longer available. Refresh or change your sources.";
+    if(code==="SELECTION_NOT_INDEXED")return "A selected source needs indexing. Wait for processing or change your sources.";
     if (code === "CHAT_DISABLED") return "Enable semantic search and RAG chat on the backend.";
     if (code === "HISTORY_UNAVAILABLE") return "Chat history unavailable. Check the session database.";
     return "Chat unavailable. Check Ollama and saved chats before retrying.";
@@ -115,6 +122,7 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
     if (input.kind === "ask") {
       const question = typeof input.question === "string" ? input.question.trim() : "";
       if (!question || Array.from(question).length > 1000) return invalid;
+      if(input.selection!==undefined&&!validSelection(input.selection))return invalid;
       if (input.id === null) {
         const created = await call("", {});
         if (!created.ok) return { error: await problem(created) };
@@ -122,9 +130,11 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
         check(typeof key === "string" && uuid.test(key));
         id = key;
       } else id = input.id;
-      const response = await call("/" + id + "/messages", { question });
+      const response = await call("/" + id + "/messages", { question,...(input.selection?{selection:input.selection}:{}) });
       if (!response.ok) return { error: await problem(response), id };
-      return { id, turn: { question, result: answer(await response.json()) } };
+      const result=answer(await response.json());
+      if(input.selection)check(sameSelection(input.selection,result.selection));
+      return { id, turn: { question, result } };
     }
     const path = input.kind === "open" ? "/" + input.id + "/messages" : "";
     const query = input.kind === "list" ? input.query ?? "" : "";

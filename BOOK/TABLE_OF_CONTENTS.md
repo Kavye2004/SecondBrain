@@ -137,3 +137,7 @@ Volume 02 covers the reader controls, illustrated themes and phone verification.
 ## Part 14.1 · Study one saved source
 
 Volumes 02, 03 and 05 cover the study reader, owner checks and local explanation validation. [Guide](../docs/part14-1.md)
+
+## Part 14.2 · Selected-source chat
+
+Volumes 02, 03 and 05 describe source selection, authorization and evidence review. [Project hierarchy plan](../docs/part15-projects.md)

@@ -1,0 +1,57 @@
+"""Run on the offline sample HTML with Python Playwright."""
+import os,sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+with sync_playwright() as pw:
+ for engine in ["chromium","webkit"]:
+  b=pw.chromium.launch(executable_path=os.getenv('SB_TEST_CHROME') or None) if engine=="chromium" else pw.webkit.launch()
+  for w in [390,1440]:
+   p=b.new_page(viewport={"width":w,"height":850},has_touch=True,reduced_motion="reduce")
+   p.set_default_timeout(12000)
+   errors=[]
+   p.on('pageerror',lambda e:errors.append(str(e)))
+   p.goto(Path(sys.argv[1]).resolve().as_uri()+"#/chat")
+   def btn(label):return p.get_by_role("button",name=label,exact=True)
+   btn("Choose sources").click()
+   dialog=p.locator("dialog.pickSources")
+   assert dialog.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+   dialog.get_by_role("button",name="Compare",exact=True).click()
+   p.get_by_label("Filter sources by tag").select_option("learning")
+   p.get_by_role("checkbox",name="Retrieval practice").check()
+   expect(btn("Use selected sources")).to_be_disabled()
+   p.get_by_role("checkbox",name="The spacing effect").check()
+   btn("Use selected sources").click()
+   btn("Compare the main ideas").click()
+   btn("Compare").click()
+   expect(p.locator(".exchange > details")).to_have_count(2)
+   expect(p.locator(".exchange")).to_contain_text("Retrieval practice")
+   expect(p.locator(".exchange")).not_to_contain_text("How memory works")
+   p.wait_for_url("**#/chat/*")
+   expect(btn("Choose sources")).to_contain_text("Compare")
+   btn("Choose sources").click()
+   btn("Clear selection").click()
+   btn("Cancel").click()
+   expect(btn("Choose sources")).to_contain_text("Compare")
+   btn("Saved chats").click()
+   p.locator('.openChat').first.click()
+   expect(btn("Choose sources")).to_contain_text("Compare")
+   btn("Use all").click()
+   expect(p.locator(".rangeBar")).to_contain_text("All Library items")
+   btn("Projects · 15").click()
+   trail=p.get_by_role("navigation",name="Project path")
+   expect(trail).to_contain_text("GATE CSE / Algorithms")
+   p.get_by_label("Project name").fill("Spanning trees")
+   btn("Add subproject").click()
+   expect(trail).to_contain_text("Algorithms / Spanning trees")
+   p.get_by_label("Move this project to").select_option("graph")
+   expect(trail).to_contain_text("Graph theory / Spanning trees")
+   p.locator(".ptColumns aside").get_by_text("Algorithms",exact=True).click()
+   assert p.get_by_label("Move this project to").locator("option[value=graph]").count()==0
+   expect(p.locator(".row15")).to_have_count(3)
+   p.get_by_label("Include subprojects").uncheck()
+   expect(p.locator(".row15")).to_have_count(1)
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   assert not errors,errors
+   print('PASS choose, tag, compare, citations, reopen, cancel, reset and project tree',engine,w,flush=True)
+   p.close()
+  b.close()

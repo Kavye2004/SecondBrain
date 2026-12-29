@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+The chat handler dispatches scoped requests before whole-library helpers. Owner and ready status are checked before embedding. Migration 0013 filters p_owner and p_ids before ranking. The model sees one passage per selected source. Independent review validates quotes and comparison coverage. Part 15 will authorize subtrees server-side. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 The lazy reader dialog calls a workspace-bound Next POST proxy. Fastify authenticates the bearer and filters the database by owner and source ID. The shared study module computes passages in memory. Only a selected passage reaches the optional loopback model. No changes to ingestion or the normal chat pipeline. [Guide](../docs/part14-1.md)

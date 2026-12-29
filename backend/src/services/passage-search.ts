@@ -3,7 +3,7 @@ import type { Topic } from "./chat-context.js";
 
 type Hit = {id:string; title:string|null; source_type:string; passage:string; similarity:number|null};
 
-async function rank(owner:string, vector:number[]|null, limit:number, ids:string[]|null):Promise<Hit[]> {
+export async function rank(owner:string, vector:number[]|null, limit:number, ids:string[]|null):Promise<Hit[]> {
   const { supabase } = await import("../db/supabase.js");
   const { data,error } = await supabase.rpc("rank_passages", {
     p_owner:owner, p_query:vector && JSON.stringify(vector), p_limit:limit, p_ids:ids,

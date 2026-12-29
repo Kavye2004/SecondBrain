@@ -468,3 +468,7 @@ The API derives the owner from authentication and requests catalog pages of 200.
 ## Part 14.1 · Study one saved source
 
 The server resolves ownership before it splits or selects any text. Store the returned revision alongside the visible passage numbers. If the source changes between opening the guide and choosing Explain, an old index may refer to a different passage. A revision mismatch returns 409 and asks the reader to refresh. Try the same item ID from a second test account and check for 404 before any model invocation.
+
+## Part 14.2 · Selected-source chat
+
+Filtering after a global top-five search can miss every selected source. Check the owner and readiness first, then rank over only the chosen IDs. Reject any missing or stale index. A previous question can resolve a reference only when the latest successful turn has the same selection and mode. The existing result column stores that restriction without altering historical sessions.

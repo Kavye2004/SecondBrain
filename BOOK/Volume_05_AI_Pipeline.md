@@ -635,3 +635,7 @@ The catalog preview does not replace the stored document. The worker still extra
 ## Part 14.1 · Study one saved source
 
 An excerpt is a piece of saved evidence. An explanation is a model interpretation. A generated example can illustrate a concept without having occurred in the source. The model receives one passage through the local Ollama chat API and must produce a concept, explanation, optional example and verbatim quote. A strict response check rejects incomplete output and mismatched quotes. A real quote can still accompany an incorrect interpretation. Compare both carefully. Try a passage with a number and check whether the explanation keeps its units.
+
+## Part 14.2 · Selected-source chat
+
+Ask can use evidence from part of the selection. Compare needs support from every chosen document. One model call drafts an answer and a second reviews support against the cited passages. The server checks literal quotations and coverage. If the review drops even one selected source, Compare abstains. Try selecting two documents and putting a more similar distractor outside the selection. Verify that the distractor never enters the prompt.

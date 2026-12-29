@@ -263,3 +263,7 @@ Drag each handle, reload and repeat with the keyboard. Check that the reading co
 ## Part 14.1 · Study one saved source
 
 A guide opens on demand from the Explorer reader. The first request waits until the user selects Study this source. The view can show a summary of exact lead lines even when a model is unavailable. Selecting a text citation checks the saved slice against the open document before highlighting it. With video cues the reader clears the transcript filter and seeks to the recorded start time. Try a duplicate paragraph and verify that the second occurrence opens at its own position.
+
+## Part 14.2 · Selected-source chat
+
+Use a tag to narrow the picker, then explicitly select documents. Filtering the visible rows preserves already checked items. Compare needs at least two. The picker edits a draft that commits only on confirmation. The saved result retains a snapshot for each question. Try reopening a chat and switching to Use all. The [Part 15 prototype](../docs/part15-projects.md) exercises a parent tree and breadcrumb paths.

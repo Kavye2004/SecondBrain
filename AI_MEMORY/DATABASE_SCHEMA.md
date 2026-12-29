@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+No change after 0019. Existing chat_turn.result JSONB stores the source selection for each scoped answer. chat_session.scope remains unchanged. The project-tree prototype has no database writes. The planned project and parent links require a separate reviewed migration. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 No schema change after 0019. Study reads source_type, status, extracted_text and video_cues on a single item selected by verified owner and ID. Revisions are computed in memory. No guide or model output is written to Supabase. [Guide](../docs/part14-1.md)

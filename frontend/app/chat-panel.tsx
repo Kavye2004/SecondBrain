@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { detail } from "./routes";
 
+import { SourcePicker } from "./source-picker";
+import {validSelection,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import { SourceDisclosure } from "./source-content";
 import { ChatActionsMenu } from "./chat-actions-menu";
 import { Icon } from "./art";
@@ -46,6 +48,20 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
   const [moreChats, setMoreChats] = useState(false);
   const [draft, setDraft] = useTabField(scope, initialId ? "draft:" + initialId : "draft");
   const [newTitle, setNewTitle] = useTabField(scope, "newChatTitle", "", 80);
+  // Empty follows the latest saved turn. "all" is an explicit whole-library choice.
+  const [chosen,changeSelection]=useTabField(scope,"selection:"+(initialId||"new"),"",400);
+  const previous=turns.at(-1)?.result.selection;
+  let selection:Selection|undefined=previous;
+  let damaged=false;
+  if(chosen==="all")selection=undefined;
+  else if(chosen){
+    try{
+      const parsed=JSON.parse(chosen);
+      if(validSelection(parsed))selection=parsed;
+      else damaged=true;
+    }catch{damaged=true}
+  }
+  const blocked=damaged||selection?.ids.some(key=>!items.some(i=>i.id===key&&i.status==="ready"));
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const lock = useRef(false);
@@ -92,6 +108,7 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
           setSelected(key);
           setTurns(previous => [...previous, turn]);
           setDraft(remaining);
+          if(!remaining)changeSelection("");
           showLatest();
         });
         if (failure?.id) {
@@ -112,7 +129,7 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
       } else if ("deleted" in data || "pinned" in data || "renamed" in data) {
         if ("pinned" in data && input.kind==="pin" && input.id===id) setPinned(data.pinned);
         if ("deleted" in data && data.deleted === id) {
-          setSelected(""); setPinned(undefined); setTurns([]); setMore(false); setCustom(null); setLoaded(true); remember("");
+          changeSelection("");setSelected(""); setPinned(undefined); setTurns([]); setMore(false); setCustom(null); setLoaded(true); remember("");
           if (initialId) router.replace("/chat");
         }
         if ("renamed" in data && input.kind === "rename" && input.id === id) {
@@ -190,7 +207,7 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
         </button>
         <button className="outline" disabled={!!busy || editing || (loaded && !!draft.trim())} onClick={() => {
           if (initialId) { router.push("/chat"); return; }
-          setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setPinned(undefined); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
+          changeSelection("");setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setPinned(undefined); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
         }}><Icon name="plus"/>New chat</button>
       </div>
     </div>
@@ -254,8 +271,11 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
       <div className="chatLog" key={id} ref={log} role="log" aria-label="Conversation">
         {!turns.length && <div className="chatStart">
           <Icon name="sparkle"/>
-          <p>Ask about your notes, links or files. Your account keeps the conversation and cited passages.</p>
-          {visible && !draft && !busy && items.length>0 &&
+          <p>{selection?.mode==="compare"?"What would you like to compare across the selected sources?":selection?"Ask about your selected sources. Answers include the supporting passages.":"Ask about your notes, links or files. Your account keeps the conversation and cited passages."}</p>
+          {selection&&!busy&&!draft&&<div className="prompts"><button type="button"
+            onClick={()=>setDraft(selection.mode==="compare"?"Compare the main ideas. Where do the selected sources agree or differ?":"What are the key ideas in the selected sources?")}>
+            {selection.mode==="compare"?"Compare the main ideas":"Summarize key ideas"}<Icon name="arrow"/></button></div>}
+          {!selection && visible && !draft && !busy && items.length>0 &&
             <div className="prompts" role="group" aria-label="Question starters">
               {Array.from(new Set(items.flatMap(row=>row.tags))).filter(tag=>tag.length<=28).slice(0,3).map((tag,i)=>{
                 const prompt=["What are the key ideas about "+tag+"?","How do my sources explain "+tag+"?","Give me a revision question on "+tag+"."][i];
@@ -268,7 +288,8 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
         </div>}
         {turns.map(({ question, result }, index) => <div className="exchange" key={index}>
           <div className="question" dir="auto">{question}</div>
-          <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? "From your library" : "More context needed"}</h3>
+          {result.selection&&<p className="scopeStamp">{result.selection.mode==="compare"?"Compared":"Selected"} · {result.selection.ids.map(key=>sources.get(key)?.title??"Unavailable item").join(" · ")}</p>}
+          <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? result.selection?"From selected sources":"From your library" : "More context needed"}</h3>
           <div className="reply" dir="auto">{result.answer}</div>
           {result.citations.map(source => {
             const item = sources.get(source.item_id);
@@ -288,13 +309,17 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
         onClick={() => void run({ kind: "open", id, offset: turns.length })}>Load next messages</button> :
         <form onSubmit={event => {
           event.preventDefault();
-          if (draft.trim()) void run({ kind: "ask", id, question: draft });
+          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(selection?{selection}:{}) });
         }}>
           {!id && <input className="nameField" aria-label="New chat title" maxLength={80}
             placeholder="Name this chat (optional)" value={newTitle} readOnly={!!busy}
             onChange={event => setNewTitle(event.target.value)} />}
+          <SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
+            changeSelection(next?JSON.stringify(next):"all");setError("");
+          }}/>
+          {damaged&&<p role="alert">Choose your sources again or <button type="button" onClick={()=>changeSelection("all")}>use the whole library</button>.</p>}
           <textarea rows={2} maxLength={1000} required readOnly={!!busy} aria-label="Ask your library"
-            placeholder={turns.length ? "Ask a follow-up…" : "What would you like to know?"}
+            placeholder={selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "What would you like to know?"}
             value={draft} onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -304,7 +329,7 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
             }} />
           <div className="savebar"><span>{draft.length} / 1000{questions(draft).length > 1 && " · " + questions(draft).length + " questions"}</span>
             {draft && <button type="button" disabled={!!busy} onClick={() => setDraft("")}>Clear draft</button>}
-            <button className="primary" disabled={!!busy || !draft.trim()}>Ask<Icon name="send"/></button>
+            <button className="primary" disabled={!!busy || !!blocked || !draft.trim()}>{selection?.mode==="compare"?"Compare":"Ask"}<Icon name="send"/></button>
           </div>
         </form>}
     </div>

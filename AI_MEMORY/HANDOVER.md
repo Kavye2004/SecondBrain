@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+Use the integrated 14.2 installer on 13.2E or 14.1. Confirm the complete selection reaches the ranking RPC. Recheck live account isolation, model behavior and stale sources before publishing. The preview is synthetic. Part 15 includes subprojects inside projects. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 Use the incremental SecondBrain-14.1.sh installer for the merged 13.2E baseline. Reuse the existing Ollama model only on request. The offline preview simulates explanations. Use model-test on the Mac for a synthetic check. Earlier release commands below are historical. [Guide](../docs/part14-1.md)

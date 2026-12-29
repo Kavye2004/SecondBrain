@@ -46,6 +46,9 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
     return ()=>{
       if(native) node.close();
       requestAnimationFrame(()=>{
+        // A new typing target can already be focused before the next frame.
+        const active=document.activeElement;
+        if(active&&active!==document.body&&active!==anchor&&!node.contains(active))return;
         if(anchor.isConnected && !anchor.disabled) anchor.focus({preventScroll:true});
         else document.querySelector<HTMLElement>(".file,.openChat,.create")?.focus({preventScroll:true});
       });

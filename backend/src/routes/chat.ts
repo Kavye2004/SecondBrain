@@ -1,3 +1,5 @@
+import {askSelected,priorQuestion,SelectionUnavailable,SelectionNotIndexed} from "../services/scoped-chat.js";
+import {validSelection,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import { followUpTopic, refersToTopic } from "../services/chat-context.js";
 import { sessions } from "../db/chat-sessions.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -13,6 +15,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
   authenticate?: AuthPreHandler;
   enabled?: typeof chatEnabled;
   ask?: typeof askSavedItems;
+  scoped?: typeof askSelected;
   store?: typeof sessions;
 } = {}) {
   let active = 0;
@@ -105,7 +108,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     }
   });
 
-  type Question = { question: string };
+  type Question = { question: string; selection?: Selection };
   const options = {
     onRequest: auth,
     bodyLimit: 8192,
@@ -114,7 +117,10 @@ export async function chatRoute(app: FastifyInstance, deps: {
         type: "object",
         additionalProperties: false,
         required: ["question"],
-        properties: { question: { type: "string", minLength: 1, maxLength: 1000 } },
+        properties: { question: { type: "string", minLength: 1, maxLength: 1000 },
+          selection: {type:"object",required:["mode","ids"],additionalProperties:false,
+            properties:{mode:{type:"string",enum:["ask","compare"]},
+              ids:{type:"array",minItems:1,maxItems:5,uniqueItems:true,items:{type:"string",format:"uuid"}}}} },
       },
     },
   };
@@ -124,6 +130,9 @@ export async function chatRoute(app: FastifyInstance, deps: {
   }, (request, reply) => answer(request, reply, request.params.id));
 
   async function answer(request: FastifyRequest<{ Body: Question }>, reply: FastifyReply, id?: string) {
+    const selection=request.body.selection;
+    if(selection!==undefined&&!validSelection(selection))
+      return reply.code(400).send({error:{code:"INVALID_SELECTION",message:"Check your source selection."}});
     if (!request.body.question.trim()) {
       return reply.code(400).send({ error: { code: "INVALID_QUESTION", message: "Enter a question." } });
     }
@@ -145,7 +154,11 @@ export async function chatRoute(app: FastifyInstance, deps: {
       const question = behaviour.message.trim();
       const ask = deps.ask ?? askSavedItems;
       let result: Awaited<ReturnType<typeof askSavedItems>>;
-      if (id && refersToTopic(question)) {
+      if(selection){
+        const previous=id&&refersToTopic(question)
+          ?priorQuestion((await store.recent(owner,id))[0],selection):undefined;
+        result=await (deps.scoped??askSelected)(owner,question,behaviour.settings,selection,previous);
+      } else if (id && refersToTopic(question)) {
         const topic = followUpTopic(await store.recent(owner, id));
         result = topic
           ? await ask(owner, question, behaviour.settings, undefined, undefined, topic)
@@ -156,6 +169,10 @@ export async function chatRoute(app: FastifyInstance, deps: {
       if (id) await store.save(owner, id, request.body.question, result);
       return result;
     } catch (error) {
+      if(error instanceof SelectionUnavailable)return reply.code(409).send({
+        error:{code:"SELECTION_UNAVAILABLE",message:"One or more selected sources are unavailable."}});
+      if(error instanceof SelectionNotIndexed)return reply.code(409).send({
+        error:{code:"SELECTION_NOT_INDEXED",message:"Some selected sources have no current search index."}});
       if (error instanceof InvalidChatResponse) {
         return reply.code(502).send({ error: { code: "CHAT_INVALID_ANSWER", message: error.message } });
       }
