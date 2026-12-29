@@ -183,3 +183,29 @@ test("trailing style instructions stay attached and interrupted numbered prompts
     () => {}, (_, _turn, rest) => { draft = rest; });
   assert.deepEqual(questions(draft), ["/brief Second", "/brief Third"]);
 });
+
+test("chat row actions validate IDs, pin explicitly and require confirmed deletion", async () => {
+  const result = await chatRequest({ kind:"pin", id, pinned:true }, auth, async (url, init) => {
+    assert.equal(String(url), auth.api + "/chat/sessions/" + id + "/pin");
+    assert.equal(init?.method, "PATCH");
+    assert.equal(init?.body, '{"pinned":true}');
+    return Response.json({pinned:true});
+  });
+  assert.deepEqual(result, {pinned:true});
+  const del = {kind:"delete", id} as const;
+  assert.deepEqual(await chatRequest(del, auth, async (url, init) => {
+    assert.equal(String(url), auth.api + "/chat/sessions/" + id);
+    assert.equal(init?.method, "DELETE");
+    return new Response(null, {status:204});
+  }), {deleted:id});
+  assert.ok("error" in await chatRequest(del, auth, async () => new Response(null, {status:404})));
+  assert.ok("error" in await chatRequest({...del,id:"../bad"}, auth, async () => new Response(null, {status:204})));
+});
+
+test("the active chat reads its own pin state even outside the first history page",async()=>{
+  for(const isPinned of [false,true]){
+    const result=await chatRequest({kind:"open",id:"12345678-1234-4234-8234-123456789012",offset:0},
+      {api:"http://localhost",token:"fixture"},async()=>Response.json({pinned:isPinned,turns:[]}));
+    assert.deepEqual(result,{isPinned,turns:[]});
+  }
+});

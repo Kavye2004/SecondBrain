@@ -1,0 +1,43 @@
+import http from 'node:http';
+import fs from 'node:fs';
+let rows=[],sessions=[];
+function init(){
+rows=Array.from({length:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
+sessions=rows.map((r,i)=>({...r,custom_title:'Review '+(i>1?i:0),pinned:false}));
+}init();
+http.createServer(async(req,res)=>{
+const u=new URL(req.url,'http://localhost'),path=u.pathname;
+let payload='';for await(const c of req)payload+=c;
+let b=JSON.parse(payload||'{}');
+function send(x,status=200){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
+const m=fs.existsSync('api-fixture-mode')?fs.readFileSync('api-fixture-mode','utf8').trim():'';
+if(path==='/reset'){init();return send({})}
+if(path==='/auth/v1/user')return send({email:'reader@example.invalid'})
+if(path==='/auth/v1/token')return send({access_token:'sample',refresh_token:'sample-refresh',expires_in:3600,user:{id:'fixture',email_confirmed_at:'2026-01-01'}})
+if(path==='/internal/check')return send({ok:true})
+if(path==='/account/profile')return send({profile:{first_name:'Mira',last_name:'Sen',username:'mira'}})
+if(path==='/items'||path==='/items/catalog'){
+ if(m==='slow')return setTimeout(()=>send([]),22000)
+ if(m==='expired')return send({},401)
+ if(m==='offline')return send({},503)
+ let data=m==='small'?rows.slice(0,1):rows;
+ return send(path==='/items'?data:data.map(r=>({...r,extracted_text:r.extracted_text.slice(0,240)})))
+}
+if(path==='/items/matches')return send(rows.filter(r=>r.extracted_text.includes(b.query)).map(r=>r.id))
+if(path.startsWith('/items/')){
+ let r=rows.find(r=>path.includes(r.id));if(!r)return send({},404);
+ if(req.method==='PATCH'){r.custom_title=b.title;return send(b)}
+ if(req.method==='DELETE'){rows=rows.filter(x=>x!==r);return send(null,204)}
+ return send(r)
+}
+if(path==='/chat/sessions')return send({sessions:sessions.slice().sort((a,b)=>Number(b.pinned)-Number(a.pinned))});
+if(path==='/chat/sessions/graph')return send({graph:[]})
+let s=sessions.find(s=>path.includes(s.id))
+if(s){
+ if(req.method==='DELETE'){sessions=sessions.filter(x=>x!==s);return send(null,204)}
+ if(path.endsWith('/pin')){s.pinned=b.pinned;return send(b)}
+ if(req.method==='PATCH'){s.custom_title=b.title;return send(b)}
+ return send({custom_title:s.custom_title,pinned:s.pinned,turns:[]})
+}
+return send({},404)
+}).listen(4182,'127.0.0.1')

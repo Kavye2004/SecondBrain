@@ -21,12 +21,13 @@ export function SigningIn({ opening }: { opening: boolean }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const node = modal.current!;
-    const show = setTimeout(() => node.showModal(), 350);
+    const show = setTimeout(() => {if(node.isConnected && !node.open)node.showModal();}, 350);
     const hint = setTimeout(() => setSlow(true), 12000);
-    return () => { clearTimeout(show); clearTimeout(hint); node.close(); };
+    const stop=setTimeout(()=>{if(node.isConnected && node.open)node.close();},30000);
+    return () => { clearTimeout(stop); clearTimeout(show); clearTimeout(hint); if(node.isConnected && node.open)node.close(); };
   }, []);
   return <dialog className="sbTransit" aria-labelledby="sbProgress" ref={modal}
-    onCancel={event => event.preventDefault()}>
+    onCancel={event => { if(!slow) event.preventDefault(); }}>
     <Orbit />
     <h2 id="sbProgress" role="status">{opening ? "Opening SecondBrain…" : "Signing you in…"}</h2>
     {slow && <p>This is taking longer than usual. <button type="button"

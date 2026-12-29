@@ -121,8 +121,10 @@ export async function submitAccount(_previous: string, form: FormData): Promise<
           expected = identity?.id ?? "";
           address = identity?.email ?? "unknown@example.invalid";
         }
+        const started=performance.now();
         const response = await send("token?grant_type=password", { email: address, password });
         if (response.status === 429) return busy;
+        if(process.env.SB_STARTUP_TIMING==="1")console.info("Password exchange",{status:response.status,ms:Math.round(performance.now()-started)});
         if (!response.ok) return response.status >= 500 ? unavailable : invalid;
         const pair = await response.json();
         const updates = sessionCookies(pair, secure);

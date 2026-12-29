@@ -1,3 +1,4 @@
+import { catalogRoutes } from "./catalog.js";
 import type { FastifyInstance } from "fastify";
 import type { CreateItemInput } from "@second-brain/shared";
 import { createItem, listItems } from "../services/items.js";
@@ -73,6 +74,7 @@ export async function itemsRoute(
   const create = deps.createItem ?? createItem;
   const list = deps.listItems ?? listItems;
   const authenticate = deps.authenticate ?? defaultAuthenticate;
+  catalogRoutes(app, authenticate);
 
   app.post<{ Body: CreateItemInput }>(
     "/items",

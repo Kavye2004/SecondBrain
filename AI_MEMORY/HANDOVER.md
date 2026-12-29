@@ -1,3 +1,15 @@
+## Part 13.2E · Signature
+
+Use the 13.2E installer and wrap command. Earlier commands below are historical. The installer accepts known 13.2D.1 files and stops on unknown edits. The latest preflight shows DONE so skip SQL. Keep the project on develop and preserve local changes. [Current guide](../docs/part13-2e.md)
+
+## Part 13.2D.1 · Daybreak
+
+Use only the integrated 13.2D.1 installer and publisher. The five provided file variants are recognized independently. Unknown changes stop safely. The sql and 0019 clipboard modes work even before installation. [Mac guide](../docs/daybreak.md)
+
+## Part 13.2D · Mobile startup and workspace actions
+
+The 13.2D installer recognizes the supplied baseline and prepared hashes file by file. It stops on unknown edited paths. Do not use older installers. Check the first failing asset, cookie presence and catalog timing before diagnosing a real phone. The fixture reductions cannot prove the reason for the owner’s phone delay. [Installation and acceptance](../docs/part13-2d.md)
+
 ## Part 13.1 · Local transcription
 
 Run the [Mac speech checks](../docs/part13-1.md). Verify actual Whisper recognition and subtitle alignment before publishing. Keep multi-user access restricted pending isolation tests.
@@ -29,3 +41,15 @@ Local pause grouping, bounded retries, repetition review and timestamped output 
 ## Part 13.1B · Retry checks
 
 Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.
+
+## Part 13.2 · Video uploads
+
+Follow docs/part13-2.md before publishing. Check a real MP4 and MOV and owner isolation. The installer leaves Whisper settings untouched.
+
+## Part 13.2A · Library deletion and scrolling
+
+Owner-scoped DELETE /items/:id, confirmation in both readers and independent Explorer panes. See [checks and recovery](../docs/part13-2a.md).
+
+## Part 13.2B · Saved chats
+
+Apply 0018 for persistent pins and owner-scoped chat deletion. PATCH /chat/sessions/:id/pin and DELETE /chat/sessions/:id use the verified account. See [release checks](../docs/part13-2b.md).

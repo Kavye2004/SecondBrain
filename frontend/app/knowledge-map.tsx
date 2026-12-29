@@ -1,5 +1,7 @@
 "use client";
 
+import { MapPanes } from "./panes";
+import { SourceDisclosure } from "./source-content";
 import { Icon } from "./art";
 import { StarMap } from "./star-map";
 import { neighborhood } from "./constellation";
@@ -138,7 +140,7 @@ export function KnowledgeMap({ chat, items, open, scope }: {
       </>}
     </div>
     {error && <p role="alert">{error} <button disabled={busy} onClick={()=>load(page.offset)}>Retry</button></p>}
-    {center ? <div className="atlasLayout">
+    {center ? <MapPanes>
       <div className="skyPanel">
         <div className="legend"><span>Chat</span><span>Source</span><em>{nodes.length} of {all.length} nodes</em></div>
         <StarMap key={anchor+flat+focus} nodes={nodes} flat={flat} selected={center.key}
@@ -148,7 +150,7 @@ export function KnowledgeMap({ chat, items, open, scope }: {
           {currentLayer!=="Citations"&&<span className="suggested">Suggested similarity</span>}
         </footer>
       </div>
-      <aside className="inspector" aria-label="Selected node">
+      <aside id="pane-map" className="inspector" aria-label="Selected node">
         <div className="lookup">
           <input type="search" aria-label="Find a chat or source" placeholder="Find a chat or source" value={query} onChange={e=>setQuery(e.target.value)}/>
           <select aria-label="Filter by type" value={filter} onChange={e=>setFilter(e.target.value)}>
@@ -171,10 +173,9 @@ export function KnowledgeMap({ chat, items, open, scope }: {
           <h2 dir="auto">{center.title}</h2>
           {source ? <>
             <Link className="primary" href={detail("filter",source.id)} prefetch={false} onClick={()=>setExpanded(false)}>Open in library <Icon name="arrow"/></Link>
-            <details key={center.key}><summary>Read saved source</summary>
+            <SourceDisclosure key={center.key} item={source} label="Read saved source">
               {source.url&&<a href={source.url} target="_blank" rel="noopener noreferrer">Open article ↗</a>}
-              <div>{source.text||"No text available."}</div>
-            </details>
+              </SourceDisclosure>
           </> : <button className="primary" onClick={()=>{
             if (open(center.id)) setExpanded(false); else setWarning(true);
           }}>Open chat <Icon name="arrow"/></button>}
@@ -192,7 +193,7 @@ export function KnowledgeMap({ chat, items, open, scope }: {
         </>}
         {more&&!error&&currentLayer!=="Related"&&<button className="outline" disabled={busy} onClick={()=>load(page.offset+50)}>Load older chats</button>}
       </aside>
-    </div>:!busy&&!error&&<p>Save a source or start a chat to build your map.</p>}
+    </MapPanes>:!busy&&!error&&<p>Save a source or start a chat to build your map.</p>}
   </div>;
   return <section className="brain" aria-label="Brain map">
     {expanded ? <dialog ref={dialog} className="mapDialog" aria-label="Expanded brain map"
@@ -200,7 +201,7 @@ export function KnowledgeMap({ chat, items, open, scope }: {
   </section>;
 }
 
-const labels:Record<string,string>={chat:"Chat",text:"Note",pdf:"PDF",article:"Article",image:"Image",audio:"Audio"};
+const labels:Record<string,string>={chat:"Chat",text:"Note",pdf:"PDF",article:"Article",image:"Image",audio:"Audio",video:"Video"};
 const narrow="(max-width: 760px)";
 function small(){return window.matchMedia(narrow).matches;}
 function subscribe(callback:()=>void) {

@@ -111,7 +111,7 @@
   .files .filters select { font-size:14px }
   .pageBody article { width:89% }
   .stamp { gap:8px }
-  .actions > .outline { font-size:0; gap:0 }
+  .actions > .outline:not(.deleteSaved) { font-size:0; gap:0 }
   .actions > .outline svg { width:17px; height:17px }
   .stamp time,.stamp span { font-size:12px; gap:4px }
   .insight { padding-inline:15px }
@@ -119,3 +119,23 @@
 .legend span { display:inline-flex; align-items:center; gap:6px; margin-inline:8px }
 .legend span:before { content:""; width:7px; height:7px; background:var(--accent); border-radius:50% }
 .legend span:last-child:before { border:1px solid var(--second); background:transparent }
+
+/* The notice and explorer share the space below the fixed navigation. */
+.workspace .canvas:has(.desk) {
+  height:calc(100dvh - var(--top) - var(--bottom));
+  display:flex; flex-direction:column; min-width:0;
+}
+.canvas:has(.desk) > .notice { flex:none; max-height:22%; overflow:auto }
+.canvas .desk { flex:1 1 0%; min-height:0; height:auto; overflow:clip }
+.desk,.spread { grid-template-rows:minmax(0,1fr) }
+.desk :is(.paper,.spread,.pageBody,.connections,.blank) { min-height:0; min-width:0 }
+.desk :is(.tree,.paper,.blank) { overscroll-behavior:contain }
+.desk .blank { overflow:auto; max-height:100% }
+.files .tree { flex:1 1 0%; min-width:0 }
+.stamp .actions { flex-wrap:wrap; max-width:100% }
+.actions .outline.deleteSaved,dialog .outline.deleteSaved { color:#ffa6ad }
+.actions .outline.deleteSaved:hover,dialog .outline.deleteSaved:hover { background:#df485721 }
+@media(max-height:480px) {
+  .desk .files { overflow:auto; overscroll-behavior:contain }
+  .files .tree { flex:none; overflow:visible }
+}

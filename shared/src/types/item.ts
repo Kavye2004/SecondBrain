@@ -16,6 +16,7 @@ export interface Item {
   source_type: SourceType;
   source_url: string | null;
   raw_file_ref: string | null;
+  video_cues?: { start: number; end: number; text: string }[] | null;
   file_size_bytes?: number | null;
   title: string | null;
   extracted_text: string | null;

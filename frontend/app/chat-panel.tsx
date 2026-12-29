@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { detail } from "./routes";
 
+import { SourceDisclosure } from "./source-content";
+import { ChatActionsMenu } from "./chat-actions-menu";
 import { Icon } from "./art";
 import { askSequence, questions } from "./questions";
 import { chatTitle } from "./chat-title";
@@ -15,6 +17,7 @@ import type { ChatRequest, Conversation, Turn } from "./chat-api";
 type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
 
 type PanelProps = {
+  historyWanted:boolean; onHistoryHandled:()=>void;
   initialId: string;
   remember: (id:string) => void;
   jump: RefObject<(() => boolean) | null>;
@@ -24,10 +27,11 @@ type PanelProps = {
   items: Items;
 };
 
-export function ChatPanel({ chat, items, scope, visible, jump, initialId, remember }: PanelProps) {
+export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, visible, jump, initialId, remember }: PanelProps) {
   const router = useRouter();
   const [selected, setSelected] = useState(initialId);
   const id = selected || null;
+  const [pinned,setPinned]=useState<boolean>();
   const [loaded, setLoaded] = useState(!initialId);
   const restored = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -66,7 +70,7 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
   async function run(input: ChatRequest) {
     if (lock.current) return;
     lock.current = true;
-    setBusy(input.kind === "ask" ? "Checking your saved items…" : input.kind === "rename" ? "Saving title…" : "Loading saved chats…");
+    setBusy(input.kind === "delete" ? "Deleting chat…" : input.kind === "pin" ? "Updating pin…" : input.kind === "ask" ? "Checking your saved items…" : input.kind === "rename" ? "Saving title…" : "Loading saved chats…");
     setError("");
     try {
       if (input.kind === "ask") {
@@ -105,9 +109,25 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
       if ("error" in data) {
         if (data.id) setSelected(data.id);
         setError(data.error);
-      } else if ("renamed" in data) {
-        setCustom(data.renamed);
-        setEditing(false);
+      } else if ("deleted" in data || "pinned" in data || "renamed" in data) {
+        if ("pinned" in data && input.kind==="pin" && input.id===id) setPinned(data.pinned);
+        if ("deleted" in data && data.deleted === id) {
+          setSelected(""); setPinned(undefined); setTurns([]); setMore(false); setCustom(null); setLoaded(true); remember("");
+          if (initialId) router.replace("/chat");
+        }
+        if ("renamed" in data && input.kind === "rename" && input.id === id) {
+          setCustom(data.renamed);
+          setEditing(false);
+        }
+        if (history) {
+          if ("deleted" in data) setHistory(history.filter(row => row.id !== data.deleted));
+          const page = await chat({ kind:"list", query:applied, offset:0 }, scope).catch(() => null);
+          if (page && "sessions" in page) {
+            setHistory(page.sessions);
+            setMoreChats(page.sessions.length === 50);
+            document.querySelector(".chatList")?.scrollTo?.(0, 0);
+          } else setError("Change saved. Reopen saved chats to refresh.");
+        }
       } else if ("sessions" in data && input.kind === "list") {
         const rows = input.offset ? [...(history ?? []), ...data.sessions] : data.sessions;
         setHistory(Array.from(new Map(rows.map(row => [row.id, row])).values()));
@@ -118,6 +138,7 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
       } else if ("turns" in data && input.kind === "open") {
         setLoaded(true);
         setSelected(input.id);
+        setPinned(data.isPinned);
         setCustom(data.customTitle ?? null);
         setTurns(input.offset ? [...turns, ...data.turns] : data.turns);
         setMore(data.turns.length === 50);
@@ -144,19 +165,32 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
     if (visible && !history) showLatest();
   }, [visible, history]);
 
+  const openHistory=useEffectEvent(()=>{
+    if(lock.current)return;
+    onHistoryHandled();
+    if(!history)void run({kind:"list",query:applied,offset:0});
+  });
+  useEffect(()=>{
+    if(!visible || !historyWanted || busy || editing)return;
+    const frame=requestAnimationFrame(()=>openHistory());
+    return ()=>cancelAnimationFrame(frame);
+  },[visible,historyWanted,busy,editing]);
+
   return <section className="chatBox" aria-label="Library chat">
     <div className="chatNav">
       <h2 dir="auto">{history ? "Saved chats" : id ? title : "Ask your library"}</h2>
       <div>
-        {loaded && id && !history && !editing && <button type="button" className="outline" disabled={!!busy}
-          onClick={() => { setName(title); setEditing(true); setError(""); }}>Rename</button>}
+        {loaded && id && !history && !editing && <span className="currentActions">
+          <ChatActionsMenu key={id} current reset={!!custom} row={{id,title,pinned}} busy={!!busy}
+            protectDraft={!!draft.trim()} run={run}/>
+        </span>}
         <button className="outline" disabled={!!busy || editing} aria-expanded={history !== null}
           onClick={() => history ? setHistory(null) : void run({ kind: "list", query: applied, offset: 0 })}>
           {history ? "Back" : "Saved chats"}
         </button>
         <button className="outline" disabled={!!busy || editing || (loaded && !!draft.trim())} onClick={() => {
           if (initialId) { router.push("/chat"); return; }
-          setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
+          setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setPinned(undefined); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
         }}><Icon name="plus"/>New chat</button>
       </div>
     </div>
@@ -186,13 +220,14 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
       </form>
       <div className="historyCount">
         <span role="status">{history.length}{moreChats ? "+" : ""} {history.length === 1 && !moreChats ? "chat" : "chats"}
-          {applied ? " matching “" + applied + "”" : " · Recent activity first"}</span>
+          {applied ? " matching “" + applied + "”" : " · Pinned first"}</span>
         {applied && <button disabled={!!busy} onClick={() => void run({ kind: "list", offset: 0 })}>Clear search</button>}
       </div>
       {draft.trim() && <p>Go back and clear or send your draft before switching chats.</p>}
       {!history.length && <p>{applied ? "No matching chats. Try a shorter phrase." : "Ask a question to start your first chat."}</p>}
       <div className="chatList">
-        {history.map(session => <button key={session.id} disabled={!!busy || (loaded && !!draft.trim())}
+        {history.map(session => <div className="chatRow" key={session.id}>
+          <button className="openChat" disabled={!!busy || (loaded && !!draft.trim())}
           aria-current={session.id === id ? "true" : undefined}
           onClick={() => {
             if (session.id === initialId && !loaded) void run({ kind: "open", id: session.id, offset: 0 });
@@ -202,8 +237,13 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
           <span><strong dir="auto">{session.title}</strong>
             <time dateTime={session.created_at}>{new Date(session.created_at).toLocaleString(undefined,
               { dateStyle: "medium", timeStyle: "short" })}{session.id === id ? " · Current" : ""}</time>
-          </span><span aria-hidden="true">→</span>
-        </button>)}
+          </span>
+          {session.pinned && <svg aria-label="Pinned" role="img" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+            <path d="M14 3l7 7-2 2-2-1-5 5 1 3-1 1-8-8 1-1 3 1 5-5-1-2zM8 16l-5 5"/>
+          </svg>}
+        </button>
+        <ChatActionsMenu row={session} busy={!!busy} protectDraft={session.id === id && !!draft.trim()} run={run}/>
+        </div>)}
       </div>
       {moreChats && <button className="outline" disabled={!!busy}
         onClick={() => void run({ kind: "list", query: applied, offset: history.length })}>Load older chats</button>}
@@ -214,7 +254,17 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
       <div className="chatLog" key={id} ref={log} role="log" aria-label="Conversation">
         {!turns.length && <div className="chatStart">
           <Icon name="sparkle"/>
-          <p>Ask about your notes, links or files. Questions, answers and cited passages are saved to your account.</p>
+          <p>Ask about your notes, links or files. Your account keeps the conversation and cited passages.</p>
+          {visible && !draft && !busy && items.length>0 &&
+            <div className="prompts" role="group" aria-label="Question starters">
+              {Array.from(new Set(items.flatMap(row=>row.tags))).filter(tag=>tag.length<=28).slice(0,3).map((tag,i)=>{
+                const prompt=["What are the key ideas about "+tag+"?","How do my sources explain "+tag+"?","Give me a revision question on "+tag+"."][i];
+                return <button key={tag} type="button" onClick={()=>{
+                  setDraft(prompt);
+                  log.current?.closest("section")?.querySelector("textarea")?.focus();
+                }}>{prompt}<Icon name="arrow"/></button>;
+              })}
+            </div>}
         </div>}
         {turns.map(({ question, result }, index) => <div className="exchange" key={index}>
           <div className="question" dir="auto">{question}</div>
@@ -229,9 +279,7 @@ export function ChatPanel({ chat, items, scope, visible, jump, initialId, rememb
               <blockquote dir="auto">{source.excerpt}</blockquote>
               {item && <Link href={detail("filter", item.id)} prefetch={false}>Open in library →</Link>}
               {item?.url && <a href={item.url} target="_blank" rel="noopener noreferrer">Open article ↗</a>}
-              {item?.text && item.text !== source.excerpt && <details className="original">
-                <summary>Read current saved text</summary>{item.text}
-              </details>}
+              {item && <SourceDisclosure item={item} label="Read current saved text"/>}
             </details>;
           })}
         </div>)}

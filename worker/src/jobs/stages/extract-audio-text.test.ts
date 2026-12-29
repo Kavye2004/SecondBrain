@@ -55,3 +55,29 @@ test("audio extraction saves owner-scoped text once and skips it on retry", asyn
   assert.equal(row.extracted_text, "The blue notebook is on the kitchen table.");
   assert.equal(downloads, 2);
 });
+
+test("video extraction binds the owner, writes cues with search text and skips repeated work", async () => {
+  let row: Item = { ...item, source_type: "video", raw_file_ref: "owner-id/item-id.mov" };
+  const repo = {
+    async getItem() { return { data: row, error: null }; },
+    async updateItemExtraction(id: string, update: Partial<Item>, user: string, once?: boolean) {
+      assert.deepEqual([id, user, once], [job.itemId, job.userId, true]);
+      row = { ...row, ...update };
+      return { data: row, error: null };
+    },
+  };
+  let reads = 0;
+  const run = () => extractAudioText(job, repo, async (...args) => {
+    assert.deepEqual(args, ["secondbrain-videos", "owner-id/item-id.mov", 46, "Video"]);
+    reads++;
+    return new Uint8Array(46);
+  }, undefined, async () => ({ extracted_text: "Welcome", video_cues: [{ start: 0, end: 1, text: "Welcome" }] }));
+  await run();
+  await run();
+  assert.equal(row.video_cues?.[0]?.text, row.extracted_text);
+  row = { ...row, extracted_text: null, raw_file_ref: "other/item-id.mov" };
+  await assert.rejects(run(), /metadata/);
+  row = { ...row, raw_file_ref: "owner-id/item-id.mov", file_size_bytes: 16777217 };
+  await assert.rejects(run(), /metadata/);
+  assert.equal(reads, 1);
+});

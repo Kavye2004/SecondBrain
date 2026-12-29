@@ -66,7 +66,7 @@ async function readOutput(path: string, limit: number) {
   } finally { await file.close(); }
 }
 
-type Source = { bytes: Uint8Array; kind: "wav" | "m4a" } | { path: string; kind: "video" | "wav" | "m4a" };
+type Source = { bytes: Uint8Array; kind: "wav" | "m4a" | "video" } | { path: string; kind: "video" | "wav" | "m4a" };
 async function recognize(source: Source, subtitles: boolean, adaptiveMode = false) {
   const { model, executable, language } = whisperOptions(process.env);
   await access(model).catch(() => { throw Error("Check the local AUDIO_WHISPER_MODEL file."); });
@@ -75,6 +75,11 @@ async function recognize(source: Source, subtitles: boolean, adaptiveMode = fals
     const input = join(directory, "input.wav");
     let pass = 0;
     if ("path" in source) await decodeMedia(source.path, source.kind, directory, input);
+    else if (source.kind === "video") {
+      const video = join(directory, "clip.mov");
+      await writeFile(video, source.bytes, { mode: 0o600 });
+      await decodeMedia(video, "video", directory, input);
+    }
     else if (source.kind === "m4a") await normalizeM4a(source.bytes, directory, input);
     else await writeFile(input, source.bytes, { mode: 0o600 });
     const wave = prepareWave(await readFile(input));
@@ -117,4 +122,27 @@ export async function transcribeAudio(bytes: Uint8Array, kind: "wav" | "m4a" = "
 
 export function previewMedia(path: string, kind: "video" | "wav" | "m4a", adaptiveMode = false) {
   return recognize({ path, kind }, true, adaptiveMode);
+}
+
+export function parseCues(srt: string) {
+  const time = (v: string) => Number(v.slice(3, 5)) * 60 + Number(v.slice(6).replace(",", "."));
+  let last = -1;
+  const cues = srt.trim().split(/\r?\n[ \t]*\r?\n+/).map(block => {
+    const [, stamp, ...lines] = block.split(/\r?\n/);
+    const match = /^(00:[0-5]\d:[0-5]\d,\d{3}) --> (00:[0-5]\d:[0-5]\d,\d{3})$/.exec(stamp?.trim() ?? "");
+    if (!match) throw new AudioContentError("Invalid video timestamps.");
+    const start = time(match[1]);
+    const end = Math.min(120, time(match[2]));
+    const text = lines.join(" ").trim();
+    if (start < last || end <= start || !text) throw new AudioContentError("Invalid video caption.");
+    last = start;
+    return { start, end, text };
+  });
+  if (cues.length > 1000) throw new AudioContentError("Too many video captions.");
+  return cues;
+}
+
+export async function transcribeVideo(bytes: Uint8Array) {
+  const { text, srt } = await recognize({ bytes, kind: "video" }, true);
+  return { extracted_text: text, video_cues: parseCues(srt) };
 }

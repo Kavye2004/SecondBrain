@@ -225,3 +225,37 @@ A shared button component can start two distinct authorization flows. Each provi
 ## Part 12.1D · Profile editing
 
 Settings passes the saved profile into a controlled editor. Save checks the active workspace session and refreshes the layout. Cancel discards the draft. See [acceptance steps](../docs/profile-edit.md).
+
+## Part 13.2D · Mobile startup and workspace actions
+
+A library list needs a title, type, status and a short preview. The reader alone needs the whole document. Keeping those requests separate lets a phone display the list without decoding every book. Filter by a phrase near the end of a PDF to see why the filter also asks the server for IDs. The shared action dialog uses a sibling button and a stable ID. Two identical titles can safely refer to different files. Light and dark are the only current palettes. [Installation and acceptance](../docs/part13-2d.md)
+
+## Part 13.2D.1 · Daybreak
+
+### 1. Separate display preferences from content
+
+The reader keeps its typography setting in the tab. Changing Aa updates the preview and document together. A theme survives a new tab, while text size, motion and font use the current workspace session. Color tokens update the SVG landscape without another image request.
+
+### 2. Preserve user intent
+
+Selecting a suggested question fills an empty draft. The user can edit it before pressing Ask. A non-empty draft removes the suggestions. Source icons in Connections open related items, while a hash node filters by tag.
+
+### 3. Exercise
+
+Choose Serif and Larger together. Verify the source computes to 23 pixels, then switch themes. Open a failed upload and cancel Delete. Explain why an identifier remains reliable when two titles match. Repeat with the sample phone server and compare its purpose with the offline HTML preview. [Mac guide](../docs/daybreak.md)
+
+## Part 13.2E · Signature
+
+### 1. One visual identity
+
+AccountScene places a wide S behind the account form. Each small node follows the same visual language as Brain Map. The reader uses an SVG thread, with optional landscape and plain covers. The theme changes colors in place. Authentication stays inside AccountForm. Only the offline sample substitutes an account card.
+
+### 2. Three dividers for four columns
+
+Start with 1440 pixels. A navigation width of 217, Files at 323 and Connections at 278 leave 622 pixels for the reading column. Widen Files by 32 pixels and the reader has 590. Reserving a minimum reading width prevents long filenames or a saved desktop layout from pushing a whole column off a smaller screen.
+
+PaneFrame exposes the widths as CSS variables. A pointer drag uses capture so the grip still receives events after the pointer travels outside it. The Connections handle moves left to make the last column larger. ResizeObserver recalculates the inspector when the available map space changes. Browser storage saves only preferred widths. A narrower window temporarily clamps those values.
+
+### 3. Verify the interaction
+
+Drag each handle, reload and repeat with the keyboard. Check that the reading column shrinks by the combined change. Reset one handle, then reset them all. Switch to a phone width, open a file and return to the list. Restore desktop width and check that navigation remains usable. The automated examples live in tests/panes.test.ts and tests/phone/panes.py.

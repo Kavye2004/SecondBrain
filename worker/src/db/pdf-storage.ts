@@ -8,9 +8,9 @@ export async function downloadPdf(path: string, expectedSize: number): Promise<U
 }
 
 export async function downloadStoredFile(
-  bucket: string, path: string, expectedSize: number, label: "PDF" | "Image" | "Audio",
+  bucket: string, path: string, expectedSize: number, label: "PDF" | "Image" | "Audio" | "Video",
 ): Promise<Uint8Array> {
-  if (!Number.isInteger(expectedSize) || expectedSize <= 0 || expectedSize > MAX_PDF_BYTES) {
+  if (!Number.isInteger(expectedSize) || expectedSize <= 0 || expectedSize > (label === "Video" ? 16 * 1024 * 1024 : MAX_PDF_BYTES)) {
     throw new Error(`${label} has invalid stored size metadata.`);
   }
 
@@ -20,7 +20,7 @@ export async function downloadStoredFile(
   const timeout = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, DOWNLOAD_TIMEOUT_MS);
+  }, label === "Video" ? 60000 : DOWNLOAD_TIMEOUT_MS);
   try {
     const { data, error } = await supabase.storage.from(bucket)
       .download(path, {}, { signal: controller.signal })

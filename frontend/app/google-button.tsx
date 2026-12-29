@@ -49,8 +49,10 @@ export function GoogleButton({ client, prompt, next, hasFlow }: { client: string
     if (!ready || !host.current) return;
     if (restart.current) { window.location.reload(); return; }
     let live = true;
+    let frame: ReturnType<typeof setTimeout>;
     let timer: ReturnType<typeof setTimeout>;
     const root = host.current;
+    let observer: MutationObserver | undefined;
     initialize(client).then(id => {
       if (!live) return;
       if (used || deadline <= Date.now()) throw Error("Expired");
@@ -66,9 +68,26 @@ export function GoogleButton({ client, prompt, next, hasFlow }: { client: string
           window.location.replace(result.target);
         } else if (live) setStatus("failed");
       };
-      id.renderButton(root, { type: "standard", theme: "filled_black", size: "large",
-        shape: "rectangular", text: "continue_with", width: Math.min(400, root.clientWidth) });
-      setStatus("ready");
+      function drawButton() {
+        if (!live || used || deadline <= Date.now()) return;
+        root.replaceChildren();
+        id.renderButton(root, { type: "standard",
+          theme: document.documentElement.dataset.theme === "dark" ? "filled_black" : "outline",
+          size: "large", shape: "pill", text: "continue_with", width: Math.min(400, root.clientWidth) });
+      }
+      drawButton();
+      observer = new MutationObserver(() => {
+        try { drawButton(); } catch { setStatus("failed"); }
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      function checkFrame() {
+        if(!live||used) return;
+        if(root.querySelector("iframe")) setStatus("ready");
+        else if(Date.now()-started<12000) frame=setTimeout(checkFrame,300);
+        else setStatus("failed");
+      }
+      const started=Date.now();
+      checkFrame();
       timer = setTimeout(() => {
         callback = undefined;
         id.cancel();
@@ -78,6 +97,8 @@ export function GoogleButton({ client, prompt, next, hasFlow }: { client: string
     }).catch(() => { if (live) setStatus("failed"); });
     return () => {
       live = false;
+      observer?.disconnect();
+      clearTimeout(frame);
       clearTimeout(timer);
       callback = undefined;
       window.google?.accounts?.id?.cancel();
@@ -92,7 +113,7 @@ export function GoogleButton({ client, prompt, next, hasFlow }: { client: string
     <div className="providerDivider">or</div>
     <div className="googleHost" ref={host} hidden={status === "failed" || status === "busy"} />
     <div role="status">
-      {status === "loading" && <span className="sbGoogleWait">Loading Google…</span>}
+      {status === "loading" && <span className="sbGoogleWait">Google sign-in is optional. You can use your password now.</span>}
       {status === "busy" && "Signing in…"}
       {status === "failed" && <>Google sign-in unavailable or expired. <button type="button"
         onClick={() => window.location.reload()}>Reload to retry</button> or use email.</>}

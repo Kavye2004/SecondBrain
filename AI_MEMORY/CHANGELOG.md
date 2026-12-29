@@ -1,3 +1,15 @@
+## Part 13.2E · Signature
+
+Added a custom S account background, black and light palettes, thread covers, adjustable Library and map panes, a direct Saved chats shortcut and phone tabs. The new wrap command asks for confirmation before staging. [Current guide](../docs/part13-2e.md)
+
+## Part 13.2D.1 · Daybreak
+
+Reconciled five intermediate frontend files. Added the illustrated reader, in-place Aa settings, source-type nodes and editable topic prompts. Included guarded 0019 copying and an isolated production phone test. [Mac guide](../docs/daybreak.md)
+
+## Part 13.2D · Mobile startup and workspace actions
+
+Integrated the verified 13.2–C patch, switched to light and dark modes, added shared always-visible file and conversation menus, enabled active-session pinning and removed full document transfers from workspace startup. Backend now listens on loopback. Local test results are recorded in [Installation and acceptance](../docs/part13-2d.md).
+
 ## Part 13.1 · Local transcription
 
 Added optional language selection, bounded PCM gain, silence rejection, up to two minutes of M4A and local transcript and subtitle export.
@@ -285,3 +297,15 @@ Local pause grouping, bounded retries, repetition review and timestamped output 
 ## Part 13.1B · Retry checks
 
 Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.
+
+## Part 13.2 · Video uploads
+
+Added MP4/MOV uploads, local speech extraction, searchable timestamp buttons, WebVTT export and video playback. See docs/part13-2.md.
+
+## Part 13.2A · Library deletion and scrolling
+
+Owner-scoped DELETE /items/:id, confirmation in both readers and independent Explorer panes. See [checks and recovery](../docs/part13-2a.md).
+
+## Part 13.2B · Saved chats
+
+Apply 0018 for persistent pins and owner-scoped chat deletion. PATCH /chat/sessions/:id/pin and DELETE /chat/sessions/:id use the verified account. See [release checks](../docs/part13-2b.md).

@@ -26,7 +26,7 @@ export default async function WorkspaceLayout({children}: {children: React.React
     </header>
     {data.state === "ready" ? <Shelf profile={data.profile} outlet={children} key={"shelf:" + data.sessionKey} scope={data.sessionKey} chat={chat} search={searchLibrary} items={data.items} capture={capture} rename={renameItem} /> :
       <section className="empty"><h1>{data.state === "denied" ? "Account access restricted" : "Library unavailable"}</h1>
-        <p>{data.state === "denied" ? "Sign out and use an authorized account." : "Check that the SecondBrain backend is running."}</p>
+        <p>{data.state === "denied" ? "Sign out and use an authorized account." : data.state==="offline" ? "Could not renew your session. Check your connection and retry." : "Cannot load saved items. Check the backend and catalog migration 0019, then retry."}</p>
         <form action="/library" method="get"><button className="outline">Try again</button></form>
       </section>}
   </main>;

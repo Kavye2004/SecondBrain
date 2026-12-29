@@ -35,6 +35,7 @@ export interface ItemContentUpdate {
 // treats "no text extracted" as a failure (see that file) rather than
 // writing an empty result.
 export interface ItemExtractionUpdate {
+  video_cues?: Item["video_cues"];
   title: string | null;
   extracted_text: string;
 }
@@ -103,13 +104,13 @@ export const itemsRepository: ItemsRepository = {
     const { supabase } = await import("./supabase.js");
     const update = supabase.from("item")
       .update({
-        title: extraction.title,
+        ...(extraction.video_cues ? { video_cues: extraction.video_cues } : { title: extraction.title }),
         extracted_text: extraction.extracted_text,
       })
       .eq("id", itemId)
       .eq("user_id", userId);
     const { data, error } = onlyIfTextMissing
-      ? await update.in("source_type", ["pdf", "image", "audio"]).is("extracted_text", null).select().maybeSingle()
+      ? await update.in("source_type", ["pdf", "image", "audio", "video"]).is("extracted_text", null).select().maybeSingle()
       : await update.select().single();
     return { data: (data as Item) ?? null, error: error?.message ?? null };
   },

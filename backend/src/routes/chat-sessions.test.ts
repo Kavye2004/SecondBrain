@@ -41,7 +41,7 @@ test("saved exchanges are scoped to the owner and single-turn chat stays ephemer
       create: async () => session,
       list: async owner => owner === "owner" ? [session] : [],
       lookup: async (owner, key) => owner === "owner" && key === id ? { custom_title: null } : null,
-      rename: async () => false,
+      remove: async () => false, pin: async () => false, rename: async () => false,
       save: async (owner, key, question, result) => {
         assert.equal(owner, "owner");
         assert.equal(key, id);
@@ -86,7 +86,7 @@ test("the session route checks ownership before history and saves the original f
       list: async () => [],
       history: async () => [],
       lookup: async () => owns ? { custom_title: null } : null,
-      rename: async () => false,
+      remove: async () => false, pin: async () => false, rename: async () => false,
       recent: async (owner, session) => {
         reads++;
         assert.equal(owner, "owner");
@@ -114,6 +114,8 @@ test("the session route checks ownership before history and saves the original f
 test("search and rename require authentication", async t => {
   const app = buildServer();
   t.after(() => app.close());
+  assert.equal((await app.inject({ method: "DELETE", url: "/chat/sessions/" + id })).statusCode, 401);
+  assert.equal((await app.inject({ method: "PATCH", url: "/chat/sessions/" + id + "/pin", payload: { pinned: true } })).statusCode, 401);
   assert.equal((await app.inject({ method: "PATCH", url: "/chat/sessions/" + id, payload: { title: "Test" } })).statusCode, 401);
   assert.equal((await app.inject({ method: "POST", url: "/chat/sessions/search", payload: { query: "a" } })).statusCode, 401);
 });
@@ -131,6 +133,8 @@ test("history search and renaming use the authenticated account, reject invalid 
         seen.push([user, offset, query]);
         return user === "one" ? [session] : [];
       },
+      remove: async (user, key) => user === "one" && key === id,
+      pin: async (user, key) => user === "one" && key === id,
       rename: async (user, key, title) => { seen.push([user, key, title]); return user === "one" && key === id; },
       lookup: async () => null, create: async () => session, save: async () => {},
       recent: async () => [], history: async () => [],
@@ -148,7 +152,16 @@ test("history search and renaming use the authenticated account, reject invalid 
   assert.equal(page.headers["cache-control"], "no-store");
   assert.equal(page.json().sessions[0].id, id);
   assert.deepEqual(seen, [["one", id, "प्रवाह"], ["one", id, null], ["one", 50, "100%"]]);
+  const url = "/chat/sessions/" + id;
+  const pin = (pinned: boolean) => app.inject({ method: "PATCH", url: url + "/pin", payload: { pinned } });
+  const remove = () => app.inject({ method: "DELETE", url });
+  assert.equal((await pin(true)).json().pinned, true);
+  assert.equal((await pin(false)).json().pinned, false);
+  assert.equal((await app.inject({ method: "DELETE", url, payload: { user_id: "one" } })).statusCode, 400);
+  assert.equal((await remove()).statusCode, 204);
   owner = "two";
+  assert.equal((await remove()).statusCode, 404);
+  assert.equal((await pin(true)).statusCode, 404);
   assert.equal((await rename("taken")).statusCode, 404);
   assert.deepEqual((await search("topic")).json().sessions, []);
 });

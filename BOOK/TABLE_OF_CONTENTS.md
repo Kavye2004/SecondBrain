@@ -117,3 +117,19 @@ Planned: whatever V2/V3 features get built (browser extension, video ingestion, 
 - [Part 12.1D · Profile editing](../docs/profile-edit.md)
 
 - [Part 13.1 · Local speech and subtitle export](../docs/part13-1.md)
+
+## Part 13.2 · Video uploads
+
+[Video ingestion and timestamped transcripts](../docs/part13-2.md) · Volume 05.
+
+## Part 13.2D · Mobile startup and workspace actions
+
+Volumes 02, 03 and 07 cover the new workspace, server reads and phone sign-in. Volume 05 explains why stored bodies still support search. [Installation and acceptance](../docs/part13-2d.md)
+
+## Part 13.2D.1 · Daybreak
+
+Volume 02 covers the reader controls, illustrated themes and phone verification. [Mac guide](../docs/daybreak.md)
+
+## Part 13.2E · Signature
+
+[Volume 02](Volume_02_Frontend.md#part-132e--signature) explains the account artwork, pane sizing and responsive controls. [Current guide](../docs/part13-2e.md)

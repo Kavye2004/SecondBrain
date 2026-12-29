@@ -1,3 +1,4 @@
+import { deleteItemRoute } from "./routes/delete-item.js";
 import { accountsRoute } from "./routes/accounts.js";
 // Loads the repo-root .env regardless of npm workspace cwd (see config/load-env.ts)
 import { loadRootEnv } from "./config/load-env.js";
@@ -10,6 +11,7 @@ import { relationshipsRoute } from "./routes/relationships.js";
 import { itemTitleRoute } from "./routes/item-title.js";
 import { searchRoute } from "./routes/search.js";
 import { itemsRoute } from "./routes/items.js";
+import { videoRoute } from "./routes/video.js";
 import { audioUploadRoute } from "./routes/audio-upload.js";
 import { imageUploadRoute } from "./routes/image-upload.js";
 import { pdfUploadRoute } from "./routes/pdf-upload.js";
@@ -64,16 +66,18 @@ export function buildServer() {
   app.register(graphRoute);
   app.register(relationshipsRoute);
   app.register(itemTitleRoute);
+  app.register(deleteItemRoute);
   app.register(pdfUploadRoute);
   app.register(imageUploadRoute);
   app.register(audioUploadRoute);
+  app.register(videoRoute);
 
   return app;
 }
 
 if (process.env.NODE_ENV !== "test") {
   const app = buildServer();
-  app.listen({ port: PORT, host: "0.0.0.0" }).catch((err) => {
+  app.listen({ port: PORT, host: "127.0.0.1" }).catch((err) => {
     app.log.error(err);
     process.exit(1);
   });

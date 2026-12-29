@@ -1,7 +1,11 @@
+import { Startup } from "./boot";
 import { themeBoot } from "./theme";
 import { ThemeSync } from "./theme-picker";
 import type { Metadata } from "next";
 import "./globals.css";
+import "./studio.css";
+import "./daybreak.css";
+import "./signature.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",
@@ -14,9 +18,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dusk" suppressHydrationWarning className="h-full antialiased">
-      <head><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head>
-      <body className="min-h-full flex flex-col"><ThemeSync />{children}</body>
+    <html lang="en" data-theme="light" suppressHydrationWarning className="h-full antialiased">
+      <head><script dangerouslySetInnerHTML={{__html:`window.addEventListener("error",function(e){if(e.target instanceof HTMLScriptElement||e.target instanceof HTMLLinkElement)document.documentElement.dataset.assetError="yes"},true)`}}/><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head>
+      <body className="min-h-full flex flex-col"><Startup/><ThemeSync />{children}</body>
     </html>
   );
 }

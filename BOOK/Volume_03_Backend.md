@@ -460,3 +460,7 @@ None of these are hidden — each has its own paragraph in
 Tradeoffs sections, written at the same time as the code, not
 retrofitted after the fact. The next real step, once a specific processing
 stage gets picked, is Volume 05's first entry.
+
+## Part 13.2D · Mobile startup and workspace actions
+
+The API derives the owner from authentication and requests catalog pages of 200. Only the reader asks for full text. Deletion verifies the bucket and exact owner/item path before removal and checks the row again before erasing it. A failed storage operation preserves the row. If the database fails after object removal, verify the row and retry the same ID. A future durable cleanup queue could record pending paths and retries. Keep this separate from trash or undo. Worker writes update existing owned items and cannot reinsert a deleted item. [Installation and acceptance](../docs/part13-2d.md)

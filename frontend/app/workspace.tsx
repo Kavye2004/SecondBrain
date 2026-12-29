@@ -8,11 +8,18 @@ import { paths, route, detail, validId, type View } from "./routes";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Explorer } from "./explorer";
+import { ItemActions } from "./delete-button";
+import { Scope, useBodyFilter, ReadSource } from "./source-content";
+import { ThemeToggle } from "./theme-picker";
+import { VideoReader } from "./video-reader";
+import { Thread } from "./signature";
+import {PaneFrame,Divider,LayoutControls} from "./panes";
 import { Icon } from "./art";
-import { QuickOpen, Appearance, Preferences } from "./workspace-tools";
-import { Sky } from "./sky";
+import { QuickOpen, Preferences } from "./workspace-tools";
+
 import { UploadFile } from "./upload-file";
-import { KnowledgeMap } from "./knowledge-map";
+import dynamic from "next/dynamic";
+const KnowledgeMap=dynamic(()=>import("./knowledge-map").then(m=>m.KnowledgeMap),{loading:()=> <p>Opening Brain Map…</p>});
 import { ChatPanel } from "./chat-panel";
 import { SemanticSearch } from "./semantic-search";
 import type { renameItem, capture as saveItem, chat as sendChat, searchLibrary, library } from "./session";
@@ -35,16 +42,16 @@ export function AccountMenu({ profile, signOutAction }: {
   signOutAction: () => Promise<void>;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const panel=useRef<HTMLDialogElement>(null);
   return <div className="account">
-    <button className="accountTrigger" type="button" popoverTarget="accountPanel"
+    <button className="accountTrigger" type="button" aria-haspopup="dialog" onClick={()=>panel.current?.showModal()}
       aria-label={profile ? "Account for " + profile.email : "Account"}>
       <Avatar profile={profile} />
       <span className="accountLabel">{profile?.email ?? "Account"}</span>
       <span className="caret" aria-hidden="true" />
     </button>
-    <div popover="auto" id="accountPanel" onToggle={event => {
-      if (event.newState === "closed") setExpanded(false);
-    }}>
+    <dialog id="accountPanel" aria-label="Account" ref={panel} onClose={()=>setExpanded(false)}
+      onClick={e=>{if(e.target===e.currentTarget)panel.current?.close();}}>
       {profile ? <>
         <div className="identity">
           <Avatar profile={profile} />
@@ -63,9 +70,10 @@ export function AccountMenu({ profile, signOutAction }: {
       </> : <p>Account details unavailable. Refresh to try again.</p>}
       {profile?.incomplete && <Link className="settingsLink" href="/complete-profile" prefetch={false}>Finish profile</Link>}
       <Link className="settingsLink" href="/settings" prefetch={false}
-        onClick={() => document.getElementById("accountPanel")?.hidePopover()}>Settings</Link>
+        onClick={() => panel.current?.close()}>Settings</Link>
       <form action={signOutAction} onSubmit={forgetWorkspace}><button type="submit">Sign out</button></form>
-    </div>
+      <button onClick={()=>panel.current?.close()}>Close</button>
+    </dialog>
   </div>;
 }
 
@@ -146,33 +154,6 @@ function Composer({ scope, save, onSaved }: { scope: string; save: typeof saveIt
   </div>;
 }
 
-function ItemName({ item, rename }: { item: Items[number]; rename: typeof renameItem }) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState("");
-  const [busy, start] = useTransition();
-  const [error, setError] = useState(false);
-  function apply(title: string | null) {
-    start(async () => {
-      if (await rename(item.id, title).catch(() => false)) setEditing(false);
-      else setError(true);
-    });
-  }
-  if (!editing) return <button type="button" className="outline" onClick={() => {
-    setValue(item.title.slice(0, 120)); setEditing(true); setError(false);
-  }}><Icon name="edit"/>Rename item</button>;
-  return <form className="itemName" onSubmit={event => {
-    event.preventDefault();
-    if (value.trim() && !busy) apply(value.trim());
-  }}>
-    <input aria-label="Item title" maxLength={120} required readOnly={busy} value={value}
-      onChange={event => setValue(event.target.value)} />
-    <button className="outline" disabled={busy || !value.trim()}>Save title</button>
-    {item.customTitle && <button type="button" disabled={busy} onClick={() => apply(null)}>Use original title</button>}
-    <button type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
-    {error && <span role="alert">Could not save title. Refresh and retry.</span>}
-  </form>;
-}
-
 // The layout owns long-lived drafts and requests. Each page selects its own content.
 const PageContent = createContext<Partial<Record<View, ReactNode>>>({});
 export function WorkspaceView({view}: {view: View}) {
@@ -188,12 +169,33 @@ type ShelfProps = {
 const subscribe = () => () => {};
 export function Shelf(props: ShelfProps) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  return mounted ? <Workspace {...props} /> : <section className="shelf" aria-busy="true">Loading library…</section>;
+  return mounted ? <Scope.Provider value={props.scope}><Workspace {...props} /></Scope.Provider> : <section className="early">
+    <h1>Library · {props.items.length} saved</h1>
+    <p>Preparing controls… <a href="">Reload page</a></p>
+    {props.items.slice(0,8).map(row=><Link prefetch={false} key={row.id} href={detail("filter",row.id)}>{row.title}</Link>)}
+  </section>;
 }
 
-function Workspace({ profile, outlet, items, rename, capture, search, chat, scope }: ShelfProps) {
+function Workspace({ profile, outlet, items: catalog, rename, capture, search, chat, scope }: ShelfProps) {
+  const [removed,hide]=useState<string[]>([]);
+  const items=removed.length?catalog.filter(row=>!removed.includes(row.id)):catalog;
+  const [collapsed,collapse]=useTabField(scope,"rail","no");
+  const [historyWanted,wantHistory]=useState(false);
+  const [art,setArt]=useTabField(scope,"readerArt","thread");
+  const [drawer,showDrawer]=useState(false);
+  useEffect(()=>{
+    if(!drawer)return;
+    const trigger=document.querySelector<HTMLButtonElement>(".navToggle");
+    document.querySelector<HTMLElement>(".rail a")?.focus();
+    const close=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){showDrawer(false);trigger?.focus();}
+    };
+    window.addEventListener("keydown",close);
+    return ()=>window.removeEventListener("keydown",close);
+  },[drawer]);
   const pathname = usePathname();
   const {view: mode, id} = route(pathname);
+  useEffect(()=>{performance.mark?.("sb-workspace");},[]);
   const [lastChat, rememberChat] = useTabField(scope, "chat", "", 36);
   const canOpenChat = useRef<(() => boolean) | null>(null);
   const file = mode === "filter" ? id : "";
@@ -220,9 +222,10 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
     return () => window.clearInterval(timer);
   }, [pending, router]);
   const term = query.trim().toLowerCase();
+  const body=useBodyFilter(mode==="filter"?term:"");
   const matches = items.filter(item => (type === "all" || item.type === type) &&
     (!activeTag || item.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())) &&
-    [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term)));
+    (!term || body.ids.has(item.id) || [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term))));
 
   function clearFilters() {
     setActiveTag("");
@@ -234,14 +237,25 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
   const [source, setSource] = useTabField(scope, "sourceId");
   const [jumpVersion, setJumpVersion] = useState(0);
   const [font, setFont] = useTabField(scope, "font", "sans");
+  const [size, setSize] = useTabField(scope, "typeSize", "normal");
   const [motion, setMotion] = useTabField(scope, "motion", "system");
   const [sort, setSort] = useTabField(scope, "sort", "recent");
+  const typography = useRef<HTMLDialogElement>(null);
   const composer = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState("");
   const item = items.find(entry => entry.id === reading);
   const views = { filter: "Library", search: "Semantic search", chat: "Chat", map: "Brain map" };
+  function afterDelete(key:string) {
+    hide(ids=>[...ids,key]);
+    if(reading===key) reader.current?.close();
+    if(source===key)setSource("");
+    if(file===key)router.replace("/library");
+    setMessage("Item deleted");
+    router.refresh();
+  }
+  const actions=(entry:Items[number])=><ItemActions key={entry.id} item={entry} rename={rename} removed={afterDelete}/>;
   if (sort === "title") matches.sort((a,b) => a.title.localeCompare(b.title));
   if (sort === "oldest") matches.reverse();
 
@@ -284,7 +298,7 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
   const controls = <>
         <div className="filters">
           <div className="quick"><Icon name="search"/>
-            <input aria-label="Filter your library" type="search" placeholder="Search your library"
+            <input aria-label="Filter your library" type="search" maxLength={1000} placeholder="Filter files and text"
               value={query} onChange={event => { if (file) navigate("filter"); setQuery(event.target.value); }} />
           </div>
           <select aria-label="Item type" value={type} onChange={event => { if (file) navigate("filter"); setType(event.target.value); }}>
@@ -298,30 +312,75 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
         </div>
         {(term || activeTag || type !== "all") && <div className="topics">
           {activeTag && <button aria-label={`Clear tag ${activeTag}`} onClick={() => setActiveTag("")}>{activeTag} ×</button>}
-          <span aria-live="polite">{matches.length} found</span>
+          <span aria-live="polite">{matches.length} found{term&&!body.data&&!body.error?" · Checking text…":""}</span>
+          {term&&body.error&&<button onClick={body.retry}>Text search failed · Retry</button>}
           <button onClick={clearFilters}>Clear filters</button>
         </div>}
   </>;
-  return <section className="shelf" data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
-    <aside className="rail">
+  const preferences=<><Preferences font={font} setFont={setFont} size={size} setSize={setSize} motion={motion} setMotion={setMotion}/>
+    <fieldset><legend>Reader cover</legend>
+      {["thread","mountains","plain"].map((v,i)=><button key={v} onClick={()=>setArt(v)} aria-pressed={art===v}>{["Threads","Alpine","Plain"][i]}</button>)}
+    </fieldset></>;
+  return <PaneFrame collapsed={collapsed==="yes"}><section className="shelf" data-size={size} data-collapsed={collapsed} data-drawer={drawer} data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
+    <button className="icon navToggle" aria-label="Toggle navigation" aria-controls="navigation"
+      onClick={()=>window.matchMedia("(max-width: 960px)").matches?showDrawer(!drawer):collapse(collapsed==="yes"?"no":"yes")}>
+      <Icon name="menu"/>
+    </button>
+    {drawer&&<button aria-label="Close navigation" className="scrim" onClick={()=>showDrawer(false)}/>}
+    <aside className="rail" id="navigation">
+      <h3>Workspace</h3>
       <nav aria-label="Workspace">
         {Object.entries(views).map(([key, label]) =>
           <Link key={key} title={label} aria-label={label} prefetch={false}
             href={key === "chat" ? detail("chat", currentChat) : paths[key as View]}
-            aria-current={mode === key ? "page" : undefined} onClick={() => setMessage("")}>
+            aria-current={mode === key ? "page" : undefined} onClick={() => {showDrawer(false);setMessage("");if(key==="filter")clearFilters();}}>
             <Icon name={key}/><span>{label}</span>
           </Link>)}
       </nav>
+      <button className="historyShortcut" title="Saved chats" aria-label="Open saved chats" onClick={()=>{
+        showDrawer(false);
+        wantHistory(true);
+        setMessage("");
+        if(mode!=="chat"||invalidChat)router.push(detail("chat",currentChat));
+      }}><Icon name="history"/><span>Saved chats</span></button>
+      <h3>File types</h3>
+      {(["text","article","pdf","image","audio","video"] as const).map((kind,i)=>
+        <button key={kind} title={typeLabel(kind)} data-type={kind} aria-label={"Browse "+kind}
+          aria-pressed={mode==="filter"&&type===kind} onClick={()=>{
+            showDrawer(false);clearFilters();setType(kind);navigate("filter");
+          }}>
+          <Icon name={kind}/><span>{["Notes","Articles","PDFs","Images","Audio","Videos"][i]}</span>
+          <small>{items.filter(item=>item.type===kind).length}</small>
+        </button>)}
+      <Link href="/settings" title="Settings" aria-label="Settings" prefetch={false}
+        aria-current={mode==="settings"?"page":undefined} onClick={()=>showDrawer(false)}><Icon name="settings"/><span>Settings</span></Link>
     </aside>
+    <Divider pane="rail"/>
+    <nav className="mobileRoutes" aria-label="Main pages">
+      {Object.entries(views).map(([key,label])=><Link key={key} prefetch={false}
+        href={key==="chat"?detail("chat",currentChat):paths[key as View]}
+        aria-current={mode===key?"page":undefined} onClick={()=>{showDrawer(false);setMessage("");if(key==="filter")clearFilters()}}>
+        <Icon name={key}/>{key==="search"?"Search":label}
+      </Link>)}
+    </nav>
     <div className="bar">
       <QuickOpen items={items} open={jumpToFile}/>
-      <Appearance font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
+      {mode==="filter"&&exploring&&<LayoutControls/>}
+      <ThemeToggle/>
       <button className="icon" aria-label="Refresh" title="Refresh library" disabled={refreshing}
         onClick={() => refresh(() => router.refresh())}><Icon name="refresh"/></button>
       <button className="create" aria-label="New item" onClick={createItem}>
         <Icon name="plus"/><span>New item</span>
       </button>
     </div>
+    <dialog className="readingTools" ref={typography} aria-label="Reading settings">
+      <div className="dialogHead"><h2>Reading settings</h2>
+        <button className="icon" aria-label="Close" onClick={()=>typography.current?.close()}><Icon name="close"/></button>
+      </div>
+      <div className="preferences">{preferences}</div>
+      <p className="readingSample">A good question can bring a whole idea back into focus.</p>
+      <button className="primary" onClick={()=>typography.current?.close()}>Done</button>
+    </dialog>
     <dialog ref={composer} aria-label="New item" onCancel={event => {
       if (event.currentTarget.querySelector('[aria-busy="true"]')) event.preventDefault();
     }}>
@@ -348,7 +407,7 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
           <section className="preferences">
           <h2>Appearance</h2>
           <p>Your theme stays in this browser. Reading font and motion apply to this tab.</p>
-          <Preferences font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
+          {preferences}
         </section></>,
         map: <KnowledgeMap scope={scope} chat={chat} items={items} open={key => {
           if (!canOpenChat.current?.()) return false;
@@ -357,10 +416,10 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
         }}/>,
         filter: missing ? <Unavailable href="/library"/> : <>
         {!exploring && <Heading title={views.filter} count={items.length}/>}
-        {exploring ? <Explorer key={jumpVersion} selected={file || source}
+        {exploring ? <Explorer art={art} key={jumpVersion} selected={file || source}
           select={key => { setSource(key); router.push(detail("filter", key)); }}
-          reading={!!file} back={() => navigate("filter")} items={items} matches={matches} controls={controls} layouts={layouts} openComposer={createItem}
-          chooseTag={chooseTag} rename={entry => <ItemName item={entry} rename={rename}/>}/> : <>
+          reading={!!file} back={() => navigate("filter")} items={items} matches={matches} controls={controls} layouts={layouts} openComposer={createItem} openType={()=>typography.current?.showModal()}
+          chooseTag={chooseTag} rename={actions}/> : <>
         <div className="galleryControls">{controls}{layouts}</div>
         {counts.size > 0 && !activeTag && <div className="popular" role="group" aria-label="Top tags">
           {Array.from(counts).sort((a,b) => b[1]-a[1]).slice(0,8).map(([tag,count]) =>
@@ -369,11 +428,11 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
         {!items.length ? <p>Choose New item to save your first note, link or file.</p> :
           !matches.length && <p>No matches. Try another word or clear the filters.</p>}
         <div className={layout === "list" ? "rows" : "cards"}>
-          {matches.map(entry => <button key={entry.id} className="tile"
+          {matches.map(entry => <div className="tileWrap" key={entry.id}><button className="tile"
             onClick={() => { setReading(entry.id); reader.current?.showModal(); }}>
             <span className="meta" data-type={entry.type}><Icon name={entry.type}/>{typeLabel(entry.type)}</span>
             <time dateTime={entry.date}>{formatDate(entry.date)}</time>
-            <strong>{entry.title}</strong>
+            <strong>{entry.title}{layout==="list"&&entry.status!=="ready"&&<em data-status={entry.status}> · {entry.status}</em>}</strong>
             <span className="snippet">{entry.summary || entry.text || entry.url}</span>
             <span className="badges">
               {entry.status !== "ready" && <em data-status={entry.status}>{entry.status}</em>}
@@ -381,15 +440,15 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
               {entry.tags.length > 2 && <b>+{entry.tags.length-2}</b>}
               <Icon name="arrow"/>
             </span>
-          </button>)}
+          </button>{actions(entry)}</div>)}
         </div>
         <dialog ref={reader} aria-label="Saved item" onClose={() => setReading("")}>
-          <div className="dialogHead"><h2>{item?.title || "Item unavailable"}</h2>
+          <div className="dialogHead"><h2>{item?.title || "Item unavailable"}</h2>{item && actions(item)}
             <button className="icon" aria-label="Close" onClick={() => reader.current?.close()}><Icon name="close"/></button>
           </div>
-          {item && <article>
+          {item && <ReadSource key={item.id+item.status} item={item}>{item=><article>
             <Link href={detail("filter", item.id)} prefetch={false}>Open in Explorer →</Link>
-            <ItemName item={item} rename={rename} />
+            {item.type==="video" && item.cues.length>0 && <VideoReader id={item.id} title={item.title} cues={item.cues}/>}
             {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
             {item.summary && <section className="digest">
               <h3>AI summary</h3>
@@ -401,9 +460,9 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
                 onClick={() => { reader.current?.close(); chooseTag(tag); }}>{tag}</button>)}
             </div>}
             {item.summary ? item.text && <details className="original">
-              <summary>{item.type === "audio" ? "Read transcript" : "Read original text"}</summary>{item.text}
+              <summary>{item.type === "audio" || item.type === "video" ? "Read transcript" : "Read original text"}</summary>{item.text}
             </details> : item.text ? <div>{item.text}</div> : (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
-          </article>}
+          </article>}</ReadSource>}
         </dialog>
         </>}
         </>,
@@ -411,14 +470,14 @@ function Workspace({ profile, outlet, items, rename, capture, search, chat, scop
       <div hidden={mode !== "search"}><SemanticSearch scope={scope} visible={mode === "search"} search={search} items={items} /></div>
       <div hidden={mode !== "chat" || invalidChat}>
         <ChatPanel key={currentChat} initialId={currentChat} remember={rememberChat}
-          jump={canOpenChat} scope={scope} visible={mode === "chat" && !invalidChat} chat={chat} items={items} />
+          historyWanted={historyWanted} onHistoryHandled={()=>wantHistory(false)} jump={canOpenChat} scope={scope} visible={mode === "chat" && !invalidChat} chat={chat} items={items} />
       </div>
     </div>
-  </section>;
+  </section></PaneFrame>;
 }
 
 function Heading({title,count}: {title:string; count?:number}) {
-  return <div className="hero"><Sky/><h1>{title}</h1>
+  return <div className="hero"><div className="headingVista"><Thread/></div><h1>{title}</h1>
     {count !== undefined && <div>{count} saved {count === 1 ? "item" : "items"}</div>}
   </div>;
 }

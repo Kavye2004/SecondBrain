@@ -1,0 +1,86 @@
+import {AccountScene} from '../../frontend/app/signature';
+import {useState,Suspense} from 'react';
+import {createRoot} from 'react-dom/client';
+import {Shelf,WorkspaceView,AccountMenu} from '../../frontend/app/workspace';
+import {route} from '../../frontend/app/routes';
+import {usePathname} from './adapter';
+
+const notes=[
+ ["text","How memory works","memory,learning,psychology","Memory is a process, not a place. When we learn a new idea, we connect it to what we already know.\n\nEncoding turns an experience into a trace. Storage keeps that trace available. Retrieval brings it back when a question, a smell or a familiar place gives us a cue.\n\nFor Friday’s study group, try closing the book and writing down three things you remember. Check what you missed, then try again tomorrow.","Recalling an idea strengthens your ability to find it again. Space out practice and check your answers after each attempt."],
+ ["text","Retrieval practice","learning,revision","Start each session with one question. Write your answer before looking at your notes."],
+ ["text","The spacing effect","memory,learning","Review after one day, then three days, then a week. Keep the intervals flexible."],
+ ["text","Designing a quiet study space","focus,habits","Put the phone away, clear the desk and keep a notebook within reach."],
+ ["pdf","Cognitive science handbook","psychology,memory","Chapter 3 · Working memory is the mental workspace we use for a task."],
+ ["pdf","Research methods","science,research","Use a control group and record the sampling method."],
+ ["pdf","Data structures · Unit 4","computer science","A tree is a connected graph with no cycles."],
+ ["video","Lecture 07 · Attention","learning,focus","Transcript sample · Let’s begin with selective attention and how it shapes what we remember."],
+ ["video","Lecture 07 · Attention","learning,focus",""],
+ ["article","Sleep and consolidation","memory,sleep","Class reading · A regular sleep schedule supports memory consolidation."],
+ ["image","Neuron sketch","psychology,science","OCR sample · Dendrite, cell body, axon and synapse."],
+ ["audio","Study group recording","revision,learning","Audio transcript · Compare active recall with rereading in the next session."],
+ ["article","Better questions","revision","What makes a question useful for self-testing?"],
+ ["image","Whiteboard · sorting","computer science","Merge sort follows a divide-and-conquer approach."],
+ ["audio","Morning reflection","habits","Today I will finish the exercise before reading the solutions."],
+ ["video","Recursion walkthrough","computer science","Check the base case, then follow a single recursive call."],
+ ["pdf","Field guide to observation","research","Record the time and location of every observation."],
+ ["text","Planning the next semester and keeping track of weekly review sessions","habits","Leave room for review before adding more material."],
+];
+const uid=i=>'12345678-1234-4234-8234-'+String(i).padStart(12,'0');
+let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title,original:title,status:i===8?'failed':'ready',
+ text,summary:summary||null,tags:tags.split(','),date:'2026-12-'+String(27-i).padStart(2,'0'),cues:[],customTitle:null}));
+let sessions=['Memory and recall','Exam revision plan','Research methods','Research methods','How does sleep help?','Study techniques','Attention and focus','Graphs and trees','Spacing out practice','Psychology glossary','A week of revision','Review my lecture','Sorting examples','Where do I start?','Compare the readings','Learning habits'].map((title,i)=>({id:uid(i+101),title,original:title,pinned:i===0,created_at:'2026-12-'+String(27-i).padStart(2,'0')+'T09:15:00Z'}));
+let refresh;
+const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
+window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
+window.fetch=async(path,options)=>{
+ if(path!=='/content')throw Error('Offline preview');
+ const {id,query}=JSON.parse(options.body);
+ const row=items.find(x=>x.id===id);
+ return Response.json(id?{text:row.text,summary:row.summary,cues:[]}:items.filter(x=>x.text.toLowerCase().includes(query)).map(x=>x.id));
+};
+const rename=async(id,v)=>{items=items.map(x=>x.id===id?{...x,title:v||x.original,customTitle:v}:x);refresh();return true};
+function turn(x,question){
+ return {question,result:{status:'answered',answer:'Sample excerpt · '+x.text.slice(0,148),citations:[{label:1,item_id:x.id,title:x.title,source_type:x.type,excerpt:x.text.slice(0,240)}]}};
+}
+async function chat({kind,id,title,query,pinned,question}){
+ let s=sessions.find(v=>v.id===id);
+ if(kind==='list')return {sessions:sessions.filter(x=>x.title.toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
+ if(kind==='graph')return {graph:sessions.map((x,i)=>({...x,links:items.slice(i,i+3).map(y=>({item_id:y.id,turns:1}))}))};
+ if(kind==='related')return {related:{limited:false,indexed:items.length,links:items.slice(1,6).map(x=>({a:items[0].id,b:x.id,score:.84,same:false}))}};
+ if(kind==='delete'){sessions=sessions.filter(x=>x.id!==id);return {deleted:id}}
+ if(kind==='pin'){s.pinned=pinned;return {pinned}}
+ if(kind==='rename'){s.title=title||s.original;return {renamed:s.title}}
+ if(kind==='open')return s?{turns:s.turns??(items.length?[turn(items[0],s.original)]:[]),customTitle:s.title,isPinned:s.pinned}:{error:'Chat unavailable'};
+ if(!items.length)return {error:'Save a sample note first.'};
+ if(!s){s={id:uid(Date.now()%1e12),title:question.slice(0,56),original:question.slice(0,56),turns:[],created_at:new Date().toISOString()};sessions.unshift(s)}
+ const t=turn(items[0],question);(s.turns??=[]).push(t);return {id:s.id,turn:t};
+}
+async function capture(form){
+ const type=form.get('kind'),text=form.get('value'),title=form.get('title')||text.slice(0,65);
+ items=[{id:uid(Date.now()%1e12),type,text,title,original:title,date:'2026-12-28',status:'ready',tags:[],cues:[]},...items];refresh();
+ return {saved:type,labelled:true};
+}
+async function search(term){
+ return {items:items.filter(x=>[x.title,x.text,...x.tags].join(' ').toLowerCase().includes(term.toLowerCase())).slice(0,10).map(x=>({...x,source_type:x.type,excerpt:x.text.slice(0,120)}))};
+}
+function reset(){try{sessionStorage.removeItem('demo:workspace')}catch{}location.hash='/library';location.reload()}
+function App(){
+ const path=usePathname();
+ const [,set]=useState(0);
+ refresh=()=>set(i=>i+1);
+ if(path==='/login')return <AccountScene preview><div className="login">
+  <h1>Welcome back</h1><p>Explore a study library with sample notes, files and conversations.</p>
+  <div className="identity" style={{marginBlock:'26px'}}><span className="avatar">MS</span><div><strong>Mira Sen</strong><small>Sample account · {items.length} sources</small></div></div>
+  <button className="primary" onClick={()=>location.hash='/library'}>Open sample library →</button>
+  <p style={{textAlign:'center',fontSize:'13px',marginBottom:0}}>Offline preview · No sign-in required</p>
+ </div></AccountScene>
+ return <main className="workspace">
+  <header><a className="brand w-fit" href="#/library"><span/>SecondBrain</a><AccountMenu profile={profile} signOutAction={reset}/></header>
+  <Suspense fallback={<p>Opening…</p>}>
+   <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
+    outlet={<WorkspaceView view={route(path).view}/>}/>
+  </Suspense>
+  <footer className="demoFlag">Sample data <button onClick={()=>location.hash='/login'}>Login preview</button> <button onClick={reset}>Reset</button></footer>
+ </main>
+}
+createRoot(document.getElementById('root')).render(<App/>);

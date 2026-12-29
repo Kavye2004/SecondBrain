@@ -623,3 +623,11 @@ The worker decodes the first audio track, checks PCM samples and raises quiet pe
 ### 13.1A · Adaptive preview
 
 An opt-in preview groups PCM activity intervals with padding. Mismatched counts or repetitions trigger bounded retries. Keep first-pass alternatives for review and never infer a missing sentence from its context. Normal web jobs remain unchanged.
+
+## Part 13.2 · Video uploads
+
+The worker probes media duration and streams, decodes mono PCM and collects transcript and subtitles in one Whisper pass. It persists timed cues alongside plain text so search can use clean sentences while the player seeks in seconds.
+
+## Part 13.2D · Mobile startup and workspace actions
+
+The catalog preview does not replace the stored document. The worker still extracts and indexes full supported content. Literal text filtering, semantic search, chat evidence and transcript cues serve distinct purposes. A historical answer can retain a cited passage even after the original item is removed. [Installation and acceptance](../docs/part13-2d.md)

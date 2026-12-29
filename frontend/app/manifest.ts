@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "An AI-powered personal knowledge management system.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0e1019",
-    theme_color: "#10121d",
+    background_color: "#ffffff",
+    theme_color: "#3a5bda",
     icons: [
       {
         src: "/icon.svg",

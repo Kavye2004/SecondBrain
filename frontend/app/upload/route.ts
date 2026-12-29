@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!session) return failure(401, "Sign in again to upload.");
   const size = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size <= 0) return failure(411, "Missing upload size.");
-  if (size > 6 * megabyte + 65536) return failure(413, "Upload exceeds 6 MB.");
+  if (size > 16 * megabyte + 65536) return failure(413, "Upload exceeds 16 MiB.");
   if (!request.headers.get("content-type")?.startsWith("multipart/form-data;")) {
     return failure(415, "Choose a file.");
   }

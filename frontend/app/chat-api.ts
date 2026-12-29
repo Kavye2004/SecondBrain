@@ -4,11 +4,13 @@ import { chatTitle } from "./chat-title";
 type Citation = { label: number; item_id: string; title: string | null; source_type: string; excerpt: string };
 type Answer = { status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
 export type Turn = { question: string; result: Answer };
-export type Conversation = { id: string; created_at: string; title: string };
+export type Conversation = { id: string; created_at: string; pinned?: boolean; title: string };
 export type ChatRequest =
   | { kind: "related" }
   | { kind: "graph"; offset: number }
   | { kind: "list"; offset: number; query?: string }
+  | { kind: "delete"; id: string }
+  | { kind: "pin"; id: string; pinned: boolean }
   | { kind: "rename"; id: string; title: string | null }
   | { kind: "open"; id: string; offset: number }
   | { kind: "ask"; id: string | null; question: string };
@@ -16,7 +18,9 @@ export type ChatResponse =
   | { related: Relations }
   | { graph: GraphChat[] }
   | { sessions: Conversation[] }
-  | { turns: Turn[]; customTitle?: string | null }
+  | { turns: Turn[]; isPinned?: boolean; customTitle?: string | null }
+  | { deleted: string }
+  | { pinned: boolean }
   | { renamed: string | null }
   | { id: string; turn: Turn }
   | { error: string; id?: string };
@@ -41,7 +45,7 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
   const expired = "Session expired. Reload and sign in again.";
   if (!auth) return { error: expired };
   const invalid = { error: "Check the conversation or question and try again." };
-  if (!input || !["related", "graph", "ask", "open", "list", "rename"].includes(input.kind)) return invalid;
+  if (!input || !["related", "graph", "ask", "open", "list", "rename", "pin", "delete"].includes(input.kind)) return invalid;
   if (input.kind !== "related" && input.kind !== "graph" && input.kind !== "list" && !(input.kind === "ask" && input.id === null) &&
       (typeof input.id !== "string" || !uuid.test(input.id))) return invalid;
   if ((input.kind === "graph" || input.kind === "list" || input.kind === "open") && (!Number.isInteger(input.offset) || input.offset < 0 || input.offset > 2147483597)) return invalid;
@@ -87,6 +91,18 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
         }) };
       }) };
     }
+    if (input.kind === "delete") {
+      const response = await call("/" + input.id, undefined, "DELETE");
+      if (response.status !== 204) return { error: await problem(response) };
+      return { deleted: input.id };
+    }
+    if (input.kind === "pin") {
+      if (typeof input.pinned !== "boolean") return invalid;
+      const response = await call("/" + input.id + "/pin", { pinned: input.pinned }, "PATCH");
+      if (!response.ok) return { error: await problem(response) };
+      check((await response.json()).pinned === input.pinned);
+      return { pinned: input.pinned };
+    }
     if (input.kind === "rename") {
       if (input.title !== null && (typeof input.title !== "string" || !input.title.trim() ||
           Array.from(input.title).length > 80 || /\p{Cc}/u.test(input.title))) return invalid;
@@ -118,17 +134,17 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
     if (!response.ok) return { error: await problem(response) };
     const data = await response.json();
     if (input.kind === "list") {
-      return { sessions: data.sessions.map(({ id, created_at, last_activity, first_question, custom_title }: {
-        id: string; created_at: string; last_activity?: string; first_question?: string; custom_title?: string;
+      return { sessions: data.sessions.map(({ id, created_at, last_activity, pinned, first_question, custom_title }: {
+        id: string; created_at: string; last_activity?: string; pinned?: boolean; first_question?: string; custom_title?: string;
       }) => {
         check(typeof id === "string" && uuid.test(id) && typeof created_at === "string" && Number.isFinite(Date.parse(created_at)));
         const date = last_activity ?? created_at;
         check(typeof date === "string" && Number.isFinite(Date.parse(date)));
-        return { id, created_at: date, title: chatTitle(first_question, custom_title) };
+        return { id, ...(pinned === true ? { pinned } : {}), created_at: date, title: chatTitle(first_question, custom_title) };
       }) };
     }
     check(data.custom_title == null || typeof data.custom_title === "string");
-    return { ...(data.custom_title !== undefined ? { customTitle: data.custom_title } : {}), turns: data.turns.map(({ question, result }: Turn) => {
+    return { ...(typeof data.pinned === "boolean" ? {isPinned:data.pinned} : {}), ...(data.custom_title !== undefined ? { customTitle: data.custom_title } : {}), turns: data.turns.map(({ question, result }: Turn) => {
       check(typeof question === "string");
       return { question, result: answer(result) };
     }) };
