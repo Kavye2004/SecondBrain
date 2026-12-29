@@ -57,9 +57,10 @@ function isAbstention(output: unknown): boolean {
     Array.isArray(citations) && citations.length === 0;
 }
 
-async function generateAnswer(
+export async function generateAnswer(
   question: string, sources: { label: number; passage: string }[], settings: BehaviourSettings,
   previousQuestion?: string,
+  selected?: "ask"|"compare",
 ): Promise<unknown> {
   const style = [
     settings.detail === "brief" && "Keep the answer to one or two short sentences.",
@@ -121,6 +122,13 @@ async function generateAnswer(
     }
   }
 
+  // Scoped turns get one draft and one independent review. Never use the global span fallback.
+  if (selected) {
+    const instruction = selected === "compare"
+      ? " Compare all supplied sources on the requested topic. Explain similarities and differences. Cite every label. Abstain if a source cannot support the comparison."
+      : " Use only the selected sources that support the answer.";
+    return request(groundingPrompt + instruction + " " + style);
+  }
   if (style) {
     const styled = await request(
       groundingPrompt + " Apply these presentation preferences to a supported answer only: " + style,

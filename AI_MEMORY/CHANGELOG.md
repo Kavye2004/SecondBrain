@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+Added explicit source selection, tag filtering, multi-document questions, comparisons with complete citation coverage, saved turn scope, batch retention, scoped follow-ups, a local model smoke test and an offline nested project preview. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 Added paged study guides, literal passage search, exact text anchors, video cue navigation and opt-in local Qwen teaching notes. Added tests for owner isolation, stale revisions, model validation and the offline guide. [Guide](../docs/part14-1.md)

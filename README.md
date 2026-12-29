@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+[Install and verify the cumulative 14.2 update](docs/part14-2.md). [Nested projects roadmap and prototype](docs/part15-projects.md). Previous release commands below are historical.
+
 ## Part 14.1 · Study one saved source
 
 [Install, test and wrap 14.1](docs/part14-1.md) on the merged 13.2E project. Study links back to saved text and video cues. Earlier installers below are historical.

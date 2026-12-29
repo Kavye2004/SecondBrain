@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+Verify the real database ranking and local model on the Mac, then proceed with 14.3 chapter notes and 14.4 opt-in reference checks. Part 15 must allow nested subprojects and direct or recursive browsing. Keep earlier backlog items. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 Verify local model outputs, real video seeks, large source navigation and two-user isolation. Next consider chapter synthesis and retrieval with item and tag filters applied before ranking. Keep online references off until consent and publisher verification exist. [Guide](../docs/part14-1.md)

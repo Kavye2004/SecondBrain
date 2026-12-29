@@ -1,3 +1,4 @@
+import {Projects} from './projects';
 import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import {AccountScene} from '../../frontend/app/signature';
 import {useState,Suspense} from 'react';
@@ -56,7 +57,7 @@ const rename=async(id,v)=>{items=items.map(x=>x.id===id?{...x,title:v||x.origina
 function turn(x,question){
  return {question,result:{status:'answered',answer:'Sample excerpt · '+x.text.slice(0,148),citations:[{label:1,item_id:x.id,title:x.title,source_type:x.type,excerpt:x.text.slice(0,240)}]}};
 }
-async function chat({kind,id,title,query,pinned,question}){
+async function chat({kind,id,title,query,pinned,question,selection}){
  let s=sessions.find(v=>v.id===id);
  if(kind==='list')return {sessions:sessions.filter(x=>x.title.toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
  if(kind==='graph')return {graph:sessions.map((x,i)=>({...x,links:items.slice(i,i+3).map(y=>({item_id:y.id,turns:1}))}))};
@@ -67,7 +68,16 @@ async function chat({kind,id,title,query,pinned,question}){
  if(kind==='open')return s?{turns:s.turns??(items.length?[turn(items[0],s.original)]:[]),customTitle:s.title,isPinned:s.pinned}:{error:'Chat unavailable'};
  if(!items.length)return {error:'Save a sample note first.'};
  if(!s){s={id:uid(Date.now()%1e12),title:question.slice(0,56),original:question.slice(0,56),turns:[],created_at:new Date().toISOString()};sessions.unshift(s)}
- const t=turn(items[0],question);(s.turns??=[]).push(t);return {id:s.id,turn:t};
+ const chosen=selection?.ids.map(key=>items.find(x=>x.id===key&&x.status==="ready"));
+ if(chosen?.some(x=>!x))return {error:"A selected item is unavailable."};
+ const t=turn(chosen?.[0]??items[0],question);
+ if(chosen){
+   t.result.selection=selection;
+   t.result.citations=chosen.map((x,i)=>({...turn(x,question).result.citations[0],label:i+1}));
+   t.result.answer="Offline sample · "+(selection.mode==="compare"?"Side by side":"Selected excerpts")+"\n"+
+     chosen.map((x,i)=>"["+(i+1)+"] "+x.title+" — "+x.text.slice(0,120)).join("\n");
+ }
+ (s.turns??=[]).push(t);return {id:s.id,turn:t};
 }
 async function capture(form){
  const type=form.get('kind'),text=form.get('value'),title=form.get('title')||text.slice(0,65);
@@ -82,10 +92,13 @@ function App(){
  const path=usePathname();
  const [,set]=useState(0);
  refresh=()=>set(i=>i+1);
+ if(path==='/projects')return <Projects items={items}/>;
  if(path==='/login')return <AccountScene preview><div className="login">
   <h1>Welcome back</h1><p>Explore a study library with sample notes, files and conversations.</p>
   <div className="identity" style={{marginBlock:'26px'}}><span className="avatar">MS</span><div><strong>Mira Sen</strong><small>Sample account · {items.length} sources</small></div></div>
   <button className="primary" onClick={()=>location.hash='/library'}>Open sample library →</button>
+  <button className="outline" style={{width:"100%",marginTop:12}} onClick={()=>location.hash='/chat'}>Try selected-source chat</button>
+  <button className="outline" style={{width:"100%",marginTop:10}} onClick={()=>location.hash='/projects'}>Preview nested projects</button>
   <p style={{textAlign:'center',fontSize:'13px',marginBottom:0}}>Offline preview · No sign-in required</p>
  </div></AccountScene>
  return <main className="workspace">
@@ -94,7 +107,7 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">Sample data <button onClick={()=>location.hash='/login'}>Login preview</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">Sample <button onClick={()=>location.hash='/projects'}>Projects · 15</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
 createRoot(document.getElementById('root')).render(<App/>);

@@ -36,6 +36,17 @@ for(const native of [true,false]){
   await click(buttons[0]);
   await act(async()=>sheet().dispatchEvent(new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true})));
   assert(!sheet());
+  const original=globalThis.requestAnimationFrame;
+  const frames=[];
+  globalThis.requestAnimationFrame=fn=>frames.push(fn);
+  await click(buttons[0]);await click(action("Delete"));await click(action("Cancel"));
+  const input=document.createElement("textarea");
+  document.body.append(input);
+  input.focus();
+  frames.forEach(fn=>fn());
+  assert.equal(document.activeElement,input,"Closing a menu must not steal focus from a new draft");
+  input.remove();
+  globalThis.requestAnimationFrame=original;
 }
 await act(async()=>root.unmount());
 console.log("Row actions passed for native and fallback dialogs.");

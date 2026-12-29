@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+POST /chat and POST /chat/sessions/:id/messages accept optional selection containing mode ask or compare and a unique array ids of canonical lowercase UUIDs. Ask requires 1–5, Compare 2–5. Omit selection to use the whole library. Scoped results include selection, even on abstention. Invalid input returns 400. Missing or unready items and missing indexes return 409 with SELECTION_UNAVAILABLE or SELECTION_NOT_INDEXED. History retains the scope in the result. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 POST /items/:id/study accepts action guide with optional page, query and revision or action explain with index and revision. Zero-based guide pages contain at most six passages. Returns a revision, counts and an AI availability flag. The explain response carries the selected index, revision and lesson. The frontend POST /study requires the workspace header and adds the bearer on the server. Errors include 400 invalid, 401 unauthenticated, 403 AI disabled, 404 inaccessible, 409 stale or pending, 422 empty, 429 busy and 503 unavailable. [Guide](../docs/part14-1.md)

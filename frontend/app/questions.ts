@@ -24,7 +24,7 @@ export async function askSequence(
   let id = input.id;
   for (const [i, question] of parts.entries()) {
     if (parts.length > 1) progress(`Question ${i + 1} of ${parts.length}…`);
-    const data = await send({ kind: "ask", id, question });
+    const data = await send({ ...input, id, question });
     if ("error" in data) return data;
     if (!("turn" in data)) return { error: "Check saved chats before retrying." };
     id = data.id;

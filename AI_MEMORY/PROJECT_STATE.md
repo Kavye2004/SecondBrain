@@ -1,3 +1,7 @@
+## Part 14.2 · Selected-source chat
+
+Last confirmed GitHub merge is 13.2E, PR #39. The prepared release includes 14.1 and 14.2. Chat now supports one to five sources and comparisons with two to five. The nested project prototype is local to the preview. Neither 14.1 nor 14.2 installation, publishing or production project storage is assumed. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)
+
 ## Part 14.1 · Study one saved source
 
 The supplied Terminal logs confirm 13.2E at 6827ee0 on develop and merge PR #39 at 5176d11 on main, with synchronized branches. Part 14.1 now provides source-linked study passages and optional local explanations. No new SQL. Mac installation and release of 14.1 are unconfirmed. [Guide](../docs/part14-1.md)
@@ -34,7 +38,7 @@ Library, Semantic search, Chat and Brain map now use dedicated views. Explorer o
 - Part 12.1 · Accounts and onboarding. See the [pending work](#part-121--accounts-and-onboarding) below. Complete before expanding access beyond trusted testers.
 - Part 13 · Expand document and media intake. Improve Whisper transcription. Add permitted uploads and accessible transcripts for videos, YouTube, Shorts and reels. Preserve timestamps and original URLs. Explain when a transcript or upload is needed.
 - Part 14 · Study workspace. Turn each supported source into a summary, chapter notes, key concepts and examples. Open relevant passages or timestamps inside the workspace. Separate saved evidence, generated explanations and checked official documentation. Require a verified publisher URL before displaying an official reference. Make online lookup opt-in and keep private text local.
-- Part 15 · Library management and reversible organization.
+- Part 15 · Nested projects and subprojects, recursive scope, library management and reversible organization.
 - Part 16 · Behaviour Engine expansion with user controls.
 - Part 17 · Browser capture, mobile experience and UI refinement.
 - Part 18 · Study tools including quizzes, flashcards and revision plans linked to evidence.
