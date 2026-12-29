@@ -464,3 +464,7 @@ stage gets picked, is Volume 05's first entry.
 ## Part 13.2D · Mobile startup and workspace actions
 
 The API derives the owner from authentication and requests catalog pages of 200. Only the reader asks for full text. Deletion verifies the bucket and exact owner/item path before removal and checks the row again before erasing it. A failed storage operation preserves the row. If the database fails after object removal, verify the row and retry the same ID. A future durable cleanup queue could record pending paths and retries. Keep this separate from trash or undo. Worker writes update existing owned items and cannot reinsert a deleted item. [Installation and acceptance](../docs/part13-2d.md)
+
+## Part 14.1 · Study one saved source
+
+The server resolves ownership before it splits or selects any text. Store the returned revision alongside the visible passage numbers. If the source changes between opening the guide and choosing Explain, an old index may refer to a different passage. A revision mismatch returns 409 and asks the reader to refresh. Try the same item ID from a second test account and check for 404 before any model invocation.

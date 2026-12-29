@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+The lazy reader dialog calls a workspace-bound Next POST proxy. Fastify authenticates the bearer and filters the database by owner and source ID. The shared study module computes passages in memory. Only a selected passage reaches the optional loopback model. No changes to ingestion or the normal chat pipeline. [Guide](../docs/part14-1.md)
+
 ## Part 13.2E · Signature
 
 AccountScene uses local SVG, shared theme controls and the existing account forms. PaneFrame measures the viewport after mount. Only numeric dimensions are written to sb:panes:v1. CSS breakpoints and pane-math.ts must agree. The offline preview uses its own storage keys and sample adapters. No API, worker or schema changes since 13.2D.1. [Current guide](../docs/part13-2e.md)

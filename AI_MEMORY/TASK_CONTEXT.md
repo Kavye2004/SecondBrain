@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+Verify local model outputs, real video seeks, large source navigation and two-user isolation. Next consider chapter synthesis and retrieval with item and tag filters applied before ranking. Keep online references off until consent and publisher verification exist. [Guide](../docs/part14-1.md)
+
 ## Part 13.2E · Signature
 
 Test 13.2E on Mac and phone. Verify real provider sign-in, two-account isolation, uploads, playback and worker results before publishing. Keep the normal Part 14–19 sequence queued. Skip SQL for the confirmed DONE state. [Current guide](../docs/part13-2e.md)

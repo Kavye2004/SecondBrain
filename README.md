@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+[Install, test and wrap 14.1](docs/part14-1.md) on the merged 13.2E project. Study links back to saved text and video cues. Earlier installers below are historical.
+
 ## Part 13.2E · Signature
 
 Use the [current installation, phone test and Git guide](docs/part13-2e.md). Earlier release instructions below are historical. No new migration follows 0019.

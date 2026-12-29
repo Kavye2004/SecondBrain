@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+No schema change after 0019. Study reads source_type, status, extracted_text and video_cues on a single item selected by verified owner and ID. Revisions are computed in memory. No guide or model output is written to Supabase. [Guide](../docs/part14-1.md)
+
 ## Part 12.1D · Profile editing
 
 0016 grants service_role column updates on first_name, last_name and username. The existing lowercase reservation index enforces uniqueness. Browser permissions are unchanged.

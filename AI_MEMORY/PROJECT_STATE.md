@@ -1,3 +1,7 @@
+## Part 14.1 · Study one saved source
+
+The supplied Terminal logs confirm 13.2E at 6827ee0 on develop and merge PR #39 at 5176d11 on main, with synchronized branches. Part 14.1 now provides source-linked study passages and optional local explanations. No new SQL. Mac installation and release of 14.1 are unconfirmed. [Guide](../docs/part14-1.md)
+
 ## Part 13.2E · Signature
 
 Latest supplied evidence confirms Mac installation and checks for 13.2D.1 and Supabase through 0019 with private video storage. The 13.2E code is prepared. Mac acceptance of 13.2E, physical phone performance and GitHub merge remain unverified. [Current guide](../docs/part13-2e.md)

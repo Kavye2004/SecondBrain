@@ -631,3 +631,7 @@ The worker probes media duration and streams, decodes mono PCM and collects tran
 ## Part 13.2D · Mobile startup and workspace actions
 
 The catalog preview does not replace the stored document. The worker still extracts and indexes full supported content. Literal text filtering, semantic search, chat evidence and transcript cues serve distinct purposes. A historical answer can retain a cited passage even after the original item is removed. [Installation and acceptance](../docs/part13-2d.md)
+
+## Part 14.1 · Study one saved source
+
+An excerpt is a piece of saved evidence. An explanation is a model interpretation. A generated example can illustrate a concept without having occurred in the source. The model receives one passage through the local Ollama chat API and must produce a concept, explanation, optional example and verbatim quote. A strict response check rejects incomplete output and mismatched quotes. A real quote can still accompany an incorrect interpretation. Compare both carefully. Try a passage with a number and check whether the explanation keeps its units.
