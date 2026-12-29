@@ -42,6 +42,7 @@ async function account(token: string) {
   try {
     const { url, key } = config();
     if (!url || !key) return null;
+    const fields = readProfile(token);
     const response = await fetch(new URL("/auth/v1/user", url), {
       headers: { apikey: key, Authorization: "Bearer " + token },
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
@@ -58,7 +59,7 @@ async function account(token: string) {
     const photo = github?.avatar_url;
     const githubAvatar = typeof photo === "string" && /^https:\/\/avatars\.githubusercontent\.com\/u\/\d+(?:\?v=\d+)?$/.test(photo) ? photo : null;
     const metadata = user.user_metadata;
-    const profile = await readProfile(token);
+    const profile = await fields;
     const displayName = [profile && [profile.first_name, profile.last_name].filter(Boolean).join(" "), google?.name, githubName, microsoftName, metadata?.full_name, metadata?.name, metadata?.display_name]
       .find(value => typeof value === "string" && value.trim());
     const name: string = displayName?.trim().slice(0, 80) || email.split("@")[0];
@@ -95,19 +96,29 @@ export async function library() {
     return { state: "guest" } as const;
   }
   try {
-    const profile = account(token);
-    const response = await fetch(config().api + "/items", {
+    const started=performance.now();
+    const profile = account(token).then(viewer=>({viewer,ms:Math.round(performance.now()-started)}));
+    const trace=process.env.SB_STARTUP_TIMING==="1";
+    const response = await fetch(config().api + "/items/catalog", {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
       headers: { Authorization: "Bearer " + token },
     });
     if (response.status === 401) return { state: "expired" } as const;
     if (response.status === 403) return { state: "denied" } as const;
     if (response.ok) {
-      const items: (Item & { custom_title?: string | null })[] = await response.json();
-      return { state: "ready", sessionKey: workspaceKey(token), profile: await profile, items: items.map(item => ({
+      const received=performance.now();
+      const raw=await response.text();
+      const items: (Item & { custom_title?: string | null })[] = JSON.parse(raw);
+      const parsed=performance.now();
+      const {viewer,ms}=await profile;
+      if(trace) console.info("Workspace (ms)",{headers:Math.round(received-started),
+        bodyAndParse:Math.round(parsed-received),total:Math.round(performance.now()-started),
+        profile:ms,db:response.headers.get("server-timing"),bytes:Buffer.byteLength(raw)});
+      return { state: "ready", sessionKey: workspaceKey(token), profile: viewer, items: items.map(item => ({
         id: item.id, type: item.source_type, status: item.status,
         customTitle: item.custom_title ?? null,
         title: item.custom_title || item.title || item.source_url || item.extracted_text?.slice(0, 100) || "Untitled",
+        cues: item.video_cues ?? [],
         text: item.extracted_text || "",
         summary: item.summary,
         tags: item.tags ?? [],
@@ -115,16 +126,16 @@ export async function library() {
         date: item.created_at.slice(0, 10),
       })) } as const;
     }
+    return {state:"unavailable"} as const;
   } catch {
-    // Show retry and sign-out controls if the backend is offline.
+    return {state:"unavailable"} as const;
   }
-  return { state: "offline" } as const;
 }
 
-export async function renameItem(id: string, title: string | null) {
+export async function renameItem(id: string, title: string | null, scope:string) {
   "use server";
   const auth = await apiSession();
-  if (!auth || !await updateTitle(auth, id, title)) return false;
+  if (!auth || workspaceKey(auth.token)!==scope || !await updateTitle(auth, id, title)) return false;
   revalidatePath("/", "layout");
   return true;
 }

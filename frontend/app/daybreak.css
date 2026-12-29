@@ -1,0 +1,215 @@
+/* The app stays fully local, including the mark, symbols and day/night scenery. */
+:root {--top:68px}
+.nightSky {display:none}
+[data-theme=dark] .nightSky {display:block}
+.workspace {background:var(--pane)}
+.brand span {mask:none;transform:none;border-radius:30%;background:var(--logo) center/contain no-repeat;width:33px;height:33px;box-shadow:0 3px 7px var(--glow)}
+.workspace .brand,.accounts .brand {letter-spacing:-.055em;font-weight:730}
+.workspace>header {padding-left:64px}
+.navToggle {color:var(--dim);border-radius:11px}
+.navToggle svg {width:21px;height:21px}
+.shelf {--side:212px}
+.shelf .bar {left:max(265px,25vw);right:80px;gap:10px}
+.bar .launch {margin:auto;width:min(59%,560px);border-radius:13px;height:41px}
+.bar .launch kbd {border:1px solid var(--edge);background:var(--sheet);padding:2px 7px;border-radius:6px}
+.bar .icon:hover {background:var(--hover);color:var(--accent)}
+button.primary,button.create {border-radius:12px;background:linear-gradient(120deg,var(--action),#4b54d9);box-shadow:0 3px 8px #3c62db25,inset 0 1px #ffffff35;font-weight:610}
+button.primary:not(:disabled):hover,button.create:hover {background:var(--deep);box-shadow:0 4px 14px var(--glow)}
+button.destructive {background:#bf2840}
+button.primary.destructive:hover:not(:disabled) {background:#99203a}
+.avatar {background:linear-gradient(130deg,var(--tint),var(--selected));border:1px solid var(--faint)}
+.shelf .rail {padding:16px 13px 18px}
+.rail h3 {font-size:10.5px;letter-spacing:.115em;text-transform:uppercase;font-weight:690;margin:0 1px 3px}
+.rail h3:nth-of-type(2) {padding-top:22px;margin-top:19px}
+.rail nav {gap:4px}
+.shelf .rail a,.rail>button {letter-spacing:-.012em;border-radius:11px;min-height:44px}
+.shelf .rail a[aria-current=page] {box-shadow:inset 0 0 0 1px var(--faint)}
+.rail>button svg,.peer>svg,.tree .folder svg:nth-child(2) {width:27px;height:27px;padding:5px;border-radius:8px;background:color-mix(in srgb,var(--kind) 10%,transparent)}
+.rail>button {padding:7px 12px 7px 8px;gap:9px}
+.rail small {font-variant-numeric:tabular-nums}
+#accountPanel,.actionSheet,.palette {box-shadow:0 16px 55px #0b214532,0 2px 10px #0b21450b}
+dialog.actionSheet[data-mode=actions] {padding:7px}
+.actionSheet .danger:not(:disabled):hover {background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.actionSheet>button svg {width:17px;height:17px}
+dialog .identity {background:var(--pane);border-radius:12px;border:0;padding:16px}
+.shelf .desk {grid-template-columns:clamp(296px,22.6vw,374px) minmax(0,1fr)}
+.desk .files {background:var(--sheet);padding:23px 14px 8px}
+.filesHead {padding-inline:3px;margin-bottom:18px}
+.filesHead h1 {font-size:21px;letter-spacing:-.04em}
+.filesHead h1 span,.connections h4 span {border:0;color:var(--soft);background:var(--tint);font-weight:600;line-height:17px}
+.switcher {background:var(--pane);padding:3px;gap:2px;border-color:var(--line)}
+.switcher .icon {width:31px;height:29px}
+.switcher button[aria-pressed=true] {color:var(--accent);background:var(--sheet);box-shadow:0 1px 4px #07184420,inset 0 0 0 1px var(--line)}
+.files .filters {margin-bottom:10px}
+.filters .quick,.quick input {border-radius:11px}
+.filters .quick input {border-color:var(--line);padding-block:10px}
+.filters select {background:var(--sheet)}
+.files .filters select {border-color:var(--line);padding:7px 8px;min-height:37px}
+.tree .folder {font-weight:620;color:var(--ink);gap:8px;padding:9px 7px 8px 5px}
+.tree .folder svg:nth-child(2) {background:none;fill:color-mix(in srgb,var(--kind) 21%,transparent);width:20px;height:20px;padding:0}
+.tree .file {letter-spacing:-.01em;padding:10px 0 10px 25px;font-size:13.5px;gap:8px}
+.tree .file svg {width:16px}
+.tree .fileLine {margin-block:2px}
+.fileLine .file:before {left:11px;background:var(--line)}
+.fileLine .file[aria-current=true]:before {background:var(--accent);width:3px;height:20px}
+.fileLine .rowDots,.tree button.rowDots,.chatRow button.rowDots,.tileWrap button.rowDots {color:var(--dim)}
+.fileLine:has(.file[aria-current=true]) .rowDots {color:var(--soft)}
+.fileLine .rowDots:hover,.tree button.rowDots:hover,.chatRow button.rowDots:hover {color:var(--accent);background:var(--faint)}
+.paper {background:var(--pane)}
+.spread {grid-template-columns:minmax(0,1fr) clamp(258px,19.2vw,320px)}
+.pageBody {margin:16px;background:var(--bg);border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.cover,.desk[data-focus=true] .cover {height:auto;aspect-ratio:3.64;max-height:240px;margin:0;border-radius:0}
+.thought {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tabline {inset:14px 16px auto}
+.tabline .icon,.tabline .path,.tabline .back,.coverTools .rowDots {background:#1128568a;border:1px solid #ffffff49;color:white;backdrop-filter:blur(8px);height:36px;border-radius:11px}
+.tabline .path,.tabline .back {height:34px;font-weight:580}
+.coverTools {gap:6px}
+.coverTools .icon,.coverTools .rowDots {width:36px;flex:0 0 36px}
+.tabline .icon:hover,.tabline .back:hover,.coverTools .rowDots:hover {background:#10265bc9}
+.coverTools .typeButton {font:600 16px Georgia,serif;letter-spacing:-.04em}
+.pageBody article {width:min(88%,724px);padding-top:26px;animation:none}
+.pageBody h2 {color:var(--ink);font-size:clamp(28px,2.35vw,39px);font-weight:685;letter-spacing:-.046em}
+.stamp {margin:8px 0;gap:16px}
+.stamp time,.stamp>span {font-size:12.5px}
+.pageBody .topics {margin:5px 0 21px}
+.pageBody .topics button,.suggestions button {padding:5px 11px;font-weight:520;font-size:12.5px}
+:root:not([data-theme=dark]) :is(.pageBody,.suggestions) .topics button:nth-child(3n+2) {background:#e2f6f0;color:#147262}
+:root:not([data-theme=dark]) :is(.pageBody,.suggestions) .topics button:nth-child(3n) {background:#f1eaff;color:#7341ae}
+.topics button:hover {box-shadow:inset 0 0 0 1px currentColor}
+.pageBody .sourceText {font-size:clamp(16px,1.14vw,18px);line-height:1.78;padding-top:20px;letter-spacing:.002em}
+.insight,.digest {background:linear-gradient(115deg,var(--tint),color-mix(in srgb,var(--tint) 36%,var(--sheet)));padding-inline:18px;border-color:var(--faint);margin-top:24px}
+.insight summary {color:var(--soft);padding-block:14px}
+.insight[open] summary {padding-bottom:5px}
+.insight div {font-size:14.5px}
+.desk[data-focus=true] .pageBody {margin-inline:auto;width:min(100% - 28px,960px)}
+.desk[data-focus=true] .cover {max-height:158px}
+.blank {padding:24px}
+.blank .cover {border-radius:18px}
+.readingTools {width:min(420px,94vw)}
+.readingTools .preferences {padding:0;border:0;background:none}
+.readingTools .readingSample {margin:18px 0;padding-top:16px;color:var(--text)}
+.readingTools .primary {margin-left:auto}
+.workspace .shelf[data-size=large] :is(.readingSample,.sourceText,.reply,blockquote,.original,.insight div,.digest) {font-size:20px}
+.workspace .shelf[data-size=larger] :is(.readingSample,.sourceText,.reply,blockquote,.original,.insight div,.digest) {font-size:23px}
+.connections {background:var(--sheet);padding:21px 17px}
+.connections h3 {font-size:16px;letter-spacing:-.025em;gap:8px}
+.connections h3 .icon {margin-left:auto;width:31px;height:31px;border:1px solid var(--line)}
+.connections h3 .icon svg {width:15px;color:var(--dim)}
+.connections .web {margin-top:15px;background:radial-gradient(var(--faint) 1px,transparent 1px) 50% 50%/14px 14px,radial-gradient(closest-side,var(--tint),var(--pane));border-radius:16px}
+.web button,.web .core {display:grid;place-items:center;color:var(--kind);box-shadow:0 2px 7px var(--glow);border:1px solid color-mix(in srgb,currentColor 32%,transparent);background:var(--sheet)}
+.web .core {color:white;background:linear-gradient(135deg,#789bff,#3652cd);border:none;width:39px;height:39px;box-shadow:0 0 0 5px var(--faint),0 3px 9px var(--glow)}
+.web button:after {display:none}
+.web button>svg {width:15px;height:15px}
+.web button[data-tag=true] {color:var(--second);font-size:16px;font-weight:650;border-style:dashed}
+.web button[data-active=true] {background:var(--tint);scale:1.13;border-color:currentColor}
+.connections .legend {min-height:32px;white-space:nowrap;display:block;padding-block:4px}
+.connections h4 {margin-top:9px;padding-top:20px;font-size:15px;letter-spacing:-.02em}
+.connections .peer {align-items:flex-start;gap:9px;padding:12px 0 12px 4px;font-weight:560;color:var(--ink)}
+.peer>svg {margin-top:1px}
+.peer span {min-width:0}
+.peer small {font-size:11.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.connections .fileLine {border-bottom:1px solid var(--line);border-radius:0}
+/* Gallery, chats, semantic search and account screens */
+.hero,.shelf[data-mode=chat] .hero {background:var(--sheet);border:1px solid var(--line);padding:24px 3%;min-height:104px;overflow:hidden;box-shadow:var(--shadow)}
+.hero .headingVista {position:absolute;inset:0 0 0 auto;width:70%;max-width:500px;margin:0!important;mask-image:linear-gradient(90deg,transparent 0%,black 51%);z-index:-1}
+.hero .thought {min-width:0;left:auto}
+.hero h1 {font-size:29px}
+.semantic,.chatBox,.preferences,.cards .tile,.rows .tile,.inspector,.skyPanel {box-shadow:var(--shadow);background:var(--sheet);border-radius:18px;border-color:var(--line)}
+.cards .tile:hover,.rows .tile:hover {border-color:var(--ring);box-shadow:0 5px 16px var(--glow)}
+.rows .tile {border-radius:12px}
+.skyPanel {background:radial-gradient(var(--faint) 1px,transparent 1px) center/19px 19px,radial-gradient(ellipse at 52% 44%,var(--tint),var(--sheet) 76%)}
+.atlas .star b {text-shadow:0 0 3px var(--sheet),0 0 5px var(--sheet)}
+.chatStart {max-width:480px;margin:18px auto}
+.chatStart>svg {background:linear-gradient(135deg,#7c9bff,#3748d3);color:white}
+.chatStart p {max-width:390px;margin-inline:auto}
+.chatBox .chatLog:has(.chatStart) {max-height:none}
+.prompts {display:grid;gap:6px}
+.prompts button {display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--pane);padding:10px 13px;border-radius:12px;font-size:14px;color:var(--text);text-align:left}
+.prompts button:hover {color:var(--accent);background:var(--tint)}
+.prompts button svg {width:16px;height:16px;padding:0;margin:0 0 0 8px;background:none;border-radius:0}
+.chatList .chatRow {border-radius:13px;border:1px solid var(--line);background:var(--sheet)}
+.chatList .chatRow:hover,.chatList .chatRow:has([aria-current=true]) {background:var(--tint)}
+.chatRow .openChat:before {content:"";display:block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--thread);margin-right:4px}
+.chatRow .openChat:has([aria-label=Pinned]):before {background:var(--action)}
+.chatRow time {font-size:12px}
+.entry.accounts,[data-theme=dark] .entry.accounts {background:radial-gradient(ellipse at 90% 8%,var(--tint),transparent 56%),linear-gradient(135deg,var(--pane),var(--selected))}
+.accounts .panel {--gutter:clamp(20px,4vw,40px);padding:0 var(--gutter) 28px;overflow:hidden;background:var(--sheet);box-shadow:0 18px 70px #06163920;border:1px solid var(--line)}
+.loginVista {position:relative;margin:0 calc(-1 * var(--gutter)) 24px;aspect-ratio:3.85;overflow:hidden}
+.accounts .login {padding-top:24px}
+@media(max-height:740px){.loginVista {display:none}.accounts .panel {padding-block:20px}}
+.accounts .login input,.accounts .login .primary {border-radius:12px}
+.accounts .themes button {border-radius:9px}
+.accounts .login h1 {font-size:29px}
+@media(max-width:1260px){
+  .desk .spread {margin:16px;background:var(--bg);border-radius:19px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .desk .pageBody,.desk[data-focus=true] .pageBody {margin:0;width:100%;border:0;box-shadow:none;border-radius:0}
+  .desk .connections {padding-bottom:44px}
+  .desk[data-focus=true] .spread {max-width:960px;margin-inline:auto}
+}
+@media(min-width:961px){
+ .shelf[data-collapsed=yes] .rail {padding-inline:10px}
+ .shelf[data-collapsed=yes] .rail :is(a,button) {padding:7px 0;justify-content:center}
+}
+@media(max-width:960px){
+ .shelf {--side:226px}
+ .shelf .bar {left:230px;right:62px;gap:5px}
+ .bar .launch {width:auto;flex:1;white-space:nowrap}
+ .shelf .rail {box-shadow:12px 8px 22px #11244122}
+}
+@media(max-width:760px){
+ :root {--top:60px}
+ .workspace>header {padding-left:49px}
+ .workspace .brand span {width:28px;height:28px}
+ .shelf .bar {left:auto;right:55px;gap:1px}
+ .bar .icon.launch {flex:none}
+ .bar button.create {border-radius:12px}
+ .mobileVista {height:clamp(68px,10dvh,108px);position:relative;border-radius:15px;overflow:hidden;margin:0 0 14px;flex:none}
+ .desk .files {padding:12px 14px 6px}
+ .filesHead {margin-bottom:12px}
+ .filesHead h1 {font-size:22px}
+ .switcher .icon {width:36px;height:32px}
+ .tree .file {font-size:14px;padding-block:11px}
+ .desk .spread {margin:0;border-radius:0;border:0}
+ .desk .pageBody article {width:89%;padding-top:22px}
+ .desk .cover {aspect-ratio:3.1;min-height:108px}
+ .tabline {inset:10px 12px auto}
+ .tabline .back,.coverTools .icon,.coverTools .rowDots {height:40px}
+ .coverTools .icon,.coverTools .rowDots {width:40px;flex-basis:40px}
+ .stamp {gap:9px}
+ .stamp time,.stamp span {font-size:12px}
+ .hero,.shelf[data-mode=chat] .hero {padding:16px;min-height:82px;margin-bottom:14px;border-radius:15px}
+ .hero h1 {font-size:23px}
+ .hero .headingVista {width:55%;mask-image:linear-gradient(90deg,transparent,black 78%)}
+ .hero .headingVista .thought {min-width:275px}
+ .galleryControls .filters {flex-basis:100%}
+ .galleryControls .quick {flex-basis:100%}
+ .galleryControls select {flex:1}
+ .chatStart {margin-block:12px}
+ .prompts button {font-size:13px}
+ .chatBox .chatLog:has(.chatStart) {max-height:46dvh}
+}
+@media(max-width:378px){
+ .shelf .bar {left:85px}
+ .bar .icon.launch {margin-right:auto}
+}
+@media(max-height:675px){
+ .mobileVista {display:none}
+ .filesHead {margin-bottom:7px}
+ .desk .files {padding-top:8px}
+ .files .filters {margin-bottom:4px}
+}
+@media(max-height:480px) and (max-width:960px){
+ .files .quick {flex-basis:100%}
+ .files .filters select {min-height:32px}
+ .desk .files .topics {max-height:50px;overflow:auto;margin-bottom:0}
+}
+.readingSample {font-size:16px;line-height:1.78;border-top:1px solid var(--line)}
+.shelf[data-font=serif] .readingSample {font:normal 19px/1.85 Georgia,serif}
+.workspace .shelf[data-size=large] .readingSample {font-size:20px}
+.workspace .shelf[data-size=larger] .readingSample {font-size:23px}
+@media(max-width:760px){
+  .galleryControls .filters select,.files .filters select {font-size:16px}
+  .shelf .rail a,.rail>button {flex-shrink:0}
+}
+.chatRow .openChat {text-align:left}
+.chatRow .openChat span {flex:1}

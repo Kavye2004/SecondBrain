@@ -1,3 +1,15 @@
+## Part 13.2E · Signature
+
+Test 13.2E on Mac and phone. Verify real provider sign-in, two-account isolation, uploads, playback and worker results before publishing. Keep the normal Part 14–19 sequence queued. Skip SQL for the confirmed DONE state. [Current guide](../docs/part13-2e.md)
+
+## Part 13.2D.1 · Daybreak
+
+Finish live verification before resuming Part 14. Use Daybreak install and phone-test. Test live owner isolation and actual uploads separately. Leave Parts 14–19 queued. [Mac guide](../docs/daybreak.md)
+
+## Part 13.2D · Mobile startup and workspace actions
+
+Next verify the Mac checkout, private video bucket, migration grants, actual device startup, two-account isolation, worker playback and search. Preserve users, model files and uncommitted work. Keep Parts 14–19 as backlog. [Installation and acceptance](../docs/part13-2d.md)
+
 ## Part 13.1 · Local transcription
 
 Use the profile release as the baseline. LinkedIn is deferred. Validate audio first. Next add in-app video uploads with persistent timestamps.
@@ -29,3 +41,15 @@ Local pause grouping, bounded retries, repetition review and timestamped output 
 ## Part 13.1B · Retry checks
 
 Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.
+
+## Part 13.2 · Video uploads
+
+Verify private video processing with the short clips before proceeding to YouTube and Shorts. Use docs/part13-2.md.
+
+## Part 13.2A · Library deletion and scrolling
+
+Owner-scoped DELETE /items/:id, confirmation in both readers and independent Explorer panes. See [checks and recovery](../docs/part13-2a.md).
+
+## Part 13.2B · Saved chats
+
+Apply 0018 for persistent pins and owner-scoped chat deletion. PATCH /chat/sessions/:id/pin and DELETE /chat/sessions/:id use the verified account. See [release checks](../docs/part13-2b.md).

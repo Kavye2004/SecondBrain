@@ -19,7 +19,7 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
 
   function show() {
     if (document.querySelector("dialog[open]")) return;
-    document.querySelector<HTMLElement>("[popover]:popover-open")?.hidePopover();
+    if ("showPopover" in HTMLElement.prototype) document.querySelector<HTMLElement>("[popover]:popover-open")?.hidePopover();
     setVisible(true); setQuery(""); setIndex(0);
     dialog.current?.showModal();
     search.current?.focus();
@@ -43,7 +43,7 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
   }
   return <>
     <button className="icon launch" aria-label="Quick open" title="Quick open (⌘K or Ctrl K)" onClick={show}>
-      <Icon name="search"/><kbd>⌘ K</kbd>
+      <Icon name="search"/><span>Search SecondBrain</span><kbd>⌘ K</kbd>
     </button>
     <dialog onClose={() => setVisible(false)} className="palette" ref={dialog} aria-label="Quick open">
       <div className="dialogHead">
@@ -74,25 +74,29 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
   </>;
 }
 
-type Settings = { font:string; setFont:(s:string)=>void;
+type Settings = { size:string; setSize:(s:string)=>void; font:string; setFont:(s:string)=>void;
   motion:string; setMotion:(s:string)=>void };
 
-export function Appearance({font,setFont,motion,setMotion}: Settings) {
+export function Appearance({font,setFont,size,setSize,motion,setMotion}: Settings) {
   return <>
     <button className="icon" aria-label="Appearance" title="Appearance" popoverTarget="appearance"><Icon name="theme"/></button>
     <div id="appearance" popover="auto">
       <h2>Appearance</h2>
-      <Preferences font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
+      <Preferences size={size} setSize={setSize} font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
     </div>
   </>;
 }
 
-export function Preferences({font,setFont,motion,setMotion}: Settings) {
+export function Preferences({font,setFont,size,setSize,motion,setMotion}: Settings) {
   return <>
       <ThemePicker/>
       <fieldset><legend>Reading font</legend>
         <button aria-pressed={font==="sans"} onClick={()=>setFont("sans")}>Sans</button>
         <button aria-pressed={font==="serif"} onClick={()=>setFont("serif")}>Serif</button>
+      </fieldset>
+      <fieldset><legend>Text size</legend>
+        {["normal","large","larger"].map(value=>
+          <button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}
       </fieldset>
       <fieldset><legend>Motion</legend>
         <button aria-pressed={motion==="system"} onClick={()=>setMotion("system")}>System</button>

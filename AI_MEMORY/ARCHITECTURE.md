@@ -1,3 +1,11 @@
+## Part 13.2E · Signature
+
+AccountScene uses local SVG, shared theme controls and the existing account forms. PaneFrame measures the viewport after mount. Only numeric dimensions are written to sb:panes:v1. CSS breakpoints and pane-math.ts must agree. The offline preview uses its own storage keys and sample adapters. No API, worker or schema changes since 13.2D.1. [Current guide](../docs/part13-2e.md)
+
+## Part 13.2D.1 · Daybreak
+
+The reader and mobile file header use local SVG paths with CSS day and night colors. Typography and motion use the existing tab-scoped state. Topic prompts populate an editable draft without sending it. A separate temporary frontend uses mock services for the phone-test command. No schema beyond 0019. [Mac guide](../docs/daybreak.md)
+
 ## Part 13.1 · Local transcription
 
 The local preview uses a bounded FFmpeg decoder and Whisper without storage, queues or enrichment. Web audio remains owner-scoped. No schema changes.
@@ -271,3 +279,11 @@ Each GitHub flow owns a Supabase SDK PKCE verifier. A single-use cookie referenc
 ## 12.1C.2 · Microsoft
 
 GitHub and Microsoft use separate instances of the PKCE flow store. Microsoft verifies the active UserInfo subject against the Azure identity and requires a matching confirmed email before inserting web_login. No new schema. [Guide](../docs/microsoft-signin.md)
+
+## Part 13.2 · Video uploads
+
+Video shares the capture queue and audio extraction stage. Owner paths are checked before download and playback. Server-side signed URLs stay behind the authenticated stream. Search uses extracted_text.
+
+## Part 13.2D · Mobile startup and workspace actions
+
+Next reads the catalog through loopback Fastify. A workspace scope guards detail reads and mutations when an account changes. The browser aborts stale body and filter requests. Map code loads separately. The SSR shell lists recent titles and links before hydration. The sample lives only under scripts/preview with no backdoor in normal authentication. [Installation and acceptance](../docs/part13-2d.md)

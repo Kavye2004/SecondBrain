@@ -12,12 +12,24 @@ export const sessions = {
     return data;
   },
   async list(owner: string, offset: number, query = "") {
-    const { data, error } = await (await db()).rpc("search_chat_sessions", {
+    const { data, error } = await (await db()).rpc("search_chat_sessions_v2", {
       p_owner: owner, p_offset: offset, p_query: query,
     });
     if (error) throw error;
     return data as { id: string; created_at: string; scope: string; custom_title?: string | null;
-      first_question?: string | null; last_activity?: string }[];
+      first_question?: string | null; pinned?: boolean; last_activity?: string }[];
+  },
+  async remove(owner: string, id: string) {
+    const { data, error } = await (await db()).from("chat_session").delete()
+      .eq("user_id", owner).eq("id", id).select("id").maybeSingle();
+    if (error) throw error;
+    return data !== null;
+  },
+  async pin(owner: string, id: string, pinned: boolean) {
+    const { data, error } = await (await db()).from("chat_session").update({ pinned })
+      .eq("user_id", owner).eq("id", id).select("id").maybeSingle();
+    if (error) throw error;
+    return data !== null;
   },
   async rename(owner: string, id: string, title: string | null) {
     const { data, error } = await (await db()).from("chat_session")
@@ -27,9 +39,9 @@ export const sessions = {
   },
   async lookup(owner: string, id: string) {
     const { data, error } = await (await db()).from("chat_session")
-      .select("custom_title").eq("user_id", owner).eq("id", id).maybeSingle();
+      .select("custom_title,pinned").eq("user_id", owner).eq("id", id).maybeSingle();
     if (error) throw error;
-    return data as { custom_title: string | null } | null;
+    return data as { custom_title: string | null; pinned?: boolean } | null;
   },
   async recent(owner: string, id: string) {
     const { data, error } = await (await db()).from("chat_turn")

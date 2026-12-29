@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "./art";
 import { useEffect, useSyncExternalStore } from "react";
 import { themeKey, themeName, themes, type Theme } from "./theme";
 
@@ -35,10 +36,17 @@ export function ThemeSync() {
 }
 
 export function ThemePicker() {
-  const theme = useSyncExternalStore(subscribe, current, () => "dusk");
+  const theme = useSyncExternalStore(subscribe, current, () => "light");
   return <fieldset className="themes">
     <legend>Theme</legend>
     {themes.map(name => <button type="button" key={name} data-sky={name} aria-pressed={theme === name}
       onClick={() => select(name)}>{name[0].toUpperCase() + name.slice(1)}</button>)}
   </fieldset>;
+}
+
+export function ThemeToggle(){
+  const theme=useSyncExternalStore(subscribe,current,()=>"light");
+  const next=theme==="light"?"dark":"light";
+  return <button className="icon" aria-label={"Switch to "+next+" mode"} title={"Switch to "+next+" mode"}
+    onClick={()=>select(next)}><Icon name={next==="light"?"sun":"theme"}/></button>;
 }

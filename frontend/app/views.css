@@ -76,7 +76,7 @@
 .chatList button[aria-current=true],.directory button[aria-pressed=true] { background:var(--tint); color:var(--soft) }
 .chatList strong,.chatList time { display:block }
 .chatList time { margin-top:3px }
-.chatList button > span:last-child { color:var(--accent); font-size:20px }
+.chatRow .openChat > span { min-width:0; overflow-wrap:anywhere }
 
 .brain p { font-size:14px; margin:12px 0 18px }
 .brainHead h3 { flex:1 1 180px; font-size:18px; font-weight:600 }
@@ -112,3 +112,27 @@
 .popular button { flex:none; white-space:nowrap; padding:5px 10px; font-size:13px; border:1px solid var(--line); color:var(--text); border-radius:18px }
 .popular button:hover { background:var(--tint) }
 .popular span { margin-left:4px; color:var(--dim); font-size:12px }
+
+.chatRow { display:flex; align-items:center; border-radius:12px; margin-bottom:5px; padding-right:6px }
+.chatRow:hover,.chatRow:focus-within,.chatRow:has(:popover-open) { background:var(--hover) }
+.chatRow:has(.openChat[aria-current=true]) { background:var(--tint) }
+.chatRow .openChat,.chatRow .chatDots,.chatPopup button,.chatConfirm button { margin:0; border:none; width:auto }
+.chatRow .openChat { flex:1; min-width:0; padding:11px 12px }
+.chatRow .openChat:hover,.chatRow .openChat[aria-current=true] { background:transparent }
+.chatRow .chatDots { width:38px; height:38px; justify-content:center; padding:0; font-size:23px }
+ .chatBox .chatDots { color:var(--text); display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:10px; flex:none }
+.chatBox .chatDots:hover,.chatBox .chatDots:focus-visible { background:var(--hover); color:var(--ink) }
+.currentActions { display:flex }
+.currentActions .chatDanger { color:#ffa6ad }
+.chatBox .chatPopup button { display:flex; align-items:center }
+.chatBox .chatPopup button:hover { background:var(--hover) }
+.chatBox .chatConfirm .historyControls { display:block }
+.chatPopup,.chatConfirm { color:var(--ink); border:1px solid var(--edge); background:var(--elevated); box-shadow:0 10px 36px #0006 }
+.chatPopup { position:fixed; inset:auto; margin:0; border-radius:15px; width:min(190px,92vw); padding:6px; max-height:90dvh; overflow:auto }
+.chatPopup button { width:100%; border-radius:9px; padding:10px 13px; font-size:14px }
+.chatRow .chatDanger { color:#ffa6ad }
+.chatRow .chatDanger:hover { background:#df485721 }
+.chatConfirm { width:min(430px,92vw) }
+.chatConfirm .historyControls { display:block; margin-bottom:0 }
+.chatConfirm .savebar { justify-content:flex-end; margin-top:16px }
+.chatConfirm button { padding:8px 14px; justify-content:center }

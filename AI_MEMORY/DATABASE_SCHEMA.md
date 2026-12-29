@@ -87,3 +87,15 @@ account_profile.user_id references auth.users.id with cascading deletion. An ori
 ## 12.1A · Login checks
 
 Migration 0015 preserves username case, reserves lower(username) uniquely, adds a private web_login table and restricts the recovery eligibility function to service_role. See [Mac checks](../docs/account-checks.md).
+
+## Part 13.2 · Video uploads
+
+0017 extends item_file_upload_metadata_check for mp4/mov. video_cues holds ordered JSON objects with start and end in seconds and text. Use the private secondbrain-videos bucket.
+
+## Part 13.2B · Saved chats
+
+Apply 0018 for persistent pins and owner-scoped chat deletion. PATCH /chat/sessions/:id/pin and DELETE /chat/sessions/:id use the verified account. See [release checks](../docs/part13-2b.md).
+
+## Part 13.2D · Mobile startup and workspace actions
+
+Migration 0019 adds service-only, security-invoker library_catalog_v1(uuid) and library_matches_v1(uuid,text). Both require the authenticated owner and exclude pending file reservations. No changes to existing records, index vectors or models. Check prerequisites and grants using docs/13.2d-preflight.sql. [Installation and acceptance](../docs/part13-2d.md)

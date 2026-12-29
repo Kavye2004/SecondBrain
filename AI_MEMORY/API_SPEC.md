@@ -194,3 +194,19 @@ POST /internal/github accepts start with a return path or finish with an opaque 
 ## 12.1C.2 · Microsoft
 
 POST /internal/microsoft starts and completes a Microsoft attempt behind the loopback guard. The browser returns to /auth/microsoft. The server accepts only an approved Supabase session. [Guide](../docs/microsoft-signin.md)
+
+## Part 13.2 · Video uploads
+
+POST /items/video accepts a multipart file up to 16 MiB. GET /items/video/:id streams a ready owner video with single byte ranges. Next proxies /media/:id.
+
+## Part 13.2A · Library deletion and scrolling
+
+Owner-scoped DELETE /items/:id, confirmation in both readers and independent Explorer panes. See [checks and recovery](../docs/part13-2a.md).
+
+## Part 13.2B · Saved chats
+
+Apply 0018 for persistent pins and owner-scoped chat deletion. PATCH /chat/sessions/:id/pin and DELETE /chat/sessions/:id use the verified account. See [release checks](../docs/part13-2b.md).
+
+## Part 13.2D · Mobile startup and workspace actions
+
+Authenticated GET /items/catalog returns metadata, short previews and tags. POST /items/matches accepts a literal query up to 1,000 characters and returns matching IDs. GET /items/:id/content reads one owned source, including cues and summary. The web POST /content route requires the current workspace scope and forwards no client-selected owner. GET /items remains compatible. GET /chat/sessions/:id/messages includes pinned for the active header. [Installation and acceptance](../docs/part13-2d.md)

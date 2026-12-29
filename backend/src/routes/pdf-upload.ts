@@ -17,7 +17,7 @@ class InvalidFileUpload extends Error {
 }
 
 interface UploadFormat<T extends PdfUpload> {
-  type: "pdf" | "image" | "audio";
+  type: "pdf" | "image" | "audio" | "video";
   label: string;
   maxBytes?: number;
   invalidFile: string;

@@ -58,6 +58,25 @@ export async function chatRoute(app: FastifyInstance, deps: {
       return { sessions: await store.list(request.user!.id, request.body.offset ?? 0, query) };
     } catch { return unavailable(reply); }
   });
+  app.delete<{ Params: Session }>("/chat/sessions/:id", {
+    onRequest: auth, bodyLimit: 1024, schema: { params },
+  }, async (request, reply) => {
+    if (request.body !== undefined) return reply.code(400).send();
+    try {
+      if (!await store.remove(request.user!.id, request.params.id)) return missing(reply);
+      return reply.code(204).send();
+    } catch { return unavailable(reply); }
+  });
+  app.patch<{ Params: Session; Body: { pinned: boolean } }>("/chat/sessions/:id/pin", {
+    onRequest: auth, bodyLimit: 1024, schema: { params, body: {
+      type: "object", required: ["pinned"], additionalProperties: false, properties: { pinned: { type: "boolean" } },
+    } },
+  }, async (request, reply) => {
+    try {
+      if (!await store.pin(request.user!.id, request.params.id, request.body.pinned)) return missing(reply);
+      return { pinned: request.body.pinned };
+    } catch { return unavailable(reply); }
+  });
   app.patch<{ Params: Session; Body: { title: string | null } }>("/chat/sessions/:id", {
     onRequest: auth, bodyLimit: 1024,
     schema: { params, body: { type: "object", required: ["title"], additionalProperties: false,
@@ -80,7 +99,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     try {
       const session = await store.lookup(owner, id);
       if (!session) return missing(reply);
-      return { custom_title: session.custom_title, turns: await store.history(owner, id, request.query.offset ?? 0) };
+      return { custom_title: session.custom_title, pinned: session.pinned, turns: await store.history(owner, id, request.query.offset ?? 0) };
     } catch {
       return unavailable(reply);
     }

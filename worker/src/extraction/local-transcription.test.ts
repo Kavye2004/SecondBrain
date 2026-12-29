@@ -63,6 +63,8 @@ test("FFmpeg bounds decoded duration and rejects missing tracks", async t => {
   ff(...frames, ...silence, "-t", "1", "-c:v", "mpeg4", "-c:a", "aac", video);
   await decodeMedia(video, "video", dir, wav);
   await assert.rejects(decodeMedia(video, "m4a", dir, wav), /single AAC/);
+  ff(...frames, "-t", "1", ...silence, "-t", "121", "-c:v", "mpeg4", "-c:a", "aac", video);
+  await assert.rejects(decodeMedia(video, "video", dir, wav), /120 seconds/);
 });
 
 test("worker and preview use local Whisper, preserve input and reject placeholder text", async t => {

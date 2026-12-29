@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadSource } from "./source-content";
 import Link from "next/link";
 import { detail } from "./routes";
 
@@ -23,7 +24,7 @@ export function SemanticSearch({ search, items, scope, visible }: {
   const [result, setResult] = useState<SearchResult | null>(null);
   const revision = useRef(0);
   const input = useRef<HTMLInputElement>(null);
-  const hits = result && "items" in result ? result.items : null;
+  const hits = result && "items" in result ? result.items.filter(hit=>items.some(item=>item.id===hit.id)) : null;
   const suggestions = !query && visible
     ? Array.from(new Set(items.flatMap(item => item.tags))).filter(tag => tag.length <= 60).slice(0, 8) : [];
   const byId = new Map(items.map(item => [item.id, item]));
@@ -92,7 +93,7 @@ export function SemanticSearch({ search, items, scope, visible }: {
     <ol aria-busy={pending}>
       {hits?.map((hit, index) => {
         const item = byId.get(hit.id);
-        const title = item?.customTitle || hit.title || item?.title || "Untitled";
+        const title = item?.title || hit.title || "Untitled";
         const heading = <>
           <b className="rank">{index + 1}</b>
           <small data-type={hit.source_type}>{hit.source_type === "text" ? "Note" : hit.source_type}</small>
@@ -113,8 +114,9 @@ export function SemanticSearch({ search, items, scope, visible }: {
             <article>
               <Link href={detail("filter", item.id)} prefetch={false}>Open in library →</Link>
               {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
-              {item.summary && <section className="digest"><h3>AI summary</h3>{item.summary}</section>}
-              {item.text || hit.excerpt}
+              {expanded.split(",").includes(hit.id) && <ReadSource item={item}>{full=><>
+              {full.summary && <section className="digest"><h3>AI summary</h3>{full.summary}</section>}
+              {full.text || hit.excerpt}</>}</ReadSource>}
             </article>
           </details> : <div className="previewOnly"><div>{heading}</div>{preview}</div>}
         </li>;

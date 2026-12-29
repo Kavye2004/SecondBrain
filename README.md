@@ -1,3 +1,15 @@
+## Part 13.2E · Signature
+
+Use the [current installation, phone test and Git guide](docs/part13-2e.md). Earlier release instructions below are historical. No new migration follows 0019.
+
+## Part 13.2D.1 · Daybreak
+
+Start with [the Daybreak Mac guide](docs/daybreak.md). This supersedes the older download and publishing instructions below.
+
+## Part 13.2D · Mobile startup and workspace actions
+
+[Install, test and publish the integrated 13.2D release](docs/part13-2d.md). Start with the read-only database check. This release includes video, saved chat and item actions, on-demand reading, a collapsible sidebar, and light and dark themes. Legacy installation steps below are historical.
+
 # 🧠 SecondBrain
 
 An AI-powered Second Brain that helps organize, retrieve, and interact with knowledge collected from across the web.
@@ -58,3 +70,7 @@ MIT License
 ### Local speech and subtitle export
 
 [Part 13.1](docs/part13-1.md) adds local MP4 and MOV speech previews, SRT export and configurable transcription language. Web uploads support WAV and M4A.
+
+## Part 13.2 · Video uploads
+
+Upload short spoken MP4 or MOV clips and jump to a line in the transcript. See [video setup](docs/part13-2.md).

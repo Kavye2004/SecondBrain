@@ -55,8 +55,7 @@ export async function normalizeM4a(bytes: Uint8Array, directory: string, destina
   await decodeMedia(input, "m4a", directory, destination);
 }
 
-// Only the local preview command accepts a video path. Uploads always use
-// the private M4A copy above and retain the single-track restriction.
+// Web uploads use a private temporary file. CLI previews use the selected path.
 export async function decodeMedia(input: string, kind: "m4a" | "video" | "wav",
     directory: string, destination: string) {
   const inputOptions = [
@@ -65,11 +64,12 @@ export async function decodeMedia(input: string, kind: "m4a" | "video" | "wav",
       ["-enable_drefs", "0", "-use_absolute_path", "0", "-f", "mov"]), "-i", input,
   ];
   const probe = await runMediaTool("ffprobe", [
-    "-v", "error", ...inputOptions, "-show_entries", "stream=codec_type,codec_name",
+    "-v", "error", ...inputOptions, "-show_entries", "stream=codec_type,codec_name,duration:stream_disposition=attached_pic:format=duration",
     "-of", "json",
   ], directory, 16 * 1024);
-  const { streams } = JSON.parse(probe.toString("utf8")) as {
-    streams?: Array<{ codec_type: string; codec_name: string }>;
+  const { streams, format } = JSON.parse(probe.toString("utf8")) as {
+    streams?: Array<{ codec_type: string; codec_name: string; duration?: string; disposition?: { attached_pic?: number } }>;
+    format?: { duration?: string };
   };
   if (kind === "m4a" && (streams?.length !== 1 || streams[0]?.codec_type !== "audio" ||
       !["aac", "alac"].includes(streams[0].codec_name))) {
@@ -78,13 +78,18 @@ export async function decodeMedia(input: string, kind: "m4a" | "video" | "wav",
 
   if (!streams?.some(stream => stream.codec_type === "audio"))
     throw new AudioContentError("This file has no audio track.");
-  if (kind === "video" && !streams.some(stream => stream.codec_type === "video"))
+  if (kind === "video" && !streams.some(stream => stream.codec_type === "video" && !stream.disposition?.attached_pic))
     throw new AudioContentError("Expected a video with an audio track.");
+
+  if (kind === "video" && (!(Number(format?.duration) > 0) || Number(format?.duration) > 120 ||
+      streams.some(s => Number(s.duration) > 120)))
+    throw new AudioContentError("Video must have a known duration of at most 120 seconds.");
 
   // Read slightly past the limit to detect overlong clips instead of transcribing a truncated clip.
   const pcm = await runMediaTool("ffmpeg", [
     "-nostdin", "-v", "error", "-xerror", "-filter_threads", "1", "-threads:a", "1",
-    ...inputOptions, "-map", "0:a:0", "-af", "asetpts=N/SR/TB",
+    ...inputOptions, "-map", "0:a:0", "-af",
+    kind === "video" ? "aresample=16000:async=1:first_pts=0" : "asetpts=N/SR/TB",
     "-t", "120.1", "-ac", "1", "-ar", String(SAMPLE_RATE), "-c:a", "pcm_s16le",
     "-f", "s16le", "pipe:1",
   ], directory, MAX_PCM_BYTES + 6400);

@@ -1,3 +1,15 @@
+## Part 13.2E · Signature
+
+Latest supplied evidence confirms Mac installation and checks for 13.2D.1 and Supabase through 0019 with private video storage. The 13.2E code is prepared. Mac acceptance of 13.2E, physical phone performance and GitHub merge remain unverified. [Current guide](../docs/part13-2e.md)
+
+## Part 13.2D.1 · Daybreak
+
+Current code is 13.2D.1. The supplied status row showed 0017 and 0018 present, private video bucket and 0019 missing. Confirm DONE after the guarded migration. Mac install, physical phone and GitHub merge remain unconfirmed. [Mac guide](../docs/daybreak.md)
+
+## Part 13.2D · Mobile startup and workspace actions
+
+The supplied GitHub archive matched all 63 baseline manifest paths. The integrated working tree includes 0017–0019. Source and local fixture checks passed. No migration, Mac installation, real phone test, public deployment or GitHub merge is implied. Use only the 13.2D integrated installer and publisher. [Installation and acceptance](../docs/part13-2d.md)
+
 ## Part 13.1 · Local transcription
 
 PR #37 merged 744711a into f6d66b2. Local subtitle export and extended M4A decoding are implemented. Live speech checks and two-user isolation are pending. Video upload follows in 13.2.
@@ -75,3 +87,15 @@ Local pause grouping, bounded retries, repetition review and timestamped output 
 ## Part 13.1B · Retry checks
 
 Preserve grouped numeric cues and reject looping alternatives in adaptive preview. Optional Small setup is documented in [Part 13.1](../docs/part13-1.md). Verify live speech before publication.
+
+## Part 13.2 · Video uploads
+
+Short video capture implemented. Live migration, private bucket, two-account playback checks and Mac recognition verification are pending. Keep LinkedIn deferred.
+
+## Part 13.2A · Library deletion and scrolling
+
+Owner-scoped DELETE /items/:id, confirmation in both readers and independent Explorer panes. See [checks and recovery](../docs/part13-2a.md).
+
+## Part 13.2B · Saved chats
+
+Apply 0018 for persistent pins and owner-scoped chat deletion. PATCH /chat/sessions/:id/pin and DELETE /chat/sessions/:id use the verified account. See [release checks](../docs/part13-2b.md).

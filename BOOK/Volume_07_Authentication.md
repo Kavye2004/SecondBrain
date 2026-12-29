@@ -222,3 +222,7 @@ What this volume's work *does* unlock: Phase 1's frontend has a clear,
 already-proven contract to build against — get a token from `supabase-js`,
 send it as a bearer token, done. No backend changes needed to support real
 login UI when that day comes.
+
+## Part 13.2D · Mobile startup and workspace actions
+
+A phone has its own cookies. A login page returning 200 confirms HTML delivery alone. Check script execution, password exchange, session renewal, account access and the first catalog request separately. The API remains on the Mac at 127.0.0.1. Only the explicitly selected web listener should be reachable over trusted Wi-Fi. Use registered HTTPS for real credentials. [Installation and acceptance](../docs/part13-2d.md)

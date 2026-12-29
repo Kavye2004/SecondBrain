@@ -1,66 +1,31 @@
-/* Registered palette values interpolate once at the root. Gradients, glows,
-   focus rings and SVG edges all follow the same transition. */
-@property --bg { syntax:"<color>"; inherits:true; initial-value:#0e1019 }
-@property --pane { syntax:"<color>"; inherits:true; initial-value:#131520 }
-@property --raised { syntax:"<color>"; inherits:true; initial-value:#1b1e2e }
-@property --accent { syntax:"<color>"; inherits:true; initial-value:#b6a8ff }
-@property --bright { syntax:"<color>"; inherits:true; initial-value:#9780ff }
-@property --action { syntax:"<color>"; inherits:true; initial-value:#7456d9 }
-@property --deep { syntax:"<color>"; inherits:true; initial-value:#5842b3 }
-@property --second { syntax:"<color>"; inherits:true; initial-value:#73d6c8 }
-@property --ink { syntax:"<color>"; inherits:true; initial-value:#f2f2fc }
-@property --text { syntax:"<color>"; inherits:true; initial-value:#d3d5e3 }
-@property --dim { syntax:"<color>"; inherits:true; initial-value:#a0a5be }
-
-:root,[data-sky=dusk] {
-  --bg:#0e1019; --pane:#131520; --raised:#1b1e2e;
-  --ink:#f2f2fc; --text:#d3d5e3; --dim:#a0a5be;
-  --accent:#b6a8ff; --bright:#9780ff; --action:#7456d9; --deep:#5842b3; --second:#73d6c8;
-}
-:root[data-theme=aurora],[data-sky=aurora] {
-  --bg:#071719; --pane:#0b2022; --raised:#113033;
-  --ink:#ecfff9; --text:#cbe6e1; --dim:#99bbb8;
-  --accent:#70ebc6; --bright:#39d8b0; --action:#087761; --deep:#08605d; --second:#81cbff;
-}
-:root[data-theme=ember],[data-sky=ember] {
-  --bg:#1b1211; --pane:#241917; --raised:#32211d;
-  --ink:#fff4ed; --text:#f0dbce; --dim:#c6a99b;
-  --accent:#ffb77b; --bright:#ff9651; --action:#b4491f; --deep:#913217; --second:#f693a4;
-}
 :root {
-  --line:color-mix(in srgb,var(--text) 10%,transparent);
-  --edge:color-mix(in srgb,var(--text) 18%,transparent);
-  --hover:color-mix(in srgb,var(--text) 6%,transparent);
-  --tint:color-mix(in srgb,var(--bright) 13%,transparent);
-  --soft:color-mix(in srgb,var(--accent) 66%,var(--ink));
-  --selected:color-mix(in srgb,var(--bright) 21%,var(--pane));
-  --rail:color-mix(in srgb,var(--pane) 77%,var(--bg));
-  --header:color-mix(in srgb,var(--rail) 96%,transparent);
-  --glow:color-mix(in srgb,var(--bright) 30%,transparent);
-  --faint:color-mix(in srgb,var(--accent) 16%,transparent);
-  --thread:color-mix(in srgb,var(--accent) 54%,var(--pane));
-  --ring:color-mix(in srgb,var(--accent) 65%,transparent);
-  --elevated:color-mix(in srgb,var(--raised) 65%,var(--pane));
+  --bg:#fffefa; --pane:#f4f6fb; --raised:#fff;
+  --ink:#18243f; --text:#34415b; --dim:#5d6b84;
+  --accent:#3658ce; --bright:#6889ff; --action:#3a5bda; --deep:#2844b7;
+  --second:#03827e; --danger:#b42c46; --line:#e2e7f1; --edge:#d5ddeb;
+  --hover:#edf1fa; --tint:#edf2ff; --soft:#304fc2; --selected:#e1eaff;
+  --rail:#f5f7fd; --header:#fffeff; --glow:#355dad17; --faint:#5077db28;
+  --thread:#a8baf0; --ring:#7289db; --elevated:#fff;
+  --sheet:#ffffff; --shadow:0 5px 22px #263d7010;
+  --zenith:#83acfb; --dawn:#ffcbba; --haze:#fff0cc; --water:#829feb;
+  --halo:#ffdcaa; --far:#d5adbe; --summit:#766cae; --snow:#ffe0cc;
+  --hill:#6469ad; --island:#3c528f; --pine:#203970; --near:#112853;
+  --birds:#4a4878; --glint:#fff6d0;
 }
-@media(prefers-reduced-motion:no-preference) {
-  :root:not(:has([data-still=true])) {
-    transition-property:--bg,--pane,--raised,--accent,--bright,--action,--deep,--second,--ink,--text,--dim;
-    transition-duration:.38s;
-    transition-timing-function:ease-out
-  }
+:root[data-theme=dark] {
+  color-scheme:dark; --bg:#111928; --pane:#0e1624; --raised:#0b101c;
+  --ink:#f2f5ff; --text:#d2daee; --dim:#a1b1cb; --accent:#a2bcff;
+  --bright:#6998ff; --action:#4061d7; --deep:#2a4abf; --second:#6edacc;
+  --danger:#ff9aab; --line:#263249; --edge:#34415d; --hover:#202c45;
+  --tint:#20335d; --soft:#b3c9ff; --selected:#243967; --rail:#0c1321;
+  --header:#0d1423; --glow:#05102854; --faint:#7098ff30; --thread:#4c669c;
+  --ring:#749bfc; --elevated:#121b2e; --sheet:#131d2e; --shadow:0 8px 30px #03071738;
+  --zenith:#0d1a49; --dawn:#485eb6; --haze:#a7bff7; --water:#162858;
+  --halo:#7da3f2; --far:#51599c; --summit:#293172; --snow:#92a6f1;
+  --hill:#28366e; --island:#18214d; --pine:#091333; --near:#060d25;
+  --birds:#101b4f; --glint:#bddeff;
 }
-:root[data-theme=aurora] .sky { filter:hue-rotate(-73deg) saturate(1.1) }
-:root[data-theme=ember] .sky { filter:hue-rotate(90deg) saturate(1.23) }
-.themes { display:flex; gap:7px }
-.themes legend { font-size:13px; color:var(--dim); margin-bottom:8px }
-.themes button[data-sky] { flex:1; padding:7px; color:inherit; border:1px solid var(--edge); border-radius:10px; font-size:13px }
-.themes [data-sky]:before {
-  content:""; display:block; height:34px; margin-bottom:5px; border-radius:6px;
-  background:radial-gradient(circle at 69% 39%,#fff6da 3px,transparent 4px),
-    linear-gradient(157deg,transparent 65%,var(--raised) 66%),
-    linear-gradient(23deg,var(--pane) 36%,transparent 37%),
-    linear-gradient(155deg,var(--deep) 12%,var(--bright) 66%,var(--second))
-}
-.themes button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--tint) }
-.themes button:hover { border-color:var(--accent) }
-.panel .themes { width:min(100%,378px); margin:20px auto 0 }
+.themes {display:flex;gap:6px;margin:14px 0}
+.themes legend {color:var(--dim);font-size:13px;margin-bottom:7px}
+.themes button[data-sky] {flex:1;border:1px solid var(--edge);border-radius:20px;padding:8px 18px;font-size:14px}
+.themes button[data-sky][aria-pressed=true] {background:var(--tint);color:var(--accent);border-color:var(--ring)}
