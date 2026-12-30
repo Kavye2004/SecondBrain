@@ -164,7 +164,7 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
     {item.status==="ready"&&(item.text.trim()||item.cues.length>0)&&
       <button className="studyTrigger" onClick={()=>{setTarget(undefined);study(true)}}><Icon name="text"/>Study this source <Icon name="arrow"/></button>}
     {studying&&<Suspense fallback={<p role="status">Opening study guide…</p>}>
-      <StudyGuide id={item.id} title={item.title} openSource={openSource} close={()=>study(false)}/>
+      <StudyGuide text={item.text} cues={item.type==="video"?item.cues:[]} id={item.id} title={item.title} openSource={openSource} close={()=>study(false)}/>
     </Suspense>}
     {item.tags.length > 0 && <div className="topics">{item.tags.map(tag =>
       <button key={tag} onClick={() => filter(tag)}>#{tag}</button>)}</div>}

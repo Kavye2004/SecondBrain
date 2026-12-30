@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+Confirm the actual comparison and chapter checks on the Mac. Review a DOI, cancel once, then approve the sample. Check a quote against a scan or video. Next is Part 15 with nested projects, direct and descendant scopes. Preserve the strict owner boundary before retrieval. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 Check chapter order, original offsets, cue jumps and invalidation after edits. Check the trail comparison and lesson samples against actual local Qwen. Next is 14.4 opt-in reference checking. Preserve nested subprojects in Part 15. [Guide](../docs/part14-3.md)

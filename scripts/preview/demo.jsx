@@ -51,7 +51,9 @@ Write down why the correction works. Test the same idea later with a different e
 
 Choose two topics from the week and explain them without your notes.
 
-Check the explanations against the source. Turn each missing point into a question for the next session.`],
+Check the explanations against the source. Turn each missing point into a question for the next session.
+
+Reading · The Critical Importance of Retrieval for Learning (2008). DOI 10.1126/science.1152408`],
 ];
 const uid=i=>'12345678-1234-4234-8234-'+String(i).padStart(12,'0');
 let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title,original:title,status:i===8?'failed':'ready',
@@ -63,6 +65,13 @@ let refresh;
 const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
 window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
 window.fetch=async(path,options)=>{
+ if(path==='/references'){
+  const {mode,value,consent}=JSON.parse(options.body);
+  const row={doi:"10.1126/science.1152408",title:"The Critical Importance of Retrieval for Learning",
+    authors:"Karpicke, Roediger",year:2008,journal:"Science",publisher:"American Association for the Advancement of Science (AAAS)",notice:false};
+  const match=mode==="doi"?value===row.doi:row.title.toLowerCase().includes(value.toLowerCase());
+  return Response.json({rows:consent===true&&match?[row]:[]});
+ }
  if(path==='/study'){
   const {id,action,index,query,page}=JSON.parse(options.body);
   const row=items.find(x=>x.id===id);
@@ -158,8 +167,10 @@ function App(){
 if(!location.hash){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{
+   const tab=[...document.querySelectorAll(".studySwitch button")].find(el=>el.textContent==="References");
+   if(tab){ready.disconnect();tab.click();return}
    const button=document.querySelector('.studyTrigger');
-   if(button){ready.disconnect();button.click()}
+   if(button&&!document.querySelector(".studyGuide"))button.click()
  });
  ready.observe(document.getElementById('root'),{childList:true,subtree:true});
  setTimeout(()=>ready.disconnect(),6000);

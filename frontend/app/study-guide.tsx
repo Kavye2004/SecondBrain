@@ -1,4 +1,6 @@
 "use client";
+import {References} from "./references-panel";
+import type {Cue} from "@second-brain/shared/src/references.mjs";
 import {Panel} from "./panel";
 import {useEffect,useState,useRef} from "react";
 import type {Guide,Passage,Explanation} from "@second-brain/shared/src/study.mjs";
@@ -31,17 +33,18 @@ function TeachingNote({id,row,guide}:{id:string;row:Passage;guide:Snapshot}){
   </section>;
 }
 
-export default function StudyGuide({id,title,openSource,close}:{
-  id:string;title:string;openSource:(row:Passage)=>boolean;close:()=>void;
+export default function StudyGuide({id,title,text,cues,openSource,close}:{
+  id:string;title:string;text:string;cues:Cue[];openSource:(row:Passage)=>boolean;close:()=>void;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const body=useRef<HTMLDivElement>(null);
-  const [chapters,setChapters]=useState(true);
+  const [view,setView]=useState("chapters");
+  const chapters=view==="chapters";
   const [search,setSearch]=useState("");
   const [selection,select]=useState<Selection>({page:0,query:""});
   const [explain,setExplain]=useState<number>();
   const [changed,setChanged]=useState(false);
-  const {data:guide,busy,error,retry}=useStudy<Snapshot>(chapters?"":JSON.stringify({id,action:"guide",...selection}));
+  const {data:guide,busy,error,retry}=useStudy<Snapshot>(view!=="passages"?"":JSON.stringify({id,action:"guide",...selection}));
   useEffect(()=>{
     const node=dialog.current!;
     node.showModal();
@@ -56,18 +59,19 @@ export default function StudyGuide({id,title,openSource,close}:{
     if(openSource(row))dialog.current?.close();
     else setChanged(true);
   }
-  return <Panel className="studyGuide" data-chapters={chapters} ref={dialog} aria-label="Study guide"
+  return <Panel className="studyGuide" data-chapters={view!=="passages"} ref={dialog} aria-label="Study guide"
     onClose={e=>{if(!e.currentTarget.open)close()}}>
     <header>
       <div><small>Study guide · One source</small><h2 dir="auto">{title}</h2></div>
       <button className="icon" aria-label="Close study guide" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
     </header>
     <div className="studySwitch" role="group" aria-label="Study view">
-      <button aria-pressed={chapters} onClick={()=>{setChapters(true);setExplain(undefined)}}><Icon name="filter"/>Chapter notes</button>
-      <button aria-pressed={!chapters} onClick={()=>setChapters(false)}><Icon name="search"/>Passages</button>
+      <button aria-pressed={chapters} onClick={()=>{setView("chapters");setExplain(undefined)}}><Icon name="filter"/>Chapter notes</button>
+      <button aria-pressed={view==="passages"} onClick={()=>setView("passages")}><Icon name="search"/>Passages</button>
+      <button aria-pressed={view==="references"} onClick={()=>{setView("references");setExplain(undefined)}}>References</button>
     </div>
     {changed&&<p role="alert">The saved text has changed. Refresh the library before opening this passage.</p>}
-    {chapters?<ChapterNotes id={id} title={title} jump={jump}/>:<>
+    {view==="references"?<References text={text} cues={cues} jump={jump}/>:chapters?<ChapterNotes id={id} title={title} jump={jump}/>:<>
     <form onSubmit={e=>{e.preventDefault();move(0,search.trim())}}>
       <input type="search" value={search} maxLength={140} aria-label="Find a passage" placeholder="Find in this source"
         onChange={e=>setSearch(e.target.value)}/>

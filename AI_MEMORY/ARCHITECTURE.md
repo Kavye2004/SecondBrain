@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+The References tab scans loaded text and cue offsets in the browser. An approved query passes through Next and authenticated Fastify to the fixed Crossref HTTPS endpoint. It sends no item or user identifiers. Redirects are refused. One lookup per process can run at a time with a 1.1 second minimum start interval and one-minute cooldown after upstream throttling. Responses are limited to 1 MiB and 10 seconds. Only selected bibliographic fields return. No storage, embedding or model path consumes these records. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 The shared chapterPage scanner operates on saved text or cues. The API reconstructs the reading window from owner-scoped data and checks revision before teaching. Only the chosen passages reach loopback Ollama. The frontend resolves numeric references back to original offsets. Nothing is persisted by this workflow. [Guide](../docs/part14-3.md)

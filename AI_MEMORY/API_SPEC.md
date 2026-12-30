@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+POST /references accepts exactly mode (doi or title), value (canonical public query) and consent true. The Next proxy verifies X-Workspace against the session and the backend requires bearer authentication. Success returns rows with doi, title, authors, year, journal, publisher and notice. An empty array indicates no match. Errors include 400 malformed or unapproved, 401 unauthenticated, 413 oversized, 429 throttled and 503 registry unavailable. Responses use private, no-store. No item ID is required or permitted. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 Authenticated POST /items/:id/study accepts action chapter with zero-based index and optional revision. Response includes outline, notes, total, printed, title, part, index, revision and ai. Action teach requires index and revision and returns lesson, index and revision. The Next /study proxy adds session authorization after checking X-Workspace. Reject foreign items (404), stale content (409), missing text (422), disabled AI (403), busy model (429) or unavailable lesson (503). Responses use private, no-store. [Guide](../docs/part14-3.md)

@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+The Mac reported review-quote-mismatch even when short comparisons constrained quotation text. A global list of sentences allowed a correct string with the wrong label. Each candidate now has a unique integer ID bound to one source and one exact sentence. The reviewer decides whether the draft is supported and selects IDs. Code requires exactly one per selected label before reconstructing evidence and running the existing checks. Larger inputs retain exact substring checks. Neither structural validity nor a matching Crossref record proves that an explanation is correct. Public metadata stays outside retrieval and generation. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 Local Qwen receives one to five numbered excerpts. It returns two to four steps, a question and an answer. Validate the object shape, lengths, unique steps and reference range. The reader supplies the original text. A valid link alone cannot prove a claim. For short comparisons the reviewer can choose from up to 24 exact sentences of at most 280 units each and 2,400 combined. Application code checks each against its label and selected chat requires full source coverage. Larger evidence sets retain the existing substring checks. Test by swapping two quotes and checking that the comparison is declined. [Guide](../docs/part14-3.md)

@@ -109,3 +109,52 @@ dialog.studyGuide[data-chapters=true] {width:min(948px,95vw);height:min(800px,92
   .chapterLayout {flex:none;height:auto}
   .chapterLayout nav,.chapterBody {overflow:visible}
 }
+
+/* Part 14.4. Keep local evidence visually separate from registry metadata. */
+.refBody {display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.06fr);min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.refBody>section {min-width:0;padding:28px var(--inset)}
+.refBody .refLocal {background:var(--rail);border-right:1px solid var(--line)}
+.refBody small {display:flex;align-items:center;gap:8px}
+.refBody small svg {width:18px}
+.studyGuide .refBody h3 {margin:15px 0 8px;font-size:24px}
+.studyGuide .refBody h4 {font-size:16px;line-height:1.4;margin:7px 0}
+.studyGuide .refBody p {color:var(--dim);font-size:14px;line-height:1.58;letter-spacing:normal;margin:6px 0 16px}
+.studyGuide .refBody form {display:flex;gap:6px;align-items:stretch;padding:0;border:none;margin:12px 0 22px}
+.studyGuide .refBody input {background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:11px;min-width:0;height:44px;padding:0 12px}
+.refActions {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.studyGuide .refBody .refActions button:not(.icon) {min-height:36px;font-size:13px;padding:6px 10px}
+.refHit {padding:14px 0;border-top:1px solid var(--line)}
+.studyGuide .refHit p {font-size:15px;font-weight:550;color:var(--text);margin:0 0 10px}
+.studyGuide .refHit button:first-child:not(.icon) {background:transparent;padding-left:0}
+.refMode {display:inline-flex;gap:3px;border:1px solid var(--line);border-radius:12px;background:var(--rail);padding:3px}
+.studyGuide .refMode button:not(.icon) {background:none;color:var(--dim);min-height:32px;padding:5px 17px}
+.studyGuide .refMode button[aria-pressed=true]:not(.icon) {background:var(--bg);color:var(--soft);box-shadow:0 1px 5px #121d4a20}
+.refBody .refConsent,.refBody .refRecord {margin:14px 0;border:1px solid var(--edge);border-radius:16px;padding:18px;background:linear-gradient(125deg,var(--tint),var(--bg) 85%)}
+.refBody .refRecord {background:var(--bg)}
+.refBody .refConsent code {display:block;border:1px solid var(--line);background:var(--bg);padding:10px 12px;border-radius:10px;margin:12px 0;font-size:14px;white-space:pre-wrap}
+.refBody .refRecord a,.refBody .refRecord code {color:var(--soft);font-size:13px}
+.refBody .refRecord textarea {width:100%;height:100px;margin-top:10px}
+.studyGuide .refBody button.refGo:not(.icon),.studyGuide .refBody form button:enabled:not(.icon) {background:var(--action);color:#fff}
+.studyGuide .refBody button.refGo:not(.icon):hover,.studyGuide .refBody form button:enabled:not(.icon):hover {background:var(--deep)}
+.studyGuide .refBody .refLimit {margin-top:22px;border-top:1px solid var(--line);padding-top:15px;font-size:13px}
+@media(max-width:740px){
+  .refBody {display:block}
+  .refBody>section {padding:20px var(--inset)}
+  .refBody .refLocal {border-right:none;border-bottom:1px solid var(--line)}
+  .studyGuide .refBody h3 {font-size:21px;margin-top:9px}
+  .refBody .refConsent,.refBody .refRecord {padding:14px}
+  .studyGuide .refBody .refActions button:not(.icon) {min-height:42px}
+}
+@media(max-width:435px){
+  .studySwitch {padding-inline:7px;justify-content:space-evenly}
+  .studyGuide .studySwitch button:not(.icon) {padding-inline:5px;font-size:clamp(12px,3.45vw,14px);letter-spacing:-.02em}
+  .studySwitch svg {display:none}
+}
+@media(max-height:510px){
+  .refBody {flex:none;overflow:visible}
+}
+.studyGuide .refHit p {line-height:1.75;font-weight:440}
+.refHit mark {background:var(--selected);color:var(--ink);border-radius:4px;padding:2px 1px;font-weight:620}
+.studyGuide .refRecord small {display:inline-flex;background:var(--tint);padding:5px 9px;border-radius:8px}
+.refBody .refRecord a {margin:0}
+.refConsent {scroll-margin-block:20px}

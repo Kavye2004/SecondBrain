@@ -25,6 +25,11 @@ if(path==='/items'||path==='/items/catalog'){
  let data=m==='small'?rows.slice(0,1):rows;
  return send(path==='/items'?data:data.map(r=>({...r,extracted_text:r.extracted_text.slice(0,240)})))
 }
+if(path==='/references'){
+ if(req.method!=="POST"||req.headers.authorization!=="Bearer sample"||b.consent!==true||
+   b.mode!=="doi"||b.value!=="10.1126/science.1152408"||Object.keys(b).length!==3)return send({},400);
+ return send({rows:[{doi:b.value,title:"The Critical Importance of Retrieval for Learning",authors:"Karpicke, Roediger",year:2008,journal:"Science",publisher:"AAAS",notice:false}]});
+}
 if(path==='/items/matches')return send(rows.filter(r=>r.extracted_text.includes(b.query)).map(r=>r.id))
 if(path.startsWith('/items/')){
  let r=rows.find(r=>path.includes(r.id));if(!r)return send({},404);

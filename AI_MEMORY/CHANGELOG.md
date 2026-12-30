@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+Added References to Study this source. Includes on-device quote matching, DOI detection and navigation, approved DOI and title queries, publication metadata and copyable citations. The short comparison reviewer now returns sentence IDs with immutable source labels. Added consent, failure, citation, model and responsive browser tests. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 Added chapter navigation, source-based excerpts, one-section export, on-demand teaching and self-testing. Preserved single-passage search. Bounded comparison review now selects exact saved sentences when available. Added source, ownership, model response, comparison and mobile regression tests. [Guide](../docs/part14-3.md)

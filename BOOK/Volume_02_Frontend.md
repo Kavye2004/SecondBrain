@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+References separates the current extraction from public metadata. The local panel uses original UTF-16 offsets to return to exact wording. It searches a video one cue at a time. Publication lookup requires a distinct review step. Editing the query or switching modes clears prior approval. A pending request has its own controller so a late response cannot replace newer results. Try cancelling a lookup and prove that no request was sent. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 The Study guide opens Chapter notes first. Its contents list becomes a selector on narrow screens. Navigation resets the lesson and hidden-answer state. The request hook cancels obsolete requests and checks a key containing the workspace and body. A source jump verifies the selected substring before highlighting it. A cue jump also checks the original timestamp. Download serializes the current section and any generated answer locally. Try revealing an answer, switching chapters and confirming that the old answer is gone. [Guide](../docs/part14-3.md)

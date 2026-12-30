@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+The authenticated proxy and API both validate the approved query. Public title search is encoded as a single query parameter. A DOI uses only the registry path. Transport has a fixed destination, a time budget and a streamed byte limit. The response parser discards remote URLs and rejects a mismatched identifier. An upstream outage is a different outcome from an empty result. The citation link uses the DOI resolver and opens only on a user click. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 A section begins at a recognized heading or the next group of five passages. An outline page contains twelve sections. Offsets use JavaScript UTF-16 units so slicing the original text reproduces the selected evidence, including emoji. Teaching rereads the source with the authenticated owner ID and compares its revision before selecting passages. Editing even one character invalidates an earlier revision. The shared study lock bounds simultaneous model calls within one API process. [Guide](../docs/part14-3.md)

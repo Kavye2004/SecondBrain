@@ -97,17 +97,24 @@ test("teaching constrains local input and rejects malformed, fabricated or incom
     return Response.json({done:true,done_reason:"stop",message:{content:JSON.stringify(lesson)}});
   }),lesson);
 });
-test("short comparison review offers original sentences and rejects swapped, altered and partial quotes",async t=>{
-  const lines=["The north path takes an hour.","The south path takes two hours."];
-  const sources=lines.map((passage,i)=>({passage,label:i+1}));
-  let quotes=lines;
+test("comparison IDs preserve exact owner-scoped sentences and require every label",async t=>{
+  const sources=[{label:1,passage:"North trail. It takes one hour."},{label:2,passage:"South trail takes two hours."}];
+  let evidence:unknown=[2,3];
+  let supported=true;
   t.mock.method(globalThis,"fetch",async(_url:string,init:RequestInit)=>{
     const req=JSON.parse(String(init.body));
-    assert.deepEqual(req.format.properties.evidence.items.properties.quote.enum,lines);
-    const evidence=quotes.map((quote,i)=>({quote,label:i+1}));
-    return Response.json({done:true,done_reason:"stop",message:{content:JSON.stringify({supported:true,evidence})}});
+    assert.deepEqual(req.format.properties.evidence.items,{type:"integer",enum:[1,2,3]});
+    const content=JSON.parse(req.messages[1].content);
+    assert.deepEqual(content.catalog,[
+      {id:1,label:1,quote:"North trail."},{id:2,label:1,quote:"It takes one hour."},
+      {id:3,label:2,quote:"South trail takes two hours."}]);
+    return Response.json({done:true,done_reason:"stop",message:{content:JSON.stringify({supported,evidence})}});
   });
   const check=()=>verifyAnswer("Compare the trails","The north path is faster.",sources,undefined,undefined,true);
   assert.deepEqual(await check(),[1,2]);
-  for(quotes of [[lines[1],lines[0]],["An hour.",lines[1]],["north path",lines[1]]])assert.deepEqual(await check(),[]);
+  for(evidence of [[1,2],[1,1],[2],[0,3],[2,4],["1",3],[1.1,3],[2,3,3],
+    [{label:1,quote:sources[1].passage},{label:2,quote:"Invented."}]]){
+    assert.deepEqual(await check(),[]);
+  }
+  supported=false;evidence=[1,3];assert.deepEqual(await check(),[]);
 });

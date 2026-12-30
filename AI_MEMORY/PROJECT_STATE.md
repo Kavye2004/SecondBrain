@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+The user’s 14.3 log confirms PR #43 merged, main a5f4384 and develop 026724c. Local chapter generation passed. The comparison still declined with review-quote-mismatch. Part 14.4 adds optional metadata checks and evidence IDs for short comparisons. Publication and live Mac verification remain separate. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 The supplied logs confirm merges #41 and #42 through 14.2.1 (main 38cb70f, develop cefb364). Part 14.3 is a local release candidate. No new migration or dependency. Confirm real model outputs, physical phone behavior and repository publication separately. [Guide](../docs/part14-3.md)
