@@ -13,3 +13,4 @@ export type Guide = {
 export type Explanation = {concept:string;explanation:string;example:string;quote:string};
 export function studyPassages(source:Source):Passage[];
 export function studyGuide(rows:Passage[],page?:number,query?:string):Guide;
+export function classify(text:string):Passage["kind"];

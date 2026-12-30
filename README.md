@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+Open a ready Library file and choose **Study this source → Chapter notes**. Read linked excerpts, export a section or ask local Qwen for a lesson and recall question. The Passages view keeps text search. [Install, test and wrap Part 14.3](docs/part14-3.md). Earlier installation commands are historical.
+
 ## Part 14.2.1 · Chat and workspace controls
 
 Chat opens a blank conversation. Recent in the sidebar lists pinned and saved threads. Search can find questions, answers or titles. Connections has an independent visibility toggle. [Guide](docs/part14-2-1.md)

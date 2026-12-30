@@ -8,7 +8,7 @@ const compact = (s, n) => {
   const space = s.lastIndexOf(" ", end);
   return s.slice(0, space > n * 0.6 ? space : end);
 };
-const classify = text => {
+export const classify = text => {
   if (/\b(?:for example|example|for instance|e\.g\.|illustration)\b|उदाहरण|मिसाल/iu.test(text)) return "Example";
   if (/\b(?:is defined as|refers to|means|definition|is an?|are the)\b|कहते हैं|का अर्थ|परिभाषा/iu.test(text)) return "Definition";
   return "Passage";

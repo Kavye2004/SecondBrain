@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+Added chapter navigation, source-based excerpts, one-section export, on-demand teaching and self-testing. Preserved single-passage search. Bounded comparison review now selects exact saved sentences when available. Added source, ownership, model response, comparison and mobile regression tests. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 Moved session history into Recent, added conversation search from the toolbar and drawer, restored page scrolling and made the right pane independently collapsible. Added outside dismissal, close buttons and diagnostics for declined comparisons. [Guide](../docs/part14-2-1.md)

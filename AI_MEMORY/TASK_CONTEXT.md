@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+Check chapter order, original offsets, cue jumps and invalidation after edits. Check the trail comparison and lesson samples against actual local Qwen. Next is 14.4 opt-in reference checking. Preserve nested subprojects in Part 15. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 Acceptance includes fresh Chat entry, drafts per session, search and pinned actions, nested dialog dismissal, phone landscape, and restoring the width of Connections. Test the two-source sample with the actual local models. The roadmap continues with 14.3 and nested projects in Part 15. [Guide](../docs/part14-2-1.md)

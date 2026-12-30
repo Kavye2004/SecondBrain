@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+The Study guide opens Chapter notes first. Its contents list becomes a selector on narrow screens. Navigation resets the lesson and hidden-answer state. The request hook cancels obsolete requests and checks a key containing the workspace and body. A source jump verifies the selected substring before highlighting it. A cue jump also checks the original timestamp. Download serializes the current section and any generated answer locally. Try revealing an answer, switching chapters and confirming that the old answer is gone. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 Choose Chat to start a conversation or choose a title under Recent to resume. The arrow beside Recent hides the list. Use the search icon beside it or in the chat toolbar. The whole page scrolls and ordinary drafts use per-tab storage. Close Connections with × and reopen it from the right-pane icon. Reader space grows while the pane is hidden. [Guide](../docs/part14-2-1.md)

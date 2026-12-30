@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+The supplied logs confirm merges #41 and #42 through 14.2.1 (main 38cb70f, develop cefb364). Part 14.3 is a local release candidate. No new migration or dependency. Confirm real model outputs, physical phone behavior and repository publication separately. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 The supplied Mac log confirms installation and builds of 14.2. Its sample model comparison was declined. The user reports wrapping up, but the pasted log ends before any Git publish or merge output. Check the current Git state before reporting a revision. No new SQL since 0019. [Guide](../docs/part14-2-1.md)

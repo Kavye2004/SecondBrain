@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+Local Qwen receives one to five numbered excerpts. It returns two to four steps, a question and an answer. Validate the object shape, lengths, unique steps and reference range. The reader supplies the original text. A valid link alone cannot prove a claim. For short comparisons the reviewer can choose from up to 24 exact sentences of at most 280 units each and 2,400 combined. Application code checks each against its label and selected chat requires full source coverage. Larger evidence sets retain the existing substring checks. Test by swapping two quotes and checking that the comparison is declined. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 A comparison still requires a quote from each selected source. The local check distinguishes abstention, missing source labels, evidence rejection and incomplete coverage. Its two synthetic passages bypass database retrieval, so also test real indexing separately. [Guide](../docs/part14-2-1.md)

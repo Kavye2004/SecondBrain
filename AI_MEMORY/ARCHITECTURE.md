@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+The shared chapterPage scanner operates on saved text or cues. The API reconstructs the reading window from owner-scoped data and checks revision before teaching. Only the chosen passages reach loopback Ollama. The frontend resolves numeric references back to original offsets. Nothing is persisted by this workflow. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 The workspace mounts a sidebar slot. ChatPanel supplies Recent through a React portal, so list actions use the conversation state while history requests have their own pagination and cancellation guards. The browser document scrolls through messages. Panel distinguishes real backdrop clicks from inside gestures and dispatches a cancelable close request. [Guide](../docs/part14-2-1.md)
