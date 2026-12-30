@@ -26,20 +26,20 @@ with sync_playwright() as pw:
   expect(reader).to_be_visible()
   before=reader.bounding_box()['width']
   initial={}
-  for pane in ['rail','files','links']:
+  for pane in ['rail','links']:
    initial[pane]=value(pane)
    drag(pane,-32 if pane=='links' else 32)
    expect(grip(pane)).to_have_attribute('aria-valuenow',str(initial[pane]+32))
-  assert abs(before-reader.bounding_box()['width']-96)<2
+  assert abs(before-reader.bounding_box()['width']-64)<2
   p.wait_for_timeout(250);p.reload()
   for pane in initial:expect(grip(pane)).to_have_attribute('aria-valuenow',str(initial[pane]+32))
-  grip('files').press('ArrowLeft')
-  assert value('files')==initial['files']+22
+  grip('rail').press('ArrowLeft')
+  assert value('rail')==initial['rail']+22
   grip('links').dblclick()
   expect(grip('links')).to_have_attribute('aria-valuenow',str(initial['links']))
   button('Resize panes').click()
-  p.get_by_role('slider',name='Files size').press('Home')
-  assert value('files')==260
+  p.get_by_role('slider',name='Navigation size').press('Home')
+  assert value('rail')==264
   button('Reset all widths').click();button('Done').click()
   for pane in initial:assert value(pane)==initial[pane]
   button('Search chats').click();button('Close search').click()
@@ -49,11 +49,11 @@ with sync_playwright() as pw:
   n=value('map');drag('map',-32)
   assert value('map')==n+32
   p.locator('.rail a[aria-label="Library"]').click()
-  expect(grip('files')).to_be_visible()
-  for width,count in [(1920,3),(1150,3),(1120,3),(1024,2),(961,2),(768,1),(760,0),(390,0)]:
+  expect(grip('files')).to_have_count(0)
+  for width,count in [(1920,2),(1150,2),(1120,2),(1024,1),(961,1),(768,0),(760,0),(390,0)]:
    p.set_viewport_size({'width':width,'height':850})
    expect(p.locator('.grip:visible')).to_have_count(count)
-   if count==3:
+   if count==2:
     p.wait_for_function("""() => {
      const article=document.querySelector('.pageBody').getBoundingClientRect();
      const links=document.querySelector('#pane-links').getBoundingClientRect();

@@ -1,4 +1,4 @@
-// In-memory prototype for Part 15. Authorize writes in the database before enabling persistence.
+// Shared hierarchy validation for Projects. Writes are authorized and serialized by migration 0020.
 export function projectTree(rows,owner){
   if(typeof owner!=="string"||!owner)throw Error("An owner is required.");
   const nodes=new Map(),children=new Map();
@@ -52,4 +52,21 @@ export function projectTree(rows,owner){
       return rows.map(row=>row.id===id&&row.owner===owner?{...row,parent}:row);
     },
   };
+}
+
+const uuid=s=>typeof s==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s);
+export function projectCommand(c){
+  if(!c||typeof c!=="object"||Array.isArray(c))return false;
+  const fields={list:[],create:["parent","name"],rename:["id","name"],move:["id","parent"],
+    trash:["id"],restore:["id","parent","name"],files:["ids","parent"],chats:["ids","parent"],search:["id","nested","query"]};
+  if(typeof c.op!=="string"||!Object.hasOwn(fields,c.op))return false;
+  const keys=fields[c.op];
+  if(!keys.every(k=>Object.hasOwn(c,k))||Object.keys(c).length!==keys.length+1)return false;
+  if("id" in c&&!uuid(c.id)||"parent" in c&&c.parent!==null&&!uuid(c.parent))return false;
+  if("name" in c&&(typeof c.name!=="string"||!c.name.trim()||c.name.length>90||/\p{Cc}/u.test(c.name)))return false;
+  if("ids" in c&&(!Array.isArray(c.ids)||!c.ids.length||c.ids.length>100||!c.ids.every(uuid)||new Set(c.ids).size!==c.ids.length))return false;
+  return c.op!=="search"||typeof c.nested==="boolean"&&typeof c.query==="string"&&!!c.query.trim()&&c.query.length<=500;
+}
+export function validProject(p){
+  return !!p&&typeof p==="object"&&Object.keys(p).length===2&&uuid(p.id)&&typeof p.nested==="boolean";
 }

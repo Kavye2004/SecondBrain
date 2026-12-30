@@ -8,7 +8,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { paths, route, detail, validId, type View } from "./routes";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { Explorer } from "./explorer";
+import { Explorer, FileTree } from "./explorer";
 import { ItemActions } from "./delete-button";
 import { Scope, useBodyFilter, ReadSource } from "./source-content";
 import { ThemeToggle } from "./theme-picker";
@@ -20,6 +20,8 @@ import { QuickOpen, Preferences } from "./workspace-tools";
 
 import { UploadFile } from "./upload-file";
 import dynamic from "next/dynamic";
+const ProjectPage=dynamic(()=>import("./projects").then(m=>m.ProjectPage));
+const ProjectMover=dynamic(()=>import("./projects").then(m=>m.ProjectMover));
 const KnowledgeMap=dynamic(()=>import("./knowledge-map").then(m=>m.KnowledgeMap),{loading:()=> <p>Opening Brain Map…</p>});
 import { ChatPanel } from "./chat-panel";
 import { SemanticSearch } from "./semantic-search";
@@ -178,6 +180,12 @@ export function Shelf(props: ShelfProps) {
 }
 
 function Workspace({ profile, outlet, items: catalog, rename, capture, search, chat, scope }: ShelfProps) {
+  const [transfer,setTransfer]=useState<{kind:"files"|"chats";id:string;title:string}>();
+  useEffect(()=>{
+    const open=(e:Event)=>setTransfer((e as CustomEvent).detail);
+    window.addEventListener("sb-project-move",open);
+    return ()=>window.removeEventListener("sb-project-move",open);
+  },[]);
   const [removed,hide]=useState<string[]>([]);
   const items=removed.length?catalog.filter(row=>!removed.includes(row.id)):catalog;
   const [collapsed,collapse]=useTabField(scope,"rail","no");
@@ -209,6 +217,18 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   useEffect(()=>{performance.mark?.("sb-workspace");},[]);
   const [lastChat, rememberChat] = useTabField(scope, "chat", "", 36);
   const canOpenChat = useRef<(() => boolean) | null>(null);
+  const [filePanel,setFilePanel]=useTabField(scope,"filePanel","auto");
+  const filesOpen=filePanel==="auto"?mode==="filter":filePanel==="open";
+  function browseFiles(){
+    setFilePanel("open");
+    if(window.matchMedia("(max-width: 960px)").matches)showDrawer(true);
+    else collapse("no");
+    requestAnimationFrame(()=>{
+      const toggle=document.querySelector<HTMLButtonElement>(".filesToggle");
+      toggle?.focus({preventScroll:true});
+      toggle?.scrollIntoView({block:"start"});
+    });
+  }
   const file = mode === "filter" ? id : "";
   const missing = !!file && (!validId(file) || !items.some(entry => entry.id === file));
   const invalidChat = mode === "chat" && !!id && !validId(id);
@@ -233,7 +253,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     return () => window.clearInterval(timer);
   }, [pending, router]);
   const term = query.trim().toLowerCase();
-  const body=useBodyFilter(mode==="filter"?term:"");
+  const body=useBodyFilter(mode==="filter"||filesOpen?term:"");
   const matches = items.filter(item => (type === "all" || item.type === type) &&
     (!activeTag || item.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())) &&
     (!term || body.ids.has(item.id) || [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term))));
@@ -257,7 +277,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState("");
   const item = items.find(entry => entry.id === reading);
-  const views = { filter: "Library", search: "Semantic search", chat: "Chat", map: "Brain map" };
+  const views = { filter: "Library", projects:"Projects", search: "Semantic search", chat: "Chat", map: "Brain map" };
   function afterDelete(key:string) {
     hide(ids=>[...ids,key]);
     if(reading===key) reader.current?.close();
@@ -278,6 +298,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   function chooseTag(tag: string) {
     clearFilters();
     if (mode !== "filter" || activeTag.toLowerCase() !== tag.toLowerCase()) setActiveTag(tag);
+    browseFiles();
     navigate("filter");
   }
 
@@ -293,10 +314,14 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const layouts = <div className="switcher" role="group" aria-label="Library layout">
     {["explorer","grid","list"].map(view =>
       <button className="icon" key={view} title={view} aria-label={view === "explorer" ? "Explorer view" : view === "grid" ? "Grid view" : "List view"}
-        aria-pressed={(exploring ? "explorer" : layout) === view} onClick={() => { setLayout(view); if (file) navigate("filter"); }}><Icon name={view}/></button>)}
+        aria-pressed={(exploring ? "explorer" : layout) === view} onClick={() => { setLayout(view); showDrawer(false); if (file||mode!=="filter") navigate("filter"); }}><Icon name={view}/></button>)}
   </div>;
   function jumpToFile(id: string) {
     clearFilters();
+    openFile(id);
+  }
+  function openFile(id:string) {
+    showDrawer(false);
     setSource(id);
     setLayout("explorer");
     setJumpVersion(n => n+1);
@@ -349,15 +374,25 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
             <Icon name={key}/><span>{label}</span>
           </Link>)}
       </nav>
-      <h3>Files stored <small>{items.length}</small></h3>
-      {(["text","article","pdf","image","audio","video"] as const).map((kind,i)=>
-        <button key={kind} title={typeLabel(kind)} data-type={kind} aria-label={"Browse "+kind}
-          aria-pressed={mode==="filter"&&type===kind} onClick={()=>{
-            showDrawer(false);clearFilters();setType(kind);navigate("filter");
-          }}>
-          <Icon name={kind}/><span>{["Notes","Articles","PDFs","Images","Audio","Videos"][i]}</span>
-          <small>{items.filter(item=>item.type===kind).length}</small>
-        </button>)}
+      <section className="files" aria-label="File explorer">
+        <div className="filesHead">
+          <button className="filesToggle" aria-label="Files" title="Files" aria-controls="sidebarFiles" aria-expanded={filesOpen}
+            onClick={()=>{
+              if(collapsed==="yes"&&window.innerWidth>960)browseFiles();
+              else setFilePanel(filesOpen?"closed":"open");
+            }}>
+            <Icon name="chevron"/><Icon name="folder"/><span>Files</span><small>{items.length}</small>
+          </button>
+          {filesOpen&&layouts}
+        </div>
+        <div id="sidebarFiles" hidden={!filesOpen}>
+          {filesOpen&&<>
+            {controls}
+            <FileTree matches={matches} selected={mode==="filter"&&exploring?(file||matches.find(m=>m.id===source)?.id||matches[0]?.id):undefined}
+              select={openFile} rename={actions}/>
+          </>}
+        </div>
+      </section>
       <div className="recentSlot" ref={setRecentSlot}/>
       <Link href="/settings" title="Settings" aria-label="Settings" prefetch={false}
         aria-current={mode==="settings"?"page":undefined} onClick={()=>showDrawer(false)}><Icon name="settings"/><span>Settings</span></Link>
@@ -367,7 +402,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
       {Object.entries(views).map(([key,label])=><Link key={key} prefetch={false}
         href={paths[key as View]}
         aria-current={mode===key?"page":undefined} onClick={()=>{showDrawer(false);setMessage("");if(key==="filter")clearFilters()}}>
-        <Icon name={key}/>{key==="search"?"Search":label}
+        <Icon name={key}/>{key==="search"?"Search":key==="map"?"Map":label}
       </Link>)}
     </nav>
     <div className="bar">
@@ -403,9 +438,13 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         setMessage(notice);
       }} />
     </Panel>
+    {transfer&&<ProjectMover {...transfer} scope={scope} close={()=>setTransfer(undefined)} done={()=>{
+      setTransfer(undefined);setMessage("Project location updated.");window.dispatchEvent(new Event("sb-project-refresh"));
+    }}/>}
     <div className="canvas">
       <div role="status" className="notice">{message}</div>
       <PageContent.Provider value={{
+        projects:<ProjectPage scope={scope} items={items} chat={chat}/>,
         search: <Heading title={views.search}/>,
         chat: invalidChat ? <Unavailable href="/chat"/> : null,
         settings: <><Heading title="Settings"/>
@@ -425,9 +464,9 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         {!exploring && <Heading title={views.filter} count={items.length}/>}
         {exploring ? <Explorer art={art} key={jumpVersion} selected={file || source}
           select={key => { setSource(key); router.push(detail("filter", key)); }}
-          reading={!!file} back={() => navigate("filter")} items={items} matches={matches} controls={controls} layouts={layouts} openComposer={createItem} openType={()=>typography.current?.showModal()}
+          reading={!!file} back={browseFiles} items={items} matches={matches} openComposer={createItem} openType={()=>typography.current?.showModal()}
           chooseTag={chooseTag} rename={actions}/> : <>
-        <div className="galleryControls">{controls}{layouts}</div>
+        <div className="galleryControls"><button className="outline" onClick={browseFiles}><Icon name="folder"/>Browse files · {matches.length}</button></div>
         {counts.size > 0 && !activeTag && <div className="popular" role="group" aria-label="Top tags">
           {Array.from(counts).sort((a,b) => b[1]-a[1]).slice(0,8).map(([tag,count]) =>
             <button key={tag} onClick={() => chooseTag(tag)}>#{tag} <span>{count}</span></button>)}

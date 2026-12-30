@@ -1,3 +1,4 @@
+import {projectsRoute} from "./routes/projects.js";
 import {referenceRoute} from "./routes/references.js";
 import { studyRoute } from "./routes/study.js";
 import { deleteItemRoute } from "./routes/delete-item.js";
@@ -65,6 +66,7 @@ export function buildServer() {
   app.register(itemsRoute);
   app.register(studyRoute);
   app.register(referenceRoute);
+  app.register(projectsRoute);
   app.register(searchRoute);
   app.register(chatRoute);
   app.register(graphRoute);

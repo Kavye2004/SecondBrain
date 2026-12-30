@@ -1,3 +1,7 @@
+## Part 15 · Projects and subprojects
+
+The original plan below is retained for context. Steps 15.1–15.4 now cover persistence, browsing, retrieval and project-level recovery. The UI uses keyboard-accessible destination controls. Drag-and-drop, many-to-many collections, duplicate review and general file recovery remain future work. [Guide](../docs/part15.md)
+
 # Part 15 · Projects and subprojects
 
 A project behaves like a folder that can hold files and other projects. A student can have GATE CSE / Algorithms / Graph theory / Shortest paths and GATE CSE / Operating systems. Another top-level project might be Study methods. A path is a display label. Stable IDs keep files, links and saved citations attached when a project moves.

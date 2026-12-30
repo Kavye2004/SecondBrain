@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Workspace owns the filtered catalog and selection. FileTree lives in the shared rail. The reader and Connections share the remaining space. Width preferences ignore old files values. Project creation always passes a null parent for a root and the clicked row ID for an inline child. Moving, filing and restoring use the existing commands. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+Projects loads its own board on demand. The browser renders authorized nodes, assigned IDs and chat labels. Supabase functions serialize hierarchy changes per owner. The project search RPC intersects active descendants, ownership and current indexed passages before ranking. A second membership check under lock protects answer persistence. A chat’s display location is independent of its historical project stamp. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 The References tab scans loaded text and cue offsets in the browser. An approved query passes through Next and authenticated Fastify to the fixed Crossref HTTPS endpoint. It sends no item or user identifiers. Redirects are refused. One lookup per process can run at a time with a 1.1 second minimum start interval and one-minute cooldown after upstream throttling. Responses are limited to 1 MiB and 10 seconds. Only selected bibliographic fields return. No storage, embedding or model path consumes these records. [Guide](../docs/part14-4.md)

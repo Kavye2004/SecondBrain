@@ -1,3 +1,7 @@
+## Part 15 · Projects and subprojects
+
+Project retrieval first expands active membership, then passes only these IDs to the owner-filtered passage ranker. Ranking considers every current indexed candidate before choosing up to five. The same evidence reviewer used for selected sources checks the draft. A membership and content version is checked again before saving. Moving a file between questions changes the next search while the prior cited excerpt remains historical. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 The Mac reported review-quote-mismatch even when short comparisons constrained quotation text. A global list of sentences allowed a correct string with the wrong label. Each candidate now has a unique integer ID bound to one source and one exact sentence. The reviewer decides whether the draft is supported and selects IDs. Code requires exactly one per selected label before reconstructing evidence and running the existing checks. Larger inputs retain exact substring checks. Neither structural validity nor a matching Crossref record proves that an explanation is correct. Public metadata stays outside retrieval and generation. [Guide](../docs/part14-4.md)

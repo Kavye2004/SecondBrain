@@ -1,4 +1,8 @@
 const paths: Record<string, string> = {
+  newFolder:"M11 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v3M2 10h20M17 14v8m-4-4h8",
+  addFile:"M10 21H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v3M13 2v6h6M17 14v8m-4-4h8",
+  foldAll:"M4 15H3V3h12v1M8 8h13v13H8zM11 14.5h7",
+  bulb:"M9 21h6M10 17h4q0-2 2-4a6.4 6.4 0 1 0-8 0q2 2 2 4ZM1 9h2m18 0h2M3 2l2 2m14 0 2-2",
   rightPane:"M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M15 4v16",
   panes:"M4 4H20Q22 4 22 6V18Q22 20 20 20H4Q2 20 2 18V6Q2 4 4 4M8 4V20M16 4V20",
   history:"M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2",
@@ -19,6 +23,7 @@ const paths: Record<string, string> = {
   down: "M5 9l7 7 7-7",
   theme: "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z",
   explorer: "M3 4h18v16H3zM10 4v16",
+  projects:"M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 7h6l3 3h10l-2 10H4L2 7z",
   folder: "M2 6q0-2 2-2h6l2.5 3H20q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 10h20",
   chevron: "M9 6l6 6-6 6",
   filter: "M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z",

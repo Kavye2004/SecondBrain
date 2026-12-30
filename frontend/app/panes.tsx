@@ -27,7 +27,7 @@ type Layout={
   update:(pane?:Pane,value?:number)=>void;
 };
 const LayoutContext=createContext<Layout|null>(null);
-const labels={rail:"Navigation",files:"Files",links:"Connections",map:"Brain map inspector"};
+const labels={rail:"Navigation",links:"Connections",map:"Brain map inspector"};
 
 export function PaneFrame({children,collapsed,links,toggleLinks}:{children:ReactNode;collapsed:boolean;links:boolean;toggleLinks:()=>void}){
   const width=useWidth();
@@ -42,7 +42,7 @@ export function PaneFrame({children,collapsed,links,toggleLinks}:{children:React
     set(before=>({...before,[pane]:value}));
   }
   return <LayoutContext.Provider value={{sizes,prefs,update,links,toggleLinks}}>
-    <div className="paneFrame" style={{"--navSize":sizes.rail+"px","--filesSize":sizes.files+"px","--linkSize":sizes.links+"px"} as CSSProperties}>{children}</div>
+    <div className="paneFrame" style={{"--navSize":sizes.rail+"px","--linkSize":sizes.links+"px"} as CSSProperties}>{children}</div>
   </LayoutContext.Provider>;
 }
 
@@ -108,7 +108,7 @@ export function LayoutControls(){
     <Panel ref={dialog} className="paneDialog" aria-label="Pane widths">
       <div className="dialogHead"><h2>Pane widths</h2><button className="icon" aria-label="Close" onClick={()=>dialog.current?.close()}><Icon name="close"/></button></div>
       <p>Drag a divider or use these sliders. The reader fills the space left over.</p>
-      {(["rail","files","links"] as const).filter(n=>sizes[n]>68).map(n=>
+      {(["rail","links"] as const).filter(n=>sizes[n]>68).map(n=>
         <label key={n}>{labels[n]}<output>{sizes[n]} px</output>
           <input aria-label={labels[n]+" size"} type="range" min={sizes.min[n]} max={sizes.max[n]} value={sizes[n]} onChange={e=>update(n,Number(e.target.value))}/>
         </label>)}

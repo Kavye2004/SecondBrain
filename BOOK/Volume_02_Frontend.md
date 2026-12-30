@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Use Files between Workspace and Recent. Change layout or filter without opening another panel. On a phone, Browse files opens the drawer before loading source text. For a nested folder, press folder-plus on the intended parent, type a name and press Enter. Escape cancels. Try a duplicate name, correct it, and check the breadcrumb. The root dialog controls the current Include subprojects switch. It does not change permissions or create independent memory. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+A folder is identified by its ID. The path is computed from ancestors. This lets a parent move without rewriting descendant links. The project view separates browsing filters from AI scope. A location selector replaces the tree on narrow screens. Exercise the difference by moving one chat, then reopening it from Recent and checking the evidence stamp. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 References separates the current extraction from public metadata. The local panel uses original UTF-16 offsets to return to exact wording. It searches a video one cue at a time. Publication lookup requires a distinct review step. Editing the query or switching modes clears prior approval. A pending request has its own controller so a late response cannot replace newer results. Try cancelling a lookup and prove that no request was sent. [Guide](../docs/part14-4.md)

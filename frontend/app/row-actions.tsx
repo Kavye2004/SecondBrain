@@ -110,6 +110,9 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
     {mode==="actions"?<>
       {pin && <button disabled={pending} onClick={()=>run(pin.toggle)}><Icon name="pin"/>{pin.active?"Unpin chat":"Pin chat"}</button>}
       <button disabled={pending} onClick={()=>choose("rename")}><Icon name="edit"/>Rename</button>
+      <button disabled={pending} onClick={()=>{
+        dismiss();window.dispatchEvent(new CustomEvent("sb-project-move",{detail:{kind:chat?"chats":"files",id,title}}));
+      }}><Icon name="folder"/>Move to project</button>
       <button className="danger" disabled={pending||protectedDraft} onClick={()=>choose("delete")}><Icon name="trash"/>Delete</button>
       {protectedDraft && <small>Send or clear the draft before deleting.</small>}
     </>:<form onSubmit={e=>{

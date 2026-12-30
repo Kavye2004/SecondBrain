@@ -1,9 +1,10 @@
+import {validProject,type ProjectScope,type ProjectAnswer} from "@second-brain/shared/src/project-tree.mjs";
 import {validSelection,sameSelection,allowedCitations,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import { parseRelations, type Relations } from "@second-brain/shared/src/relations.mjs";
 import type { GraphChat } from "./graph";
 import { chatTitle } from "./chat-title";
 type Citation = { label: number; item_id: string; title: string | null; source_type: string; excerpt: string };
-type Answer = { selection?:Selection; status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
+type Answer = { project?:ProjectAnswer; selection?:Selection; status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
 export type Turn = { question: string; result: Answer };
 export type Conversation = { id: string; created_at: string; pinned?: boolean; title: string };
 export type ChatRequest =
@@ -14,7 +15,7 @@ export type ChatRequest =
   | { kind: "pin"; id: string; pinned: boolean }
   | { kind: "rename"; id: string; title: string | null }
   | { kind: "open"; id: string; offset: number }
-  | { kind: "ask"; id: string | null; question: string; selection?:Selection };
+  | { kind: "ask"; id: string | null; question: string; project?:ProjectScope; selection?:Selection };
 export type ChatResponse =
   | { related: Relations }
   | { graph: GraphChat[] }
@@ -30,7 +31,10 @@ const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 function check(ok: unknown): asserts ok {
   if (!ok) throw new Error("Invalid response");
 }
-function answer({ status, answer, citations, selection }: Answer): Answer {
+function answer({ status, answer, citations, selection, project }: Answer): Answer {
+  if(project!==undefined){
+    check(!selection&&project&&validProject({id:project.id,nested:project.nested})&&typeof project.name==="string"&&Number.isInteger(project.count));
+  }
   if(selection!==undefined){
     check(validSelection(selection));
     check(status!=="answered"||allowedCitations(selection,citations.map(c=>c.item_id)));
@@ -38,7 +42,7 @@ function answer({ status, answer, citations, selection }: Answer): Answer {
   check(typeof answer === "string" && answer.trim() && Array.isArray(citations));
   check((status === "answered" && citations.length > 0 && citations.length <= 5) ||
     (status === "insufficient_context" && citations.length === 0));
-  return { status, answer,...(selection?{selection}:{}), citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
+  return { status, answer,...(project?{project}:{}),...(selection?{selection}:{}), citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
     check(Number.isInteger(label) && label > 0 && typeof item_id === "string" &&
       (title === null || typeof title === "string") && typeof source_type === "string" && typeof excerpt === "string");
     return { label, item_id, title, source_type, excerpt };
@@ -67,6 +71,10 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
     if (response.status === 400) return "Check your question or behaviour command.";
     if (response.status === 429) return "Local chat is busy. Try again shortly.";
     const code = (await response.json().catch(() => null))?.error?.code;
+    if(code==="PROJECT_CHANGED")return "Project unavailable or changed. Reload Projects before retrying.";
+    if(code==="PROJECT_EMPTY")return "No ready files in this scope. Add files or include subprojects.";
+    if(code==="PROJECT_INDEX")return "No current search index in this project. Wait for indexing.";
+    if(code==="PROJECT_SETUP")return "Check migration 0020.";
     if(code==="SELECTION_UNAVAILABLE")return "A selected source is no longer available. Refresh or change your sources.";
     if(code==="SELECTION_NOT_INDEXED")return "A selected source needs indexing. Wait for processing or change your sources.";
     if (code === "CHAT_DISABLED") return "Enable semantic search and RAG chat on the backend.";
@@ -123,6 +131,20 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
       const question = typeof input.question === "string" ? input.question.trim() : "";
       if (!question || Array.from(question).length > 1000) return invalid;
       if(input.selection!==undefined&&!validSelection(input.selection))return invalid;
+      if(input.project!==undefined){
+        if(!validProject(input.project)||input.selection!==undefined)return invalid;
+        const response=await request(auth.api+"/chat"+(input.id?"/sessions/"+input.id+"/messages":""),{
+          method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(150000),
+          headers:{Authorization:"Bearer "+auth.token,"Content-Type":"application/json"},
+          body:JSON.stringify({question,project:input.project})
+        });
+        if(!response.ok)return {error:await problem(response)};
+        const raw=await response.json();
+        const result=answer(raw);
+        check(typeof raw.sessionId==="string"&&uuid.test(raw.sessionId)&&(!input.id||input.id===raw.sessionId)&&
+          result.project?.id===input.project.id&&result.project.nested===input.project.nested);
+        return {id:raw.sessionId,turn:{question,result}};
+      }
       if (input.id === null) {
         const created = await call("", {});
         if (!created.ok) return { error: await problem(created) };

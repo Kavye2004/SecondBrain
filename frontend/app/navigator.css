@@ -1,0 +1,103 @@
+/* A single explorer lives between Workspace and Recent. */
+.rail .files {flex:none;min-width:0;border-top:1px solid var(--line);padding-top:10px;margin-top:13px}
+.rail .filesHead,.filesToggle,.mobileLibrary button,.resumeFile span {display:flex;align-items:center}
+.rail .filesHead {padding:0 3px;gap:3px;margin:0}
+.rail .filesHead:has([aria-expanded=true]) {margin-bottom:10px}
+.filesToggle {flex:1;min-height:36px;gap:7px;padding:5px;border-radius:9px;font-weight:640;font-size:14px;letter-spacing:-.01em}
+.filesToggle:hover,.pjToolbar button:hover,.pjAdd:hover,.pjPicker button:hover {background:var(--hover)}
+.rail .filesToggle small {background:var(--tint);color:var(--soft);font-size:11px;padding:1px 6px;border-radius:7px;margin-left:0}
+.filesToggle svg:first-child {width:14px;color:var(--dim)}
+.filesToggle[aria-expanded=true] svg:first-child,.pjTreeToggle[aria-expanded=true] svg {transform:rotate(90deg)}
+.filesToggle svg:nth-child(2) {display:none}
+.rail .switcher .icon {width:30px;height:27px}
+.rail .switcher svg {width:16px}
+.rail .filters {padding:0 4px;gap:6px;margin-bottom:6px}
+.rail .filters .quick input,.rail .filters select {background:var(--sheet);font-size:13px;min-width:0;min-height:35px;padding-block:7px}
+.rail .filters select {padding-inline:6px}
+.rail .files .tree {scroll-padding-bottom:36px;max-height:clamp(180px,35dvh,520px);padding:0 2px 3px}
+.rail .files .folder {margin-top:3px;font-size:13px}
+.rail .files .file {padding-left:23px;font-size:13px;min-height:36px}
+.rail .tree .file em {max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .tree button.rowDots {width:34px;height:34px;flex-basis:34px;padding:0}
+.rail .tree .file svg {width:16px}
+.rail .fileLine:has([aria-current=true]) {box-shadow:inset 3px 0 var(--accent)}
+.rail .files .topics {gap:5px;padding:4px;font-size:12px}
+.rail .files .topics button {padding:5px 7px;overflow-wrap:anywhere}
+.rail .noFiles {font-size:13px;margin:12px}
+.workspace .shelf .desk:not([data-focus=true]) {grid-template-columns:minmax(0,1fr)}
+.mobileLibrary {text-align:center;padding:16px;max-height:100%;overflow:auto}
+.mobileLibrary .mobileVista {display:block;height:clamp(80px,15dvh,140px);border-radius:18px;overflow:hidden;margin-bottom:28px}
+.mobileLibrary h1 {font-size:28px}
+.mobileLibrary button {gap:10px;margin:15px auto}
+.mobileLibrary .resumeFile {padding:18px;width:min(420px,100%);text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:16px}
+.resumeFile span {min-width:0;align-items:start;flex-direction:column;overflow-wrap:anywhere}
+.resumeFile svg {color:var(--soft)}
+.resumeFile svg:last-child {margin-left:auto;width:14px}
+.resumeFile small {color:var(--dim);font-size:12px}
+@media(min-width:961px){
+ .shelf[data-collapsed=yes] .rail .files {margin:0;padding:0;border:0}
+ .shelf[data-collapsed=yes] .files :is(#sidebarFiles,.switcher),.shelf[data-collapsed=yes] .filesToggle svg:first-child {display:none}
+ .shelf[data-collapsed=yes] .filesToggle svg:nth-child(2) {display:block}
+}
+@media(max-width:960px){
+ .workspace .shelf .rail {width:min(370px,92vw)}
+ .rail .filters .quick input,.rail .filters select {font-size:16px;min-height:42px}
+ .rail .tree button.rowDots {width:42px;height:44px;flex-basis:42px}
+ .rail .files .file,.rail .files .folder,.rail .filesToggle {font-size:14px;min-height:44px}
+ .rail .switcher .icon {height:35px;width:34px}
+ .desk .tabline .back {display:flex;align-items:center;gap:5px}
+ .desk .tabline .back svg {width:15px}
+ .desk .tabline .path {display:none}
+}
+/* Project explorer */
+.pjGrid {grid-template-columns:clamp(238px,22vw,300px) minmax(0,1fr)}
+.pjToolbar,.pjToolbar button,.pjInline,.pjPicker button,.pjName span,.pjTip,.projectModal .pjScope {display:flex;align-items:center}
+.pjToolbar {gap:1px;margin-bottom:12px}
+.pjToolbar h3 {margin:0 auto 0 6px;letter-spacing:.09em;font-size:10px}
+.pjToolbar button,.pjBranch .pjAdd {color:var(--dim);width:31px;height:33px;border-radius:8px;justify-content:center;flex:none}
+.pjToolbar svg,.pjBranch .pjAdd svg {height:17px;width:17px}
+.pjToolbar button:hover,.pjBranch .pjAdd:hover {color:var(--soft)}
+.pjToolbar .pjTreeToggle {display:none}
+.pjBranch {position:relative;margin:2px 0;min-height:36px}
+.pjGuide {position:absolute;inset-block:-1px;border-left:1px solid var(--line);pointer-events:none}
+.pjBranch .pjFolder {min-height:36px;font-size:13px;gap:7px}
+.pjBranch .pjAdd {min-height:32px}
+.pjBranch[data-active=true] .pjAdd {color:var(--soft)}
+.pjInline {flex-wrap:wrap;gap:2px;padding:5px 0 7px 8px;border-left:2px solid var(--accent);margin:3px 0 5px 9px}
+.pjInline input {min-width:0;flex:1;padding:8px;font-size:14px;background:var(--sheet)}
+.pjInline .icon {width:31px;height:34px;flex:none}
+.pjInline .icon[type=button] {color:var(--dim)}
+.pjInline small {flex-basis:100%}
+.pjPicker {max-height:36dvh;padding:5px;border-radius:14px;border:1px solid var(--line);overflow:auto}
+.pjPicker button {gap:10px;width:100%;text-align:left;font-size:14px;padding:10px 12px;border-radius:9px}
+.pjPicker button[aria-pressed=true] {background:var(--selected);color:var(--soft)}
+.pjPicker button svg {width:17px}
+.pjPicker button svg:last-child {margin-left:auto}
+dialog.projectModal:has(.pjName) {width:min(510px,93vw);border-radius:24px;padding:clamp(18px,3vw,28px);background:var(--sheet);box-shadow:0 24px 90px #050d2540}
+.projectModal:has(.pjName) h2 {font-size:23px;letter-spacing:-.04em}
+.projectModal .pjName {font-size:14px;margin:18px 0 14px}
+.pjName span {gap:13px;border-radius:14px;background:var(--rail);border:1px solid var(--edge);padding:0 16px;margin-top:9px}
+.pjName span:focus-within {border-color:var(--accent);box-shadow:0 0 0 3px var(--faint)}
+.pjName svg {color:var(--soft);width:22px}
+.projectModal .pjName input:not([type=checkbox]) {margin:13px 0;box-shadow:none;padding:0 0 0 13px;border:0;border-left:1px solid var(--edge);background:none;border-radius:0}
+.pjTip {padding:14px;gap:12px;color:var(--text);border-radius:14px;background:var(--tint);font-size:13px}
+.pjTip svg {color:var(--soft)}
+.projectModal .pjScope {gap:11px;cursor:pointer;margin-block:20px;font-size:14px}
+.pjScope small {display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.projectModal:has(.pjName) .savebar button {border-radius:24px;min-height:42px;padding-inline:18px}
+@media(max-width:1100px){
+ .pjGrid {grid-template-columns:228px minmax(0,1fr)}
+ .pjTree {padding-inline:8px}
+ .pjMain {padding:15px}
+}
+@media(max-width:960px){
+ .pjGrid {display:block;background:transparent;border:0;overflow:visible}
+ .pjTree {border-radius:15px;border:1px solid var(--line);margin-bottom:14px;padding:6px 9px}
+ .pjToolbar {margin:0}
+ .pjToolbar h3,.pjTree[data-expanded=false] #projectBranches {display:none}
+ .pjToolbar .pjTreeToggle {display:flex;width:auto;gap:4px;margin-right:auto;font-weight:600;color:var(--text)}
+ .pjToolbar button,.pjBranch button,.pjBranch .pjFolder,.pjBranch .pjAdd,.pjInline .icon {min-width:40px;min-height:42px}
+ .pjBranch .pjFolder {min-width:0}
+ .pjInline input {font-size:16px}
+ .pjMain {padding:0}
+}

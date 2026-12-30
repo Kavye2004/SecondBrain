@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+This is a navigation update to Part 15. Last confirmed upstream merge is #44. Part 15 installation, live 0020 status and publication still need confirmation. No further migration or roadmap milestone is included. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+User log for #44 confirms main 60f5c16 and develop c2d3553. All three local smoke tests passed on 14.4. Part 15 requires migration 0020 after preflight. Current package includes hierarchy, bulk filing, scoped retrieval and reversible project trash. Live deployment remains unconfirmed. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 The user’s 14.3 log confirms PR #43 merged, main a5f4384 and develop 026724c. Local chapter generation passed. The comparison still declined with review-quote-mismatch. Part 14.4 adds optional metadata checks and evidence IDs for short comparisons. Publication and live Mac verification remain separate. [Guide](../docs/part14-4.md)

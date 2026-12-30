@@ -106,10 +106,10 @@
 body:has(.grip[data-moving=yes]) * {cursor:col-resize!important;user-select:none!important}
 .grip-rail {position:fixed;left:calc(var(--side) - 6px);top:var(--top);bottom:var(--bottom);z-index:5}
 .desk,.spread,.atlasLayout {position:relative}
-.grip-files {left:calc(var(--filesSize) - 6px)}
+
 .grip-links {right:calc(var(--linkSize) - 6px)}
 .grip-map {right:calc(var(--inspectSize) + 3px)}
-.desk[data-focus=true] .grip,.grip-map,.grip-files,.grip-links,.mobileRoutes {display:none}
+.desk[data-focus=true] .grip,.grip-map,.grip-links,.mobileRoutes {display:none}
 @media(min-width:961px){
  .workspace .shelf {--side:var(--navSize)}
  .workspace .shelf[data-collapsed=yes] {--side:68px}
@@ -122,8 +122,7 @@ body:has(.grip[data-moving=yes]) * {cursor:col-resize!important;user-select:none
  .shelf .rail .historyShortcut svg {color:var(--text);width:19px;height:19px;padding:0;background:none}
 }
 @media(min-width:761px){
- .shelf .desk:not([data-focus=true]) {grid-template-columns:var(--filesSize) minmax(0,1fr)}
- .grip-files {display:grid}
+ .shelf .desk:not([data-focus=true]) {grid-template-columns:minmax(0,1fr)}
  .files .filters select {min-width:0;max-width:100%;padding-left:6px}
  .files .filters .quick {min-width:0}
  .desk .files {padding-inline:11px}

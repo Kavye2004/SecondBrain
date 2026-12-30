@@ -11,7 +11,7 @@ with sync_playwright() as pw:
    errors=[]
    p.on('pageerror',lambda e:errors.append(str(e)))
    p.on('request',lambda r:errors.append(r.url[:60]) if r.url.startswith('http') else None)
-   p.goto(Path(sys.argv[1]).resolve().as_uri())
+   p.goto(Path(sys.argv[1]).resolve().as_uri()+"#/lesson")
    def btn(label):return p.get_by_role('button',name=label,exact=True)
    expect(btn('References')).to_have_attribute('aria-pressed','true')
    assert p.locator('.refBody,.studyGuide,.studySwitch').evaluate_all('els=>els.every(el=>el.scrollWidth<=el.clientWidth+1)')

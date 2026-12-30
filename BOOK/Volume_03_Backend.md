@@ -1,3 +1,7 @@
+## Part 15 · Projects and subprojects
+
+Two simultaneous reciprocal moves can create a cycle even if each passes an isolated check. The project writer obtains an owner-specific transaction lock before walking destination ancestors. A batch update checks its affected row count. A missing or foreign ID raises an error and rolls back the entire batch. Trash marks one node, which lets independently hidden branches retain their status across restoration. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 The authenticated proxy and API both validate the approved query. Public title search is encoded as a single query parameter. A DOI uses only the registry path. Transport has a fixed destination, a time budget and a streamed byte limit. The response parser discards remote URLs and rejects a mismatched identifier. An upstream outage is a different outcome from an empty result. The citation link uses the DOI resolver and opens only on a user click. [Guide](../docs/part14-4.md)

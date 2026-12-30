@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Files belongs under Workspace above Recent. Create projects at the root. Create subprojects on the chosen row. Never infer a permission or a separate AI memory mode from the scope checkbox. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+Verify 0020 preflight, persistence after reload, real phone navigation and live model behavior after moving evidence. Pending work includes many-to-many collections, manual tag and summary editing, favorites, duplicate review, file recovery and export. Keep project trash distinct from permanent file or chat deletion. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 Confirm the actual comparison and chapter checks on the Mac. Review a DOI, cancel once, then approve the sample. Check a quote against a scan or video. Next is Part 15 with nested projects, direct and descendant scopes. Preserve the strict owner boundary before retrieval. [Guide](../docs/part14-4.md)
