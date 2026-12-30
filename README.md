@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Files now expands in the wider navigation sidebar. Use New project for a root folder and the folder-plus icon on any row to add a child. Part 15.0.1 includes the Part 15 changes for checkouts still on 14.4. Earlier instructions are historical. [Guide](docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+[Install, apply 0020 and test nested projects](docs/part15.md). Projects organize Library files and saved chats. Choose one folder or its whole branch for search and questions. Older release instructions below are historical.
+
 ## Part 14.4 · References and comparison evidence
 
 Open **Library → a ready source → Study this source → References**. Find exact quotes and DOI candidates on device. Review and approve a public DOI or title for an optional Crossref lookup. [Install, test and publish Part 14.4](docs/part14-4.md). Previous release instructions below are historical.

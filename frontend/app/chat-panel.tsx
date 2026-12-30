@@ -51,6 +51,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
   const [newTitle, setNewTitle] = useTabField(scope, "newChatTitle", "", 80);
   // Empty follows the latest saved turn. "all" is an explicit whole-library choice.
   const [chosen,changeSelection]=useTabField(scope,"selection:"+(initialId||"new"),"",400);
+  const project=!chosen?turns.at(-1)?.result.project:undefined;
   const previous=turns.at(-1)?.result.selection;
   let selection:Selection|undefined=previous;
   let damaged=false;
@@ -236,8 +237,9 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
         </div>}
         {turns.map(({ question, result }, index) => <div className="exchange" key={index}>
           <div className="question" dir="auto">{question}</div>
+          {result.project&&<p className="scopeStamp">Project · {result.project.name} · {result.project.nested?"Including subprojects":"This project only"} · {result.project.count} ready</p>}
           {result.selection&&<p className="scopeStamp">{result.selection.mode==="compare"?"Compared":"Selected"} · {result.selection.ids.map(key=>sources.get(key)?.title??"Unavailable item").join(" · ")}</p>}
-          <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? result.selection?"From selected sources":"From your library" : "More context needed"}</h3>
+          <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? result.project?"From project files":result.selection?"From selected sources":"From your library" : "More context needed"}</h3>
           <div className="reply" dir="auto">{result.answer}</div>
           {result.citations.map(source => {
             const item = sources.get(source.item_id);
@@ -257,17 +259,18 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
         onClick={() => void run({ kind: "open", id, offset: turns.length })}>Load next messages</button> :
         <form className="askBar" onSubmit={event => {
           event.preventDefault();
-          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(selection?{selection}:{}) });
+          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(project?{project:{id:project.id,nested:project.nested}}:{}),...(selection?{selection}:{}) });
         }}>
           {!id && <details className="nameOption"><summary title="Name chat"><Icon name="edit"/>{newTitle||"Name chat"}</summary><input className="nameField" aria-label="New chat title" maxLength={80}
             placeholder="Name this chat (optional)" value={newTitle} readOnly={!!busy}
             onChange={event => setNewTitle(event.target.value)} /></details>}
-          <SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
+          {project?<div className="rangeBar"><Icon name="folder"/><span>{project.name} · {project.nested?"Including subprojects":"This project only"}</span>
+            <button type="button" disabled={!!busy} onClick={()=>changeSelection("all")}>Use all</button></div>:<SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
             changeSelection(next?JSON.stringify(next):"all");setError("");
-          }}/>
+          }}/>}
           {damaged&&<p role="alert">Choose your sources again or <button type="button" onClick={()=>changeSelection("all")}>use the whole library</button>.</p>}
           <textarea rows={2} maxLength={1000} required readOnly={!!busy} aria-label="Ask your library"
-            placeholder={selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "Ask SecondBrain…"}
+            placeholder={project?"Ask this project…":selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "Ask SecondBrain…"}
             value={draft} onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

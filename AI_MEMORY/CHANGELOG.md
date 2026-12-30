@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Removed the second Files column and its grip. The rail holds one filterable, sortable file explorer with layout controls. Added a folder toolbar, inline child creation and a single-name root dialog. Folder pickers now use indented buttons. Existing project operations and migration 0020 are unchanged. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+Added Projects navigation and mobile selector, folder breadcrumbs, direct and recursive counts, project moves, batch filing, Project trash and restore, project semantic search, cited chats and regression tests. The 14.4 comparison check passed on the Mac. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 Added References to Study this source. Includes on-device quote matching, DOI detection and navigation, approved DOI and title queries, publication metadata and copyable citations. The short comparison reviewer now returns sentence IDs with immutable source labels. Added consent, failure, citation, model and responsive browser tests. [Guide](../docs/part14-4.md)

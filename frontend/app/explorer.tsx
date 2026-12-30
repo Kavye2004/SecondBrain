@@ -23,43 +23,10 @@ function subscribe(listener:()=>void){
   screen.addEventListener("change",listener);
   return ()=>screen.removeEventListener("change",listener);
 }
-export function Explorer({ art, selected, select, reading, back, items, matches, controls, layouts, rename, chooseTag, openComposer, openType }: {
-  art:string;
-  selected: string;
-  select: (id: string) => void;
-  reading: boolean;
-  back: () => void;
-  items: Items;
-  matches: Items;
-  controls: ReactNode;
-  layouts: ReactNode;
-  rename: (item: Item) => ReactNode;
-  chooseTag: (tag: string) => void;
-  openComposer: () => void;
-  openType: () => void;
-}) {
-  const compact=useSyncExternalStore(subscribe,()=>window.matchMedia("(max-width:760px)").matches,()=>false);
-  const {links,toggleLinks}=useConnections();
-  const [focus, setFocus] = useState(false);
-  const current = reading ? items.find(item => item.id === selected) : matches.find(item => item.id === selected) ?? matches[0];
-  const [closed, setClosed] = useState<string[]>([]);
-
-  function open(item: Item) {
-    setClosed(previous => previous.filter(type => type !== item.type));
-    select(item.id);
-  }
-
-  function filter(tag: string) {
-    chooseTag(tag);
-    setFocus(false);
-  }
-
-  return <div className="desk" data-reading={reading && !!current} data-focus={focus && !!current && (!compact || reading)}
-    onKeyDown={event => { if (event.key === "Escape"&&!document.querySelector("dialog[open]")) setFocus(false); }}>
-    <section id="pane-files" className="files" aria-label="File explorer">
-      {compact && !reading && art!=="plain" && <div className="mobileVista">{art==="mountains"?<Sky/>:<Thread/>}</div>}
-      <div className="filesHead"><h1>Files <span>{matches.length}</span></h1>{layouts}</div>
-      {controls}
+export function FileTree({matches,selected,select,rename}:{matches:Items;selected?:string;select:(id:string)=>void;rename:(item:Item)=>ReactNode}){
+  const [closed,setClosed]=useState<string[]>([]);
+  if(!matches.length)return <p className="noFiles">No files here.</p>;
+  return (
       <div className="tree">
         {Array.from(new Set(matches.map(item => item.type))).map(type => {
           const group = matches.filter(item => item.type === type);
@@ -70,22 +37,60 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
               <Icon name="chevron"/><Icon name="folder"/>{groups[type] || type}<span>{group.length}</span>
             </button>
             {!folded && group.map(item => <div className="fileLine" key={item.id}><button className="file" title={item.title}
-              aria-current={(!compact || reading) && current?.id === item.id} onClick={() => open(item)}>
+              aria-current={selected === item.id} onClick={() => select(item.id)}>
               <Icon name={item.type}/><span>{item.title}</span>
               {item.status !== "ready" && <em data-status={item.status}>{item.status}</em>}
             </button>{rename(item)}</div>)}
           </section>;
         })}
       </div>
-    </section>
-    <Divider pane="files"/>
-    {compact&&!reading ? null : current ? <section className="paper" key={current.id} aria-label="Reading pane">
+  );
+}
+export function Explorer({ art, selected, select, reading, back, items, matches, rename, chooseTag, openComposer, openType }: {
+  art:string;
+  selected: string;
+  select: (id: string) => void;
+  reading: boolean;
+  back: () => void;
+  items: Items;
+  matches: Items;
+  rename: (item: Item) => ReactNode;
+  chooseTag: (tag: string) => void;
+  openComposer: () => void;
+  openType: () => void;
+}) {
+  const compact=useSyncExternalStore(subscribe,()=>window.matchMedia("(max-width:760px)").matches,()=>false);
+  const {links,toggleLinks}=useConnections();
+  const [focus, setFocus] = useState(false);
+  const current = reading ? items.find(item => item.id === selected) : matches.find(item => item.id === selected) ?? matches[0];
+
+
+  function open(item: Item) {
+    select(item.id);
+  }
+
+  function filter(tag: string) {
+    chooseTag(tag);
+    setFocus(false);
+  }
+
+  return <div className="desk" data-reading={reading && !!current} data-focus={focus && !!current && (!compact || reading)}
+    onKeyDown={event => { if (event.key === "Escape"&&!document.querySelector("dialog[open]")) setFocus(false); }}>
+    {compact&&!reading ? <div className="mobileLibrary">
+      {art!=="plain"&&<div className="mobileVista">{art==="mountains"?<Sky/>:<Thread/>}</div>}
+      <h1>Library</h1>
+      <p>{matches.length} {matches.length===1?"file":"files"}{matches.length===items.length?" saved":" matching your filters"}</p>
+      <button className="primary" onClick={back}><Icon name="folder"/>Browse files</button>
+      {current&&<button className="resumeFile" onClick={()=>open(current)}>
+        <Icon name={current.type}/><span><small>{selected===current.id?"Continue reading":"Open file"}</small>{current.title}</span><Icon name="chevron"/></button>}
+      <button className="outline" onClick={openComposer}><Icon name="plus"/>Add to Library</button>
+    </div> : current ? <section className="paper" key={current.id} aria-label="Reading pane">
       <div className="spread" data-links={links}>
         <div className="pageBody" data-kind={current.type}>
           <div className="cover" data-art={art}>
             {art==="mountains"?<Sky/>:art==="thread"?<Thread/>:null}
             <div className="tabline">
-              <button className="back" onClick={() => { back(); setFocus(false); }}>‹ Files</button>
+              <button className="back" onClick={() => { back(); setFocus(false); }}><Icon name="folder"/> Files</button>
               <div className="path"><Icon name={current.type}/>{groups[current.type] || current.type}</div>
               <div className="coverTools">
                 <button className="icon typeButton" title="Reading settings" aria-label="Reading settings" onClick={openType}>Aa</button>
@@ -103,7 +108,7 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
     </section> : <div className="blank">
       <div className="cover"><Thread/></div>
       <h2>{items.length ? "No matching files" : "Your library starts here"}</h2>
-      {items.length ? <p>Try another word or clear the filters.</p> :
+      {items.length ? <button className="outline" onClick={back}>Open file filters</button> :
         <button className="create" onClick={openComposer}><Icon name="plus"/>Save your first item</button>}
     </div>}
   </div>;

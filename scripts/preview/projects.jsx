@@ -1,81 +1,46 @@
-import {useState} from "react";
 import {projectTree} from "../../shared/src/project-tree.mjs";
-import {Icon} from "../../frontend/app/art";
-import {ThemeToggle} from "../../frontend/app/theme-picker";
-const owner="sample";
-const seed=[
-  ["exam","GATE CSE",null],["alg","Algorithms","exam"],["graph","Graph theory","alg"],
-  ["paths","Shortest paths","graph"],["os","Operating systems","exam"],
-  ["study","Study methods",null],["recall","Active recall","study"]
-].map(([id,name,parent])=>({id,name,parent,owner}));
-let sample=seed;
-export function Projects({items}){
-  const [rows,update]=useState(sample);
-  const [id,select]=useState("alg");
-  const [name,rename]=useState("");
-  const [include,toggle]=useState(true);
-  const tree=projectTree(rows,owner);
-  const path=tree.path(id);
-  const node=path.at(-1);
-  const branch=tree.scope(id,true);
-  const scope=tree.scope(id,include);
-  const files=items.filter((x,i)=>scope.includes(["study","recall","recall","study","study","os","graph","paths","os","alg"][i]));
-  function commit(next){sample=next;update(next)}
-  function create(root){
-    if(!name.trim())return;
-    const key="p"+rows.length;
-    commit(tree.create(key,name,root?null:id));select(key);rename("");
-  }
-  return <main className="projectDemo">
-    <style>{`
-     .projectDemo{min-height:100dvh;background:var(--pane);color:var(--ink);padding:4vh 5vw 10vh}
-     .projectDemo .projectTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-     .projectDemo section{max-width:1050px;margin:auto}
-     .projectDemo h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.05em;font-weight:680;margin:20px 0 2px}
-     .projectDemo h2{font-size:24px;letter-spacing:-.045em;font-weight:660;margin:12px 0}
-     .projectDemo h3{font-size:14px;font-weight:600;margin:20px 0 6px}
-     .projectDemo small,.projectDemo p{color:var(--dim);font-size:14px}
-     .projectDemo .ptColumns{display:grid;grid-template-columns:34% minmax(0,1fr);margin-top:24px;background:var(--bg);border:1px solid var(--line);border-radius:18px}
-     .projectDemo .ptColumns>*{min-width:0;padding:clamp(14px,2vw,28px);overflow-wrap:anywhere}
-     .projectDemo .ptColumns aside{border-right:1px solid var(--line);max-height:66vh;overflow:auto}
-     .projectDemo aside button{display:flex;align-items:center;gap:8px;text-align:left;border-radius:9px;width:100%;min-height:40px;color:var(--text);margin-block:2px}
-     .projectDemo svg{flex:none;width:18px;height:18px}
-     .projectDemo aside button:hover,.projectDemo aside button[aria-current=true]{background:var(--tint);color:var(--soft)}
-     .projectDemo article nav button,.projectDemo .projectTop a{color:var(--accent);font-size:14px;font-weight:570}
-     .projectDemo .actions15{display:flex;flex-wrap:wrap;gap:9px;margin:9px 0}
-     .projectDemo .actions15 button{font-size:14px;padding:9px 13px}
-     .projectDemo .deep{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0}
-     .projectDemo .deep input{width:17px;height:17px;accent-color:var(--action);margin:0}
-     .projectDemo .row15{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px;min-height:38px;color:var(--text);font-size:14px}
-     @media(max-width:700px){.projectDemo .ptColumns{display:block}.projectDemo .ptColumns aside{max-height:28vh;border-bottom:1px solid var(--line);border-right:0}.projectDemo input,.projectDemo select{font-size:16px}}
-    `}</style>
-    <section>
-      <div className="projectTop"><a href="#/chat">← Chat</a><small>SecondBrain · Part 15 preview</small><ThemeToggle/></div>
-      <h1>Projects</h1><p>Try nesting and moving sample projects. Reload to reset.</p>
-      <div className="ptColumns">
-        <aside aria-label="Project tree">{tree.order.map(r=>
-          <button key={r.id} aria-current={r.id===id} onClick={()=>select(r.id)} style={{paddingLeft:Math.min(r.depth,6)*16+9}}>
-            <Icon name="folder"/>{r.name}</button>)}</aside>
-        <article>
-          <nav aria-label="Project path">{path.map((r,i)=><span key={r.id}>{i>0?" / ":""}<button onClick={()=>select(r.id)}>{r.name}</button></span>)}</nav>
-          <h2>{node.name}</h2>
-          <form onSubmit={e=>{e.preventDefault();create(false)}}>
-            <input maxLength={90} placeholder="Project name" aria-label="Project name" value={name} onChange={e=>rename(e.target.value)}/>
-            <div className="actions15"><button className="primary" disabled={!name.trim()}>Add subproject</button>
-              <button type="button" className="outline" disabled={!name.trim()} onClick={()=>create(true)}>New top-level project</button></div>
-          </form>
-          <h3>Move this project to</h3>
-          <select aria-label="Move this project to" value={node.parent??""} onChange={e=>commit(tree.move(id,e.target.value||null))}>
-            <option value="">Top level</option>
-            {tree.order.filter(row=>!branch.includes(row.id)).map(row=><option key={row.id} value={row.id}>
-              {tree.path(row.id).map(x=>x.name).join(" / ")}</option>)}
-          </select>
-          <h3>Files · {files.length}</h3>
-          <label className="deep"><input type="checkbox" checked={include} onChange={e=>toggle(e.target.checked)}/> Include subprojects</label>
-          {files.map(f=><div className="row15" key={f.id}><Icon name={f.type}/>{f.title}</div>)}
-          {!files.length&&<p>No sample files here yet.</p>}
-        </article>
-      </div>
-    </section>
-  </main>;
+const initial=[
+ ["exam","GATE CSE",null],["alg","Algorithms","exam"],["graph","Graph theory","alg"],
+ ["paths","Shortest paths","graph"],["sort","Sorting","alg"],["os","Operating systems","exam"],
+ ["study","Study methods",null],["recall","Active recall","study"],["reading","Reading list",null]
+];
+let nodes=initial.map(([id,name,parent])=>({id,name,parent,trashed:false,owner:"sample"}));
+const files={},chats={};
+const tree=()=>projectTree(nodes,"sample");
+export function startProjects(uid){
+ for(const [i,parent] of Object.entries({1:"study",2:"recall",3:"study",6:"alg",7:"graph",8:"os",10:"paths",14:"sort",16:"alg",17:"reading",19:"study"}))files[uid(+i)]=parent;
+ chats[uid(101)]="study";chats[uid(108)]="alg";chats[uid(110)]="graph";
+}
+export function inProject(scope,items){
+ const map=tree();
+ if(!nodes.find(n=>n.id===scope.id)||map.path(scope.id).some(n=>n.trashed))return [];
+ const ids=map.scope(scope.id,scope.nested);
+ return items.filter(i=>i.status==="ready"&&ids.includes(files[i.id])&&!map.path(files[i.id]).some(n=>n.trashed));
+}
+export function sampleProject(p,s,t,items){
+ const rows=inProject(p,items);
+ if(!rows.length)return false;
+ if(!s.turns?.length)chats[s.id]=p.id;
+ t.result.project={...p,name:nodes.find(n=>n.id===p.id).name,count:rows.length};
+ return true;
+}
+export function previewBoard(cmd,items,sessions){
+ const {op,id,parent,name,ids}=cmd;
+ const map=tree();
+ let changed=id;
+ if(op==="search"){
+  const rows=inProject(cmd,items);
+  return Response.json({count:rows.length,hits:rows.filter(i=>(i.text+i.title).toLowerCase().includes(cmd.query.toLowerCase())).slice(0,5).map(i=>({id:i.id,passage:i.text}))});
+ }
+ try{
+  const before=nodes.find(n=>n.id===id);
+  const dest=op==="rename"?before.parent:parent;
+  if(["move","rename","restore","create"].includes(op)&&nodes.some(n=>n.id!==id&&n.parent===dest&&n.name.toLowerCase()===(name||before?.name)?.toLowerCase()))
+    return Response.json({error:{code:"NAME_TAKEN"}},{status:409});
+  if(op==="create"){changed="p"+nodes.length;nodes=map.create(changed,name,parent).map(n=>({...n,trashed:!!n.trashed}))}
+  if(op==="move"||op==="restore")nodes=map.move(id,parent);
+  if(op==="rename"||op==="trash"||op==="restore")nodes=nodes.map(n=>n.id!==id?n:{...n,name:name||n.name,trashed:op==="trash"});
+  if(op==="files"||op==="chats")for(const k of ids)(op==="files"?files:chats)[k]=parent;
+  return Response.json({changed,nodes,files,chats:sessions.map(s=>({id:s.id,title:s.title,date:s.created_at,parent:chats[s.id]??null}))});
+ }catch{return Response.json({error:{code:"PROJECT_CHANGED"}},{status:409})}
 }

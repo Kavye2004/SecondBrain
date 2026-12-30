@@ -1,3 +1,5 @@
+import {projectAnswer,ProjectError} from "../services/projects.js";
+import {validProject,type ProjectScope} from "@second-brain/shared/src/project-tree.mjs";
 import {askSelected,priorQuestion,SelectionUnavailable,SelectionNotIndexed} from "../services/scoped-chat.js";
 import {validSelection,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import { followUpTopic, refersToTopic } from "../services/chat-context.js";
@@ -16,6 +18,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
   enabled?: typeof chatEnabled;
   ask?: typeof askSavedItems;
   scoped?: typeof askSelected;
+  project?:typeof projectAnswer;
   store?: typeof sessions;
 } = {}) {
   let active = 0;
@@ -108,7 +111,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     }
   });
 
-  type Question = { question: string; selection?: Selection };
+  type Question = { question: string; project?:ProjectScope; selection?: Selection };
   const options = {
     onRequest: auth,
     bodyLimit: 8192,
@@ -118,6 +121,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
         additionalProperties: false,
         required: ["question"],
         properties: { question: { type: "string", minLength: 1, maxLength: 1000 },
+          project: {type:"object",required:["id","nested"],additionalProperties:false,properties:{id:{type:"string",format:"uuid"},nested:{type:"boolean"}}},
           selection: {type:"object",required:["mode","ids"],additionalProperties:false,
             properties:{mode:{type:"string",enum:["ask","compare"]},
               ids:{type:"array",minItems:1,maxItems:5,uniqueItems:true,items:{type:"string",format:"uuid"}}}} },
@@ -131,6 +135,9 @@ export async function chatRoute(app: FastifyInstance, deps: {
 
   async function answer(request: FastifyRequest<{ Body: Question }>, reply: FastifyReply, id?: string) {
     const selection=request.body.selection;
+    const project=request.body.project;
+    if(project!==undefined&&(selection!==undefined||!validProject(project)))
+      return reply.code(400).send({error:{code:"INVALID_PROJECT"}});
     if(selection!==undefined&&!validSelection(selection))
       return reply.code(400).send({error:{code:"INVALID_SELECTION",message:"Check your source selection."}});
     if (!request.body.question.trim()) {
@@ -152,6 +159,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
       const owner = request.user!.id;
       if (id && !await store.lookup(owner, id)) return missing(reply);
       const question = behaviour.message.trim();
+      if(project)return await (deps.project??projectAnswer)(owner,id??null,project,question,request.body.question,behaviour.settings);
       const ask = deps.ask ?? askSavedItems;
       let result: Awaited<ReturnType<typeof askSavedItems>>;
       if(selection){
@@ -169,6 +177,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
       if (id) await store.save(owner, id, request.body.question, result);
       return result;
     } catch (error) {
+      if(error instanceof ProjectError)return reply.code(409).send({error:{code:error.message}});
       if(error instanceof SelectionUnavailable)return reply.code(409).send({
         error:{code:"SELECTION_UNAVAILABLE",message:"One or more selected sources are unavailable."}});
       if(error instanceof SelectionNotIndexed)return reply.code(409).send({

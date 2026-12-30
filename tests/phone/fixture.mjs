@@ -2,10 +2,14 @@ import {chapterPage} from "../../shared/src/chapters.mjs";
 import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
-let rows=[],sessions=[];
+let rows=[],sessions=[],projects;
+const exam="00000000-0000-4000-8000-300000000001";
+const notes="00000000-0000-4000-8000-300000000002";
 function init(){
 rows=Array.from({length:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
 sessions=rows.map((r,i)=>({...r,custom_title:'Review '+(i>1?i:0),pinned:false}));
+projects={nodes:[{id:exam,name:"Revision",parent:null,trashed:false},{id:notes,name:"Memory",parent:exam,trashed:false}],
+ files:{[rows[0].id]:notes},chats:sessions.map(s=>({id:s.id,title:s.custom_title,date:s.created_at,parent:null}))};
 }init();
 http.createServer(async(req,res)=>{
 const u=new URL(req.url,'http://localhost'),path=u.pathname;
@@ -24,6 +28,24 @@ if(path==='/items'||path==='/items/catalog'){
  if(m==='offline')return send({},503)
  let data=m==='small'?rows.slice(0,1):rows;
  return send(path==='/items'?data:data.map(r=>({...r,extracted_text:r.extracted_text.slice(0,240)})))
+}
+if(path==='/projects'){
+ if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
+ const n=projects.nodes.find(row=>row.id===b.id);
+ projects.changed=b.id??null;
+ if(b.op==="create"){
+  projects.changed=crypto.randomUUID();
+  projects.nodes.push({id:projects.changed,parent:b.parent,name:b.name,trashed:false});
+ }else if(b.op==="files"){for(const id of b.ids)projects.files[id]=b.parent}
+ else if(b.op==="chats"){for(const c of projects.chats)if(b.ids.includes(c.id))c.parent=b.parent}
+ else if(b.op==="search")return send({error:{code:"SEARCH_DISABLED"}},503);
+ else if(b.op!=="list"){
+   if(!n)return send({},409);
+   if(b.name)n.name=b.name;
+   if("parent" in b)n.parent=b.parent;
+   n.trashed=b.op==="trash";
+ }
+ return send(projects)
 }
 if(path==='/references'){
  if(req.method!=="POST"||req.headers.authorization!=="Bearer sample"||b.consent!==true||

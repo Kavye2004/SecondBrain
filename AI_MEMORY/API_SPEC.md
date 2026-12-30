@@ -1,3 +1,7 @@
+## Part 15 · Projects and subprojects
+
+Next POST /project-data validates X-Workspace and forwards to bearer-authenticated POST /projects. Supported operations are list, create, rename, move, trash, restore, files, chats and search. A write returns the owner board. Files and chats accept 1–100 unique IDs and nullable parent. Search takes id, nested and query. Chat accepts a project object with id and nested, mutually exclusive with selection. A project answer includes the sessionId and project stamp. Missing scopes fail closed. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 POST /references accepts exactly mode (doi or title), value (canonical public query) and consent true. The Next proxy verifies X-Workspace against the session and the backend requires bearer authentication. Success returns rows with doi, title, authors, year, journal, publisher and notice. An empty array indicates no match. Errors include 400 malformed or unapproved, 401 unauthenticated, 413 oversized, 429 throttled and 503 registry unavailable. Responses use private, no-store. No item ID is required or permitted. [Guide](../docs/part14-4.md)

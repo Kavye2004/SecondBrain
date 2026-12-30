@@ -23,7 +23,9 @@ with sync_playwright() as pw:
    elif mode=='blocked':expect(p.locator('.early a').first).to_be_visible()
    elif mode=='expired':expect(p.locator('#password')).to_be_visible()
    else:
-    expect(p.locator('.tree .file').first).to_be_visible()
+    expect(p.get_by_role('button',name='Browse files')).to_be_visible()
+    p.get_by_role('button',name='Browse files').click()
+    expect(p.locator('.rail .tree .file').first).to_be_visible()
     assert p.locator('.paper').count()==0
     assert all(status==200 and ('javascript' in content if '.js' in url else 'css' in content if '.css' in url else True) for url,status,content in responses)
    print('PASS',mode,j,round((time.monotonic()-t)*1000),len(r.body()),p.evaluate('performance.getEntriesByType("navigation").map(n=>[Math.round(n.responseStart),n.encodedBodySize])'),len(responses),flush=True)

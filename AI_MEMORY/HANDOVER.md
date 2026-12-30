@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Use SecondBrain-15.0.1.sh on develop. Either 14.4 or Part 15 sources can be present, including uncommitted installer output. Run preflight if uncertain about 0020, test and use the latest wrap. Keep edits on a mismatch. Wait for the user before the next feature milestone. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+Use the Part 15 installer on 14.4 develop. Plan, install, copy preflight, apply SQL only for next_step 0020, rerun preflight, run project-test, then verify real accounts and a phone before wrap. Do not clear legacy project IDs or rerun old migrations. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 Install from 14.3 on develop. No SQL or new credentials. The HTML demo is offline. The explicit reference-test command contacts Crossref for a public sample. Retain approval per query and the separation between source text, AI lessons and metadata. Keep publisher verification and full-text claim review separate. [Guide](../docs/part14-4.md)

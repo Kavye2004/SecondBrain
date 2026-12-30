@@ -55,7 +55,9 @@ with sync_playwright() as pw:
    expect(p.locator('.chatStart')).to_be_visible()
    expect(p.locator('.chatBox textarea')).to_have_value('')
    nav('Library')
-   if width<=760:p.locator('.file').first.click()
+   if width<=760:
+    btn('Browse files').click()
+    p.locator('.file').first.click()
    conn=p.locator('.connections')
    expect(conn).to_be_visible()
    if width>=1120:

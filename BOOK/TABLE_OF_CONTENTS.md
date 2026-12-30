@@ -1,3 +1,11 @@
+## Part 15.0.1 · Sidebar Files and project explorer
+
+Volume 02 covers the shared sidebar, inline subprojects, keyboard controls and mobile drawer. [Guide](../docs/part15-0-1.md)
+
+## Part 15 · Projects and subprojects
+
+[Volume 02](Volume_02_Frontend.md) covers folder navigation. [Volume 03](Volume_03_Backend.md) covers transactional moves. [Volume 05](Volume_05_AI_Pipeline.md) explains project retrieval. [Guide](../docs/part15.md)
+
 ## Part 14.4 · References and comparison evidence
 
 [Volume 02](Volume_02_Frontend.md) covers local quote navigation and approval. [Volume 03](Volume_03_Backend.md) describes reference lookup boundaries. [Volume 05](Volume_05_AI_Pipeline.md) explains evidence IDs and what a citation can establish. [Guide](../docs/part14-4.md)

@@ -1,0 +1,97 @@
+.workspace .shelf[data-mode=projects] .canvas {width:min(94%,1210px);margin:24px auto calc(64px + var(--foot,0px))}
+.projectHub,.projectModal {color:var(--text);font:14px/1.45 system-ui,sans-serif;min-width:0;overflow-wrap:anywhere}
+.projectHub :is(h1,h2,h3,p),.projectModal :is(h2,p){margin:0;letter-spacing:normal}
+.projectHub .pjHeading,.pjTools,.pjTabs,.pjRow,.pjOpen,.pjFilters,.pjBranch,.pjBranch button,.pjPlace,.pjAsk,.pjChildren,.pjChildren button,.pmMenu button,.pjNotice {display:flex;align-items:center;gap:10px}
+.projectHub .pjHeading {margin-bottom:20px}
+.pjHeading h1 {font-size:30px;font-weight:670;letter-spacing:-.055em;margin-right:auto}
+.projectHub .outline,.projectHub .primary {padding:9px 13px;min-height:39px;font-size:13px;gap:6px;border-radius:12px}
+.projectHub svg {flex:none}
+.pjGrid {display:grid;grid-template-columns:clamp(222px,22vw,282px) minmax(0,1fr);background:var(--bg);border:1px solid var(--line);border-radius:20px;min-height:68vh;overflow:hidden}
+.pjTree {background:var(--rail);border-right:1px solid var(--line);padding:20px 12px;min-width:0}
+.pjTree h3 {font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:.14em;margin:0 10px 14px}
+.pjBranch,.pjPlace {border-radius:10px;color:var(--text);margin-block:4px;gap:1px;min-height:40px}
+.pjBranch button {min-width:0;min-height:40px;text-align:left}
+.pjBranch span,.pjOpen span {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pjBranch .pjFolder {flex:1;padding-right:6px}
+.pjBranch i,.pjBranch button[aria-expanded] {width:23px;flex:none;justify-content:center}
+.pjBranch button[aria-expanded=true] svg {transform:rotate(90deg)}
+.pjBranch button[aria-expanded] svg {width:14px;color:var(--dim)}
+.pjBranch .pjFolder svg {color:var(--soft);fill:var(--tint);width:18px}
+.pjPlace {display:flex;width:100%;gap:11px;padding:0 12px}
+.pjPlace:first-of-type {margin-top:24px}
+.pjPlace small {margin-left:auto}
+.pjBranch:hover,.pjPlace:hover,.pjRow:hover,.pmMenu button:hover,.pjHits button:hover {background:var(--tint)}
+.pjBranch[data-active=true],.pjPlace[aria-pressed=true]{background:var(--selected);color:var(--soft);font-weight:620}
+.pjMain {min-width:0;padding:clamp(15px,2vw,30px)}
+.pjPath {font-size:13px;color:var(--dim);margin-bottom:14px}
+.pjPath button {padding:2px;max-width:100%}
+.pjPath button:hover,.pjPath span:last-child button {color:var(--soft)}
+.pjCover {position:relative;isolation:isolate;background:radial-gradient(ellipse at 80% 140%,#755ce2,transparent 63%),linear-gradient(105deg,#181e57,#3444ae 70%,#344494);border-radius:17px;color:#f6f8ff;padding:23px 30% 23px 24px;overflow:hidden}
+.pjCover svg {position:absolute;right:0;top:0;height:100%;max-width:58%;z-index:-1}
+.pjCover small {text-transform:uppercase;letter-spacing:.15em;color:#c5ceff;font-size:10px;font-weight:670}
+.pjCover h2 {font-size:clamp(24px,2.5vw,35px);letter-spacing:-.045em;line-height:1.18;margin:5px 0 10px;color:white}
+.pjCover span {font-size:13px;color:#e2e5ff}
+.pjTools,.pjTabs,.pjFilters,.pjChildren {flex-wrap:wrap}
+.pjTools {margin:15px 0;gap:7px}
+.pjTools label {display:flex;align-items:center;gap:7px;margin-right:auto;font-size:13px}
+.projectHub input[type=checkbox],.projectModal input[type=checkbox] {width:17px;height:17px;flex:none;accent-color:var(--action);margin:0;cursor:pointer}
+.pjChildren {gap:7px;margin-bottom:14px}
+.pjChildren button {background:var(--tint);color:var(--soft);border-radius:11px;padding:10px;font-weight:570;font-size:13px;text-align:left;max-width:100%}
+.pjChildren button svg {width:17px}
+.pjChildren button svg:last-child {width:13px}
+.pjAsk {border:1px solid var(--edge);border-radius:15px;padding:5px 6px 5px 14px;color:var(--soft);gap:6px;background:var(--rail)}
+.pjAsk:focus-within {border-color:var(--soft)}
+.projectHub .pjAsk input {flex:1;min-width:0;border:0;outline:0;background:none;padding:6px;font-size:14px;color:var(--ink);box-shadow:none}
+.pjAsk button {min-height:38px;min-width:36px}
+.pjAsk button:disabled {opacity:.55}
+.pjHint {display:block;font-size:12px;color:var(--dim);margin:7px 0 18px}
+.pjHits button:not(.outline) {display:grid;gap:5px;text-align:left;padding:10px;width:100%}
+.pjTabs {gap:12px;margin:19px 0 14px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.pjTabs button:not(.outline) {color:var(--dim);padding:9px 1px;font-weight:600}
+.pjTabs button[aria-pressed=true]{color:var(--soft);box-shadow:0 2px var(--soft)}
+.pjTabs small {font-weight:500}
+.pjTabs .outline,.pjRow>.outline {margin-left:auto}
+.pjFilters {gap:6px;margin:0 0 12px}
+.pjFilters :is(input,select),.pjGrid select,.projectModal :is(input:not([type=checkbox]),select) {background:var(--bg);border:1px solid var(--edge);padding:9px 10px;min-width:0;font-size:13px;border-radius:10px;color:var(--ink);min-height:40px}
+.pjFilters input[type=search] {flex:1 1 140px}
+.pjFilters :is(select,input[type=date]) {width:auto;max-width:100%}
+.pjRow {border-bottom:1px solid var(--line);padding:9px 4px;min-height:62px}
+.pjOpen {min-width:0;text-align:left;flex:1;min-height:44px;font-weight:550;color:var(--ink)}
+.pjOpen svg {color:var(--soft)}
+.pjOpen small,.pmPick small {display:block;color:var(--dim);font-size:12px;font-weight:430;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.pjNotice {margin-bottom:12px;border-radius:12px;padding:10px 15px;background:var(--tint);color:var(--soft)}
+.pjNotice button {font-weight:650}
+.projectHub p,.projectModal p {color:var(--dim);margin:13px 0}
+.projectHub [role=alert],.projectModal [role=alert] {color:var(--danger)}
+dialog.projectModal {width:min(465px,92vw);padding:22px;max-height:88dvh;background:var(--bg);overflow:auto}
+.projectModal .dialogHead {justify-content:space-between;margin-bottom:14px}
+.projectModal h2 {font-size:21px;font-weight:640;letter-spacing:-.035em}
+.projectModal label {display:block;margin:12px 0}
+.projectModal :is(select,input:not([type=checkbox])) {display:block;width:100%;margin:7px 0;font-size:16px}
+.projectModal .savebar {justify-content:flex-end;gap:10px;margin-top:17px;flex-wrap:wrap}
+.pmMenu button {width:100%;padding:12px;text-align:left;border-radius:10px}
+.pmMenu button:last-child {color:var(--danger)}
+.pmPick {max-height:40vh;overflow:auto}
+.pmPick label {display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;padding:10px 5px;border-bottom:1px solid var(--line)}
+@media(max-width:1100px){
+ .pjGrid {grid-template-columns:211px minmax(0,1fr)}
+}
+@media(max-width:820px){
+ .pjGrid {display:block;border:0;overflow:visible;background:transparent}
+ .pjMain {padding:0}
+ .projectHub .pjHeading {gap:5px;margin-bottom:14px}
+ .pjHeading h1 {font-size:25px}
+ .pjTools label {width:100%;margin:3px 0 7px}
+ .pjCover {padding:16px 26% 17px 15px}
+ .pjCover svg {right:-4%}
+ .pjCover span {font-size:12px}
+ .pjFilters input[type=search] {flex-basis:100%}
+ .pjFilters :is(input,select),.projectHub .pjAsk input {font-size:16px}
+ .pjFilters select {flex:1}
+ .pjTabs {gap:9px}
+ .projectHub .outline,.projectHub .primary {padding:8px 10px;min-height:42px}
+ .projectHub .pjAsk input {font-size:16px}
+ .pjAsk {padding-left:6px}
+ .pjAsk>svg {display:none}
+ .pjAsk .primary svg {display:none}
+}

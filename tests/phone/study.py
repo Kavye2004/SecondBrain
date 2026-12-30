@@ -13,7 +13,9 @@ with sync_playwright() as pw:
    p.on('request',lambda r:errors.append(r.url[:60]) if r.url.startswith('http') else None)
    p.goto(Path(sys.argv[1]).resolve().as_uri()+'#/library')
    def btn(label):return p.get_by_role('button',name=label,exact=True)
-   if w==390:p.locator('.tree .file').first.tap()
+   if w==390:
+    btn('Browse files').tap()
+    p.locator('.tree .file').first.tap()
    btn('Study this source').click()
    btn('Passages').click()
    expect(p.locator('.studyIntro')).to_be_visible()

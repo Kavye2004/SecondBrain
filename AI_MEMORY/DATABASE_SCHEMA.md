@@ -1,3 +1,7 @@
+## Part 15 · Projects and subprojects
+
+0020_projects.sql adds public.project with parent hierarchy, owner and trash flag. Composite keys enforce same-owner parents and file/chat assignments. Existing item.project_id is validated. chat_session.project_id is nullable. project_board_v1 handles editing, project_active_v1 and project_files_v1 define scope, project_rank_v1 ranks and project_finish_v1 persists a validated turn. Access is via server roles only. Data stays intact on code rollback. [Guide](../docs/part15.md)
+
 ## Part 14.2 · Selected-source chat
 
 No change after 0019. Existing chat_turn.result JSONB stores the source selection for each scoped answer. chat_session.scope remains unchanged. The project-tree prototype has no database writes. The planned project and parent links require a separate reviewed migration. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

@@ -1,5 +1,5 @@
 import {chapterPage} from '../../shared/src/chapters.mjs';
-import {Projects} from './projects';
+import {startProjects,inProject,sampleProject,previewBoard} from './projects';
 import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import {AccountScene} from '../../frontend/app/signature';
 import {useState,Suspense} from 'react';
@@ -14,11 +14,11 @@ const notes=[
  ["text","The spacing effect","memory,learning","Review after one day, then three days, then a week. Keep the intervals flexible."],
  ["text","Designing a quiet study space","focus,habits","Put the phone away, clear the desk and keep a notebook within reach."],
  ["pdf","Cognitive science handbook","psychology,memory","Chapter 3 · Working memory is the mental workspace we use for a task."],
- ["pdf","Research methods","science,research","Use a control group and record the sampling method."],
+ ["pdf","Algorithm design handbook","computer science","An algorithm is a finite sequence of steps for solving a problem."],
  ["pdf","Data structures · Unit 4","computer science","A tree is a connected graph with no cycles."],
  ["video","Lecture 07 · Attention","learning,focus","Transcript sample · Let’s begin with selective attention and how it shapes what we remember."],
  ["video","Lecture 07 · Attention","learning,focus",""],
- ["article","Sleep and consolidation","memory,sleep","Class reading · A regular sleep schedule supports memory consolidation."],
+ ["article","Dijkstra’s algorithm","graphs,study","Use a priority queue to expand the nearest unsettled vertex."],
  ["image","Neuron sketch","psychology,science","OCR sample · Dendrite, cell body, axon and synapse."],
  ["audio","Study group recording","revision,learning","Audio transcript · Compare active recall with rereading in the next session."],
  ["article","Better questions","revision","What makes a question useful for self-testing?"],
@@ -56,6 +56,7 @@ Check the explanations against the source. Turn each missing point into a questi
 Reading · The Critical Importance of Retrieval for Learning (2008). DOI 10.1126/science.1152408`],
 ];
 const uid=i=>'12345678-1234-4234-8234-'+String(i).padStart(12,'0');
+startProjects(uid);
 let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title,original:title,status:i===8?'failed':'ready',
  text,summary:summary||null,tags:tags.split(','),date:'2026-12-'+String(27-i).padStart(2,'0'),cues:[],customTitle:null}));
 let sessions=['Memory and recall','Exam revision plan','Research methods','Research methods','How does sleep help?','Study techniques','Attention and focus','Graphs and trees','Spacing out practice','Psychology glossary','A week of revision','Review my lecture','Sorting examples','Where do I start?','Compare the readings','Learning habits'].map((title,i)=>({id:uid(i+101),title,original:title,pinned:i===0,created_at:'2026-12-'+String(27-i).padStart(2,'0')+'T09:15:00Z'}));
@@ -65,6 +66,7 @@ let refresh;
 const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
 window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
 window.fetch=async(path,options)=>{
+ if(path==="/project-data")return previewBoard(JSON.parse(options.body),items,sessions);
  if(path==='/references'){
   const {mode,value,consent}=JSON.parse(options.body);
   const row={doi:"10.1126/science.1152408",title:"The Critical Importance of Retrieval for Learning",
@@ -110,7 +112,7 @@ const rename=async(id,v)=>{items=items.map(x=>x.id===id?{...x,title:v||x.origina
 function turn(x,question){
  return {question,result:{status:'answered',answer:'Sample excerpt · '+x.text.slice(0,148),citations:[{label:1,item_id:x.id,title:x.title,source_type:x.type,excerpt:x.text.slice(0,240)}]}};
 }
-async function chat({kind,id,title,query,pinned,question,selection}){
+async function chat({kind,id,title,query,pinned,question,selection,project}){
  let s=sessions.find(v=>v.id===id);
  if(kind==='list')return {sessions:sessions.filter(x=>[x.title,...(x.turns??[]).flatMap(t=>[t.question,t.result.answer])].join(' ').toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
  if(kind==='graph')return {graph:sessions.map((x,i)=>({...x,links:items.slice(i,i+3).map(y=>({item_id:y.id,turns:1}))}))};
@@ -118,12 +120,15 @@ async function chat({kind,id,title,query,pinned,question,selection}){
  if(kind==='delete'){sessions=sessions.filter(x=>x.id!==id);return {deleted:id}}
  if(kind==='pin'){s.pinned=pinned;return {pinned}}
  if(kind==='rename'){s.title=title||s.original;return {renamed:s.title}}
- if(kind==='open')return s?{turns:s.turns??(items.length?[turn(items[0],s.original)]:[]),customTitle:s.title,isPinned:s.pinned}:{error:'Chat unavailable'};
+ if(kind==='open')return s?{turns:s.turns?.slice()??(items.length?[turn(items[0],s.original)]:[]),customTitle:s.title,isPinned:s.pinned}:{error:'Chat unavailable'};
  if(!items.length)return {error:'Save a sample note first.'};
+ const eligible=project?inProject(project,items):[];
+ if(project&&!eligible.length)return {error:"No ready files in this project."};
  if(!s){s={id:uid(Date.now()%1e12),title:question.slice(0,56),original:question.slice(0,56),turns:[],created_at:new Date().toISOString()};sessions.unshift(s)}
  const chosen=selection?.ids.map(key=>items.find(x=>x.id===key&&x.status==="ready"));
  if(chosen?.some(x=>!x))return {error:"A selected item is unavailable."};
- const t=turn(chosen?.[0]??items[0],question);
+ const t=turn(chosen?.[0]??eligible[0]??items[0],question);
+ if(project)sampleProject(project,s,t,items);
  if(chosen){
    t.result.selection=selection;
    t.result.citations=chosen.map((x,i)=>({...turn(x,question).result.citations[0],label:i+1}));
@@ -145,7 +150,7 @@ function App(){
  const path=usePathname();
  const [,set]=useState(0);
  refresh=()=>set(i=>i+1);
- if(path==='/projects')return <Projects items={items}/>;
+
  if(path==='/login')return <AccountScene preview><div className="login">
   <h1>Welcome back</h1><p>Explore a study library with sample notes, files and conversations.</p>
   <div className="identity" style={{marginBlock:'26px'}}><span className="avatar">MS</span><div><strong>Mira Sen</strong><small>Sample account · {items.length} sources</small></div></div>
@@ -163,8 +168,8 @@ function App(){
   <footer className="demoFlag">Sample <button onClick={()=>location.hash='/projects'}>Projects · 15</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-// Only the offline preview starts inside the lesson. Explicit demo routes remain available.
-if(!location.hash){
+if(!location.hash)location.hash="/projects";
+if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{
    const tab=[...document.querySelectorAll(".studySwitch button")].find(el=>el.textContent==="References");
