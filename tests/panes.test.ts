@@ -21,3 +21,12 @@ test("tablet and mobile layouts drop inactive widths without erasing desktop cho
   assert.equal(columns(1280,true,p).rail,68);
   assert.equal(columns(1600,false,p).reader,652);
 });
+
+test("closing Connections returns space to the reader and preserves chosen widths",()=>{
+  const prefs={rail:215,files:320,links:333};
+  const before=columns(1512,false,prefs);
+  const hidden=columns(1512,false,prefs,1512,false);
+  assert.equal(hidden.links,0);
+  assert.equal(hidden.reader,before.reader+333);
+  assert.deepEqual(columns(1512,false,prefs),before);
+});

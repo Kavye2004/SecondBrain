@@ -28,7 +28,7 @@ export function priorQuestion(value:unknown,selection:Selection):string|undefine
 
 type Dependencies={
   ready?:typeof readyItems;embed?:typeof embedText;ranked?:typeof rank;
-  generate?:typeof generateAnswer;review?:typeof verifyAnswer;
+  generate?:typeof generateAnswer;review?:typeof verifyAnswer;trace?:(reason:string)=>void;
 };
 
 export async function askSelected(owner:string,question:string,settings:BehaviourSettings,
@@ -55,20 +55,21 @@ export async function askSelected(owner:string,question:string,settings:Behaviou
   const raw=await (deps.generate??generateAnswer)(question,sources,settings,previous,selection.mode);
   if(!raw||typeof raw!=="object")throw new InvalidChatResponse("Invalid scoped result.");
   const {answer,citations,status}=raw as Record<string,unknown>;
-  if(status==="insufficient_context")return missing;
+  function decline(reason:string){deps.trace?.(reason);return missing}
+  if(status==="insufficient_context")return decline("draft-abstained");
   if(status!=="answered"||typeof answer!=="string"||!answer.trim()||answer.length>4000||
     !Array.isArray(citations)||!citations.length||citations.length>ids.length||
     !citations.every(n=>Number.isInteger(n)&&n>=1&&n<=ids.length)){
     throw new InvalidChatResponse("Invalid scoped answer or citation.");
   }
   const drafts=sources.filter(source=>citations.includes(source.label));
-  if(selection.mode==="compare"&&drafts.length!==ids.length)return missing;
-  if(quantityMismatch(question,answer)||wrongProperty(question,answer,drafts.map(r=>r.passage)))return missing;
-  const labels=await (deps.review??verifyAnswer)(question,answer,drafts,previous);
-  if(labels.some(n=>!drafts.some(r=>r.label===n)))return missing;
+  if(selection.mode==="compare"&&drafts.length!==ids.length)return decline("draft-missing-sources");
+  if(quantityMismatch(question,answer)||wrongProperty(question,answer,drafts.map(r=>r.passage)))return decline("answer-property-mismatch");
+  const labels=await (deps.review??verifyAnswer)(question,answer,drafts,previous,deps.trace,selection.mode==="compare");
+  if(labels.some(n=>!drafts.some(r=>r.label===n)))return decline("review-invalid-label");
   const checked=rows.flatMap((row,i)=>labels.includes(i+1)?[{
     label:i+1,item_id:row.id,title:row.title,source_type:row.source_type,excerpt:row.passage,
   }]:[]);
-  if(!allowedCitations(selection,checked.map(r=>r.item_id)))return missing;
+  if(!allowedCitations(selection,checked.map(r=>r.item_id)))return decline("review-incomplete-coverage");
   return {status:"answered" as const,answer:answer.trim(),citations:checked,selection};
 }

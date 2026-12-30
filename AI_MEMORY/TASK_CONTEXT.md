@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+Acceptance includes fresh Chat entry, drafts per session, search and pinned actions, nested dialog dismissal, phone landscape, and restoring the width of Connections. Test the two-source sample with the actual local models. The roadmap continues with 14.3 and nested projects in Part 15. [Guide](../docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 Verify the real database ranking and local model on the Mac, then proceed with 14.3 chapter notes and 14.4 opt-in reference checks. Part 15 must allow nested subprojects and direct or recursive browsing. Keep earlier backlog items. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

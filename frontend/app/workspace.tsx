@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 
 import { ProfileEditor } from "./profile-editor";
 import { forgetWorkspace, useTabField } from "./tab-state";
@@ -50,8 +51,8 @@ export function AccountMenu({ profile, signOutAction }: {
       <span className="accountLabel">{profile?.email ?? "Account"}</span>
       <span className="caret" aria-hidden="true" />
     </button>
-    <dialog id="accountPanel" aria-label="Account" ref={panel} onClose={()=>setExpanded(false)}
-      onClick={e=>{if(e.target===e.currentTarget)panel.current?.close();}}>
+    <Panel id="accountPanel" aria-label="Account" ref={panel} onClose={()=>setExpanded(false)}>
+      <button className="icon panelX" aria-label="Close account" onClick={()=>panel.current?.close()}><Icon name="close"/></button>
       {profile ? <>
         <div className="identity">
           <Avatar profile={profile} />
@@ -72,8 +73,8 @@ export function AccountMenu({ profile, signOutAction }: {
       <Link className="settingsLink" href="/settings" prefetch={false}
         onClick={() => panel.current?.close()}>Settings</Link>
       <form action={signOutAction} onSubmit={forgetWorkspace}><button type="submit">Sign out</button></form>
-      <button onClick={()=>panel.current?.close()}>Close</button>
-    </dialog>
+
+    </Panel>
   </div>;
 }
 
@@ -180,7 +181,8 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const [removed,hide]=useState<string[]>([]);
   const items=removed.length?catalog.filter(row=>!removed.includes(row.id)):catalog;
   const [collapsed,collapse]=useTabField(scope,"rail","no");
-  const [historyWanted,wantHistory]=useState(false);
+  const [recentSlot,setRecentSlot]=useState<HTMLDivElement|null>(null);
+  const [links,setLinks]=useTabField(scope,"connections","show");
   const [art,setArt]=useTabField(scope,"readerArt","thread");
   const [drawer,showDrawer]=useState(false);
   useEffect(()=>{
@@ -188,10 +190,19 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     const trigger=document.querySelector<HTMLButtonElement>(".navToggle");
     document.querySelector<HTMLElement>(".rail a")?.focus();
     const close=(event:KeyboardEvent)=>{
-      if(event.key==="Escape"){showDrawer(false);trigger?.focus();}
+      if(event.key==="Escape"&&!document.querySelector("dialog[open]")){showDrawer(false);trigger?.focus();}
     };
     window.addEventListener("keydown",close);
     return ()=>window.removeEventListener("keydown",close);
+  },[drawer]);
+  useEffect(()=>{
+    if(!drawer)return;
+    const outside=(e:PointerEvent)=>{
+      if(!(e.target instanceof Element)||e.target.closest(".rail,.navToggle,dialog,.scrim")||document.querySelector("dialog[open]"))return;
+      showDrawer(false);
+    };
+    document.addEventListener("pointerdown",outside,true);
+    return ()=>document.removeEventListener("pointerdown",outside,true);
   },[drawer]);
   const pathname = usePathname();
   const {view: mode, id} = route(pathname);
@@ -321,7 +332,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     <fieldset><legend>Reader cover</legend>
       {["thread","mountains","plain"].map((v,i)=><button key={v} onClick={()=>setArt(v)} aria-pressed={art===v}>{["Threads","Alpine","Plain"][i]}</button>)}
     </fieldset></>;
-  return <PaneFrame collapsed={collapsed==="yes"}><section className="shelf" data-size={size} data-collapsed={collapsed} data-drawer={drawer} data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
+  return <PaneFrame links={links!=="hide"} toggleLinks={()=>setLinks(links==="hide"?"show":"hide")} collapsed={collapsed==="yes"}><section className="shelf" data-size={size} data-collapsed={collapsed} data-drawer={drawer} data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
     <button className="icon navToggle" aria-label="Toggle navigation" aria-controls="navigation"
       onClick={()=>window.matchMedia("(max-width: 960px)").matches?showDrawer(!drawer):collapse(collapsed==="yes"?"no":"yes")}>
       <Icon name="menu"/>
@@ -329,21 +340,16 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     {drawer&&<button aria-label="Close navigation" className="scrim" onClick={()=>showDrawer(false)}/>}
     <aside className="rail" id="navigation">
       <h3>Workspace</h3>
+      {drawer&&<button className="icon drawerX" aria-label="Close menu" onClick={()=>showDrawer(false)}><Icon name="close"/></button>}
       <nav aria-label="Workspace">
         {Object.entries(views).map(([key, label]) =>
           <Link key={key} title={label} aria-label={label} prefetch={false}
-            href={key === "chat" ? detail("chat", currentChat) : paths[key as View]}
+            href={paths[key as View]}
             aria-current={mode === key ? "page" : undefined} onClick={() => {showDrawer(false);setMessage("");if(key==="filter")clearFilters();}}>
             <Icon name={key}/><span>{label}</span>
           </Link>)}
       </nav>
-      <button className="historyShortcut" title="Saved chats" aria-label="Open saved chats" onClick={()=>{
-        showDrawer(false);
-        wantHistory(true);
-        setMessage("");
-        if(mode!=="chat"||invalidChat)router.push(detail("chat",currentChat));
-      }}><Icon name="history"/><span>Saved chats</span></button>
-      <h3>File types</h3>
+      <h3>Files stored <small>{items.length}</small></h3>
       {(["text","article","pdf","image","audio","video"] as const).map((kind,i)=>
         <button key={kind} title={typeLabel(kind)} data-type={kind} aria-label={"Browse "+kind}
           aria-pressed={mode==="filter"&&type===kind} onClick={()=>{
@@ -352,13 +358,14 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
           <Icon name={kind}/><span>{["Notes","Articles","PDFs","Images","Audio","Videos"][i]}</span>
           <small>{items.filter(item=>item.type===kind).length}</small>
         </button>)}
+      <div className="recentSlot" ref={setRecentSlot}/>
       <Link href="/settings" title="Settings" aria-label="Settings" prefetch={false}
         aria-current={mode==="settings"?"page":undefined} onClick={()=>showDrawer(false)}><Icon name="settings"/><span>Settings</span></Link>
     </aside>
     <Divider pane="rail"/>
     <nav className="mobileRoutes" aria-label="Main pages">
       {Object.entries(views).map(([key,label])=><Link key={key} prefetch={false}
-        href={key==="chat"?detail("chat",currentChat):paths[key as View]}
+        href={paths[key as View]}
         aria-current={mode===key?"page":undefined} onClick={()=>{showDrawer(false);setMessage("");if(key==="filter")clearFilters()}}>
         <Icon name={key}/>{key==="search"?"Search":label}
       </Link>)}
@@ -373,15 +380,15 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         <Icon name="plus"/><span>New item</span>
       </button>
     </div>
-    <dialog className="readingTools" ref={typography} aria-label="Reading settings">
+    <Panel className="readingTools" ref={typography} aria-label="Reading settings">
       <div className="dialogHead"><h2>Reading settings</h2>
         <button className="icon" aria-label="Close" onClick={()=>typography.current?.close()}><Icon name="close"/></button>
       </div>
       <div className="preferences">{preferences}</div>
       <p className="readingSample">A good question can bring a whole idea back into focus.</p>
       <button className="primary" onClick={()=>typography.current?.close()}>Done</button>
-    </dialog>
-    <dialog ref={composer} aria-label="New item" onCancel={event => {
+    </Panel>
+    <Panel ref={composer} aria-label="New item" onCancel={event => {
       if (event.currentTarget.querySelector('[aria-busy="true"]')) event.preventDefault();
     }}>
       <div className="dialogHead"><h2><Icon name="plus"/>New item</h2>
@@ -395,12 +402,12 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         navigate("filter");
         setMessage(notice);
       }} />
-    </dialog>
+    </Panel>
     <div className="canvas">
       <div role="status" className="notice">{message}</div>
       <PageContent.Provider value={{
         search: <Heading title={views.search}/>,
-        chat: invalidChat ? <Unavailable href="/chat"/> : <Heading title={views.chat}/>,
+        chat: invalidChat ? <Unavailable href="/chat"/> : null,
         settings: <><Heading title="Settings"/>
           {profile?.fields && <ProfileEditor fields={profile.fields} scope={scope} />}
           {profile?.incomplete && <Link className="settingsLink" href="/complete-profile">Finish profile</Link>}
@@ -442,7 +449,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
             </span>
           </button>{actions(entry)}</div>)}
         </div>
-        <dialog ref={reader} aria-label="Saved item" onClose={() => setReading("")}>
+        <Panel ref={reader} aria-label="Saved item" onClose={() => setReading("")}>
           <div className="dialogHead"><h2>{item?.title || "Item unavailable"}</h2>{item && actions(item)}
             <button className="icon" aria-label="Close" onClick={() => reader.current?.close()}><Icon name="close"/></button>
           </div>
@@ -463,14 +470,14 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
               <summary>{item.type === "audio" || item.type === "video" ? "Read transcript" : "Read original text"}</summary>{item.text}
             </details> : item.text ? <div>{item.text}</div> : (item.status === "processing" ? "Processing. Refresh to check again." : "No extracted text available.")}
           </article>}</ReadSource>}
-        </dialog>
+        </Panel>
         </>}
         </>,
       }}>{outlet}</PageContent.Provider>
       <div hidden={mode !== "search"}><SemanticSearch scope={scope} visible={mode === "search"} search={search} items={items} /></div>
-      <div hidden={mode !== "chat" || invalidChat}>
+      <div className="chatPage" hidden={mode !== "chat" || invalidChat}>
         <ChatPanel key={currentChat} initialId={currentChat} remember={rememberChat}
-          historyWanted={historyWanted} onHistoryHandled={()=>wantHistory(false)} jump={canOpenChat} scope={scope} visible={mode === "chat" && !invalidChat} chat={chat} items={items} />
+          recentSlot={recentSlot} closeDrawer={()=>showDrawer(false)} jump={canOpenChat} scope={scope} visible={mode === "chat" && !invalidChat} chat={chat} items={items} />
       </div>
     </div>
   </section></PaneFrame>;

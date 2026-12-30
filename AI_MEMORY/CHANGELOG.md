@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+Moved session history into Recent, added conversation search from the toolbar and drawer, restored page scrolling and made the right pane independently collapsible. Added outside dismissal, close buttons and diagnostics for declined comparisons. [Guide](../docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 Added explicit source selection, tag filtering, multi-document questions, comparisons with complete citation coverage, saved turn scope, batch retention, scoped follow-ups, a local model smoke test and an offline nested project preview. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

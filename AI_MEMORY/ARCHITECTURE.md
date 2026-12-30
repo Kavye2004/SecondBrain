@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+The workspace mounts a sidebar slot. ChatPanel supplies Recent through a React portal, so list actions use the conversation state while history requests have their own pagination and cancellation guards. The browser document scrolls through messages. Panel distinguishes real backdrop clicks from inside gestures and dispatches a cancelable close request. [Guide](../docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 The chat handler dispatches scoped requests before whole-library helpers. Owner and ready status are checked before embedding. Migration 0013 filters p_owner and p_ids before ranking. The model sees one passage per selected source. Independent review validates quotes and comparison coverage. Part 15 will authorize subtrees server-side. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

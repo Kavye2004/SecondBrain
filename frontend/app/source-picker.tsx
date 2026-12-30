@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 import {useRef,useState} from "react";
 import {sourceLimit,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import {Icon} from "./art";
@@ -44,7 +45,7 @@ export function SourcePicker({items,current,busy,choose}:{
       {current&&<button type="button" disabled={busy} onClick={()=>choose()}>Use all</button>}
     </div>
     {unavailable&&<p role="alert">A chosen source is unavailable. Change your selection before asking.</p>}
-    <dialog ref={ref} aria-label="Choose sources" className="pickSources" onClose={()=>setOpen(false)}>
+    <Panel ref={ref} aria-label="Choose sources" className="pickSources" onClose={()=>setOpen(false)}>
       <div className="dialogHead"><h2>Choose sources</h2>
         <button type="button" className="icon" aria-label="Close source picker" onClick={()=>ref.current?.close()}><Icon name="close"/></button>
       </div>
@@ -82,6 +83,6 @@ export function SourcePicker({items,current,busy,choose}:{
           <button type="button" className="primary" disabled={invalid||busy} onClick={()=>finish({ids,mode})}>Use selected sources</button>
         </div>
       </>}
-    </dialog>
+    </Panel>
   </div>;
 }

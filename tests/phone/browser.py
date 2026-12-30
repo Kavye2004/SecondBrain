@@ -24,6 +24,9 @@ with sync_playwright() as pw:
   def nav(n):
    if not p.locator('.rail').is_visible():btn('Toggle navigation').click()
    p.locator('.rail a[aria-label="'+n+'"]').click()
+  def recent():
+   if not p.locator('.rail').is_visible():btn('Toggle navigation').click()
+   expect(dot('.chatRow').first).to_be_visible()
   def menu():
    for loc in [dot('.tree').first,dot('.tree').last]:
     loc.click();check();p.keyboard.press('Escape');expect(sheet()).to_have_count(0)
@@ -53,7 +56,7 @@ with sync_playwright() as pw:
    p.locator('.prompts button').first.click()
    expect(p.locator('.chatBox textarea')).to_have_value('What are the key ideas about memory?')
    btn('Clear draft').click()
-   btn('Saved chats').click()
+   recent()
    expect(dot('.chatRow')).to_have_count(33)
    for loc in [dot('.chatRow').first,dot('.chatRow').last]:
     loc.click();check();p.keyboard.press('Escape')
@@ -69,7 +72,7 @@ with sync_playwright() as pw:
    expect(dot('.tree')).to_have_count(32)
    p.locator('input[aria-label="Filter your library"]').fill('late passage')
    expect(dot('.tree')).to_have_count(31)
-   nav('Chat');btn('Saved chats').click();dot('.chatRow').nth(1).click();action('Pin chat')
+   nav('Chat');recent();dot('.chatRow').nth(1).click();action('Pin chat')
    expect(p.locator('.chatRow').first.locator('svg[aria-label=Pinned]')).to_have_count(1)
    dot('.chatRow').first.click();action('Rename');sheet().locator('input').fill('Semester 1');action('Save')
    expect(p.locator('.openChat').first).to_contain_text('Semester 1')
@@ -80,10 +83,12 @@ with sync_playwright() as pw:
    dot('.currentActions').click();expect(sheet().get_by_text('Delete',exact=True)).to_be_disabled();p.keyboard.press('Escape')
    nav('Library');p.locator('.tree .rowDots').first.click();action('Delete');action('Delete item')
    expect(dot('.tree')).to_have_count(31)
-   nav('Chat');expect(p.locator('.chatBox textarea')).to_have_value('keep draft')
+   nav('Chat');expect(p.locator('.chatBox textarea')).to_have_value('')
+   recent();p.locator('.openChat').filter(has_text='Semester 1').first.click()
+   expect(p.locator('.chatBox textarea')).to_have_value('keep draft')
    p.locator('.chatBox textarea').fill('');dot('.currentActions').click();action('Delete');action('Delete chat')
    expect(p).to_have_url(base+'/chat')
-   btn('Saved chats').click();expect(dot('.chatRow')).to_have_count(32)
+   recent();expect(dot('.chatRow')).to_have_count(32)
   def login():
    p.add_init_script("for (let key of ['sessionStorage','localStorage']) Object.defineProperty(window,key,{get(){throw Error('storage denied')}})")
    p.goto(base+'/library/00000000-0000-4000-8000-000000000001')
@@ -91,7 +96,7 @@ with sync_playwright() as pw:
    p.locator('#email').fill('reader@example.invalid');p.locator('#password').fill('sample password')
    btn('Sign in').click()
    expect(p.locator('.sourceText')).to_contain_text('Working memory',timeout=9000)
-   if p.locator('.sbArrival[open]').count():p.locator('.sbArrival button').click()
+   if p.locator('.sbArrival[open]').count():p.locator('.sbArrival button.primary').click()
    p.reload();expect(p.locator('.sourceText')).to_be_visible()
    p.locator('.accountTrigger').click();btn('Sign out').click();expect(p.locator('#email')).to_be_visible()
   for scenario,w,h in [(login,390,844),(changes,390,844),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:

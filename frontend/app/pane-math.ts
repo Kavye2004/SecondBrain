@@ -12,8 +12,8 @@ export function parseSizes(raw:string):Sizes {
   } catch { /* Fall back to the automatic layout. */ }
   return sizes;
 }
-export function columns(width:number,collapsed:boolean,prefs:Sizes,viewport=width) {
-  const nav=viewport>960,desktop=viewport>=1120,split=viewport>760;
+export function columns(width:number,collapsed:boolean,prefs:Sizes,viewport=width,showLinks=true) {
+  const nav=viewport>960,desktop=showLinks&&viewport>=1120,split=viewport>760;
   const min={rail:nav?(collapsed?68:187):0,files:split?260:0,links:desktop?228:0};
   const room=width-(split?346:0);
   const rail=nav?collapsed?68:clamp(prefs.rail??width*.151,187,Math.min(326,room-min.files-min.links)):0;

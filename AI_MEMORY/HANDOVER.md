@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+Apply the cumulative patch on develop. It recognizes 13.2E, 14.1 and 14.2 files including an uncommitted installation. Never reset local edits. Repeat the Ollama model check and keep the first rejection code for diagnosis. Physical phone and real account checks remain local. [Guide](../docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 Use the integrated 14.2 installer on 13.2E or 14.1. Confirm the complete selection reaches the ranking RPC. Recheck live account isolation, model behavior and stale sources before publishing. The preview is synthetic. Part 15 includes subprojects inside projects. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

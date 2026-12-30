@@ -1,5 +1,8 @@
 "use client";
 
+import {createPortal} from "react-dom";
+import {RecentChats} from "./recent-chats";
+import {Signature} from "./signature";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { detail } from "./routes";
@@ -14,12 +17,12 @@ import { chatTitle } from "./chat-title";
 import { useTabField } from "./tab-state";
 import { useImperativeHandle, type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { chat as sendChat, library } from "./session";
-import type { ChatRequest, Conversation, Turn } from "./chat-api";
+import type { ChatRequest, Turn } from "./chat-api";
 
 type Items = Extract<Awaited<ReturnType<typeof library>>, { state: "ready" }>["items"];
 
 type PanelProps = {
-  historyWanted:boolean; onHistoryHandled:()=>void;
+  recentSlot:HTMLDivElement|null; closeDrawer:()=>void;
   initialId: string;
   remember: (id:string) => void;
   jump: RefObject<(() => boolean) | null>;
@@ -29,7 +32,7 @@ type PanelProps = {
   items: Items;
 };
 
-export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, visible, jump, initialId, remember }: PanelProps) {
+export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, jump, initialId, remember }: PanelProps) {
   const router = useRouter();
   const [selected, setSelected] = useState(initialId);
   const id = selected || null;
@@ -37,15 +40,13 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
   const [loaded, setLoaded] = useState(!initialId);
   const restored = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [history, setHistory] = useState<Conversation[] | null>(null);
+  const [revision,refreshChats]=useState(0);
+  const search=useRef<HTMLDialogElement>(null);
   const [custom, setCustom] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
-  const [query, setQuery] = useState("");
-  const [applied, setApplied] = useState("");
   const title = chatTitle(turns[0]?.question, custom);
   const [more, setMore] = useState(false);
-  const [moreChats, setMoreChats] = useState(false);
   const [draft, setDraft] = useTabField(scope, initialId ? "draft:" + initialId : "draft");
   const [newTitle, setNewTitle] = useTabField(scope, "newChatTitle", "", 80);
   // Empty follows the latest saved turn. "all" is an explicit whole-library choice.
@@ -70,7 +71,8 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
 
   function showLatest() {
     requestAnimationFrame(() => {
-      if (log.current) log.current.scrollTop = log.current.scrollHeight;
+      const node=log.current;
+      if(node?.getClientRects().length)window.scrollTo({top:node.querySelector(".exchange")?document.documentElement.scrollHeight:0,behavior:"instant"});
     });
   }
 
@@ -111,6 +113,7 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
           if(!remaining)changeSelection("");
           showLatest();
         });
+        refreshChats(n=>n+1);
         if (failure?.id) {
           setSelected(failure.id);
           if (newTitle.trim()) {
@@ -125,33 +128,19 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
       const data = await chat(input, scope);
       if ("error" in data) {
         if (data.id) setSelected(data.id);
+        if(input.kind==="delete"||input.kind==="rename"&&!editing||input.kind==="pin")throw Error(data.error);
         setError(data.error);
       } else if ("deleted" in data || "pinned" in data || "renamed" in data) {
         if ("pinned" in data && input.kind==="pin" && input.id===id) setPinned(data.pinned);
         if ("deleted" in data && data.deleted === id) {
           changeSelection("");setSelected(""); setPinned(undefined); setTurns([]); setMore(false); setCustom(null); setLoaded(true); remember("");
-          if (initialId) router.replace("/chat");
+          if (initialId && visible) router.replace("/chat");
         }
         if ("renamed" in data && input.kind === "rename" && input.id === id) {
           setCustom(data.renamed);
           setEditing(false);
         }
-        if (history) {
-          if ("deleted" in data) setHistory(history.filter(row => row.id !== data.deleted));
-          const page = await chat({ kind:"list", query:applied, offset:0 }, scope).catch(() => null);
-          if (page && "sessions" in page) {
-            setHistory(page.sessions);
-            setMoreChats(page.sessions.length === 50);
-            document.querySelector(".chatList")?.scrollTo?.(0, 0);
-          } else setError("Change saved. Reopen saved chats to refresh.");
-        }
-      } else if ("sessions" in data && input.kind === "list") {
-        const rows = input.offset ? [...(history ?? []), ...data.sessions] : data.sessions;
-        setHistory(Array.from(new Map(rows.map(row => [row.id, row])).values()));
-        setApplied(input.query?.trim() ?? "");
-        setQuery(input.query?.trim() ?? "");
-        setEditing(false);
-        setMoreChats(data.sessions.length === 50);
+        refreshChats(n=>n+1);
       } else if ("turns" in data && input.kind === "open") {
         setLoaded(true);
         setSelected(input.id);
@@ -159,10 +148,10 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
         setCustom(data.customTitle ?? null);
         setTurns(input.offset ? [...turns, ...data.turns] : data.turns);
         setMore(data.turns.length === 50);
-        setHistory(null);
         showLatest();
       }
-    } catch {
+    } catch (error) {
+      if(input.kind==="delete"||input.kind==="rename"&&!editing||input.kind==="pin")throw error;
       setError("Connection interrupted. Check saved chats before retrying.");
     } finally {
       setBusy("");
@@ -179,35 +168,32 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
     restoreChat();
   }, [visible]);
   useEffect(() => {
-    if (visible && !history) showLatest();
-  }, [visible, history]);
-
-  const openHistory=useEffectEvent(()=>{
-    if(lock.current)return;
-    onHistoryHandled();
-    if(!history)void run({kind:"list",query:applied,offset:0});
-  });
-  useEffect(()=>{
-    if(!visible || !historyWanted || busy || editing)return;
-    const frame=requestAnimationFrame(()=>openHistory());
-    return ()=>cancelAnimationFrame(frame);
-  },[visible,historyWanted,busy,editing]);
+    if (visible) showLatest();
+  }, [visible]);
 
   return <section className="chatBox" aria-label="Library chat">
+    {recentSlot&&createPortal(<RecentChats chat={chat} scope={scope} current={visible?id:null}
+      revision={revision} search={search} draft={!!draft.trim()} busy={!!busy||editing} run={run}
+      open={row=>{
+        if(lock.current||editing)return;
+        search.current?.close();closeDrawer();
+        if(visible&&row.id===initialId){
+          if(!loaded)void run({kind:"open",id:row.id,offset:0});
+          else showLatest();
+        }else router.push(detail("chat",row.id));
+      }}/>,recentSlot)}
     <div className="chatNav">
-      <h2 dir="auto">{history ? "Saved chats" : id ? title : "Ask your library"}</h2>
+      <h2 dir="auto">{id ? title : "Chat"}</h2>
       <div>
-        {loaded && id && !history && !editing && <span className="currentActions">
+        {loaded && id && !editing && <span className="currentActions">
           <ChatActionsMenu key={id} current reset={!!custom} row={{id,title,pinned}} busy={!!busy}
             protectDraft={!!draft.trim()} run={run}/>
         </span>}
-        <button className="outline" disabled={!!busy || editing} aria-expanded={history !== null}
-          onClick={() => history ? setHistory(null) : void run({ kind: "list", query: applied, offset: 0 })}>
-          {history ? "Back" : "Saved chats"}
-        </button>
-        <button className="outline" disabled={!!busy || editing || (loaded && !!draft.trim())} onClick={() => {
+        <button type="button" className="icon" aria-label="Search conversations" title="Search chats"
+          onClick={()=>search.current?.showModal()}><Icon name="search"/></button>
+        <button className="outline" disabled={!!busy || editing || (!initialId && !!draft.trim())} onClick={() => {
           if (initialId) { router.push("/chat"); return; }
-          changeSelection("");setNewTitle(""); setCustom(null); setQuery(""); setApplied(""); setSelected(""); setPinned(undefined); setTurns([]); setDraft(""); setHistory(null); setMore(false); setError("");
+          changeSelection("");setNewTitle("");setCustom(null);setSelected("");setPinned(undefined);setTurns([]);setDraft("");setMore(false);setError("");
         }}><Icon name="plus"/>New chat</button>
       </div>
     </div>
@@ -226,52 +212,14 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
         <button className="primary" disabled={!!busy || !name.trim()}>Save title</button>
       </div>
     </form>}
-    {history && <section className="archive" aria-label="Saved conversations">
-      <form role="search" className="historyControls" onSubmit={event => {
-        event.preventDefault();
-        void run({ kind: "list", query: query.trim(), offset: 0 });
-      }}>
-        <input type="search" maxLength={120} aria-label="Search saved chats" value={query}
-          readOnly={!!busy} placeholder="Titles, questions or answers" onChange={event => setQuery(event.target.value)} />
-        <button className="outline" disabled={!!busy}>Search</button>
-      </form>
-      <div className="historyCount">
-        <span role="status">{history.length}{moreChats ? "+" : ""} {history.length === 1 && !moreChats ? "chat" : "chats"}
-          {applied ? " matching “" + applied + "”" : " · Pinned first"}</span>
-        {applied && <button disabled={!!busy} onClick={() => void run({ kind: "list", offset: 0 })}>Clear search</button>}
-      </div>
-      {draft.trim() && <p>Go back and clear or send your draft before switching chats.</p>}
-      {!history.length && <p>{applied ? "No matching chats. Try a shorter phrase." : "Ask a question to start your first chat."}</p>}
-      <div className="chatList">
-        {history.map(session => <div className="chatRow" key={session.id}>
-          <button className="openChat" disabled={!!busy || (loaded && !!draft.trim())}
-          aria-current={session.id === id ? "true" : undefined}
-          onClick={() => {
-            if (session.id === initialId && !loaded) void run({ kind: "open", id: session.id, offset: 0 });
-            else if (session.id === initialId) setHistory(null);
-            else router.push(detail("chat", session.id));
-          }}>
-          <span><strong dir="auto">{session.title}</strong>
-            <time dateTime={session.created_at}>{new Date(session.created_at).toLocaleString(undefined,
-              { dateStyle: "medium", timeStyle: "short" })}{session.id === id ? " · Current" : ""}</time>
-          </span>
-          {session.pinned && <svg aria-label="Pinned" role="img" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-            <path d="M14 3l7 7-2 2-2-1-5 5 1 3-1 1-8-8 1-1 3 1 5-5-1-2zM8 16l-5 5"/>
-          </svg>}
-        </button>
-        <ChatActionsMenu row={session} busy={!!busy} protectDraft={session.id === id && !!draft.trim()} run={run}/>
-        </div>)}
-      </div>
-      {moreChats && <button className="outline" disabled={!!busy}
-        onClick={() => void run({ kind: "list", query: applied, offset: history.length })}>Load older chats</button>}
-    </section>}
-    {!loaded && !history && !busy && initialId && <button className="outline"
+    {!loaded && !busy && initialId && <button className="outline"
       onClick={() => void run({kind:"open", id:initialId, offset:0})}>Retry conversation</button>}
-    <div hidden={!!history || !loaded}>
+    <div className="conversation" hidden={!loaded} data-empty={!turns.length}>
       <div className="chatLog" key={id} ref={log} role="log" aria-label="Conversation">
         {!turns.length && <div className="chatStart">
-          <Icon name="sparkle"/>
-          <p>{selection?.mode==="compare"?"What would you like to compare across the selected sources?":selection?"Ask about your selected sources. Answers include the supporting passages.":"Ask about your notes, links or files. Your account keeps the conversation and cited passages."}</p>
+          <div className="mindMark"><Signature/></div>
+          <h1>{selection?.mode==="compare"?"Compare your sources":"What’s on your mind?"}</h1>
+          <p>{selection?.mode==="compare"?"What would you like to compare across the selected sources?":selection?"Ask about your selected sources. Answers include the supporting passages.":"Ask a question across your library, or choose specific sources."}</p>
           {selection&&!busy&&!draft&&<div className="prompts"><button type="button"
             onClick={()=>setDraft(selection.mode==="compare"?"Compare the main ideas. Where do the selected sources agree or differ?":"What are the key ideas in the selected sources?")}>
             {selection.mode==="compare"?"Compare the main ideas":"Summarize key ideas"}<Icon name="arrow"/></button></div>}
@@ -307,19 +255,19 @@ export function ChatPanel({ historyWanted,onHistoryHandled,chat, items, scope, v
       </div>
       {more && id ? <button className="outline" disabled={!!busy}
         onClick={() => void run({ kind: "open", id, offset: turns.length })}>Load next messages</button> :
-        <form onSubmit={event => {
+        <form className="askBar" onSubmit={event => {
           event.preventDefault();
           if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(selection?{selection}:{}) });
         }}>
-          {!id && <input className="nameField" aria-label="New chat title" maxLength={80}
+          {!id && <details className="nameOption"><summary title="Name chat"><Icon name="edit"/>{newTitle||"Name chat"}</summary><input className="nameField" aria-label="New chat title" maxLength={80}
             placeholder="Name this chat (optional)" value={newTitle} readOnly={!!busy}
-            onChange={event => setNewTitle(event.target.value)} />}
+            onChange={event => setNewTitle(event.target.value)} /></details>}
           <SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
             changeSelection(next?JSON.stringify(next):"all");setError("");
           }}/>
           {damaged&&<p role="alert">Choose your sources again or <button type="button" onClick={()=>changeSelection("all")}>use the whole library</button>.</p>}
           <textarea rows={2} maxLength={1000} required readOnly={!!busy} aria-label="Ask your library"
-            placeholder={selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "What would you like to know?"}
+            placeholder={selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "Ask SecondBrain…"}
             value={draft} onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

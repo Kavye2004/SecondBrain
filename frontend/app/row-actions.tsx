@@ -3,6 +3,7 @@
 import {useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {Icon} from "./art";
+import {Panel} from "./panel";
 
 type Result = Promise<void|string|null>;
 type Props = {
@@ -59,7 +60,7 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
     if(mode!=="actions") {
       node.style.removeProperty("left");node.style.removeProperty("top");
       if(mode==="rename") node.querySelector("input")?.select();
-      else node.querySelector("button")?.focus();
+      else node.querySelector<HTMLButtonElement>("form button")?.focus();
       return;
     }
     function place(){
@@ -89,7 +90,7 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
     } catch {report("Change unconfirmed. Check your saved items before retrying.");}
     finally {lock.current=false;setPending(false);}
   }
-  return <dialog ref={modal} className="actionSheet" data-mode={mode} aria-modal="true"
+  return <Panel ref={modal} className="actionSheet" data-mode={mode} aria-modal="true"
     aria-label={mode+" "+resource} onCancel={e=>{e.preventDefault();if(!pending)dismiss();}}
     onKeyDown={e=>{
       e.stopPropagation();
@@ -101,11 +102,11 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
         }
       }
     }}
-    onClick={e=>{
-      if(e.target!==e.currentTarget||pending)return;
-      const r=e.currentTarget.getBoundingClientRect();
-      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
-    }}>
+    >
+    <div className="actionHeading">
+      <span>{mode==="actions"?description:""}</span>
+      <button type="button" aria-label="Close actions" className="icon" disabled={pending} onClick={dismiss}><Icon name="close"/></button>
+    </div>
     {mode==="actions"?<>
       {pin && <button disabled={pending} onClick={()=>run(pin.toggle)}><Icon name="pin"/>{pin.active?"Unpin chat":"Pin chat"}</button>}
       <button disabled={pending} onClick={()=>choose("rename")}><Icon name="edit"/>Rename</button>
@@ -134,5 +135,5 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
       </div>
     </form>}
     {error && <p role="alert">{error}</p>}
-  </dialog>;
+  </Panel>;
 }

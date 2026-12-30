@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+Volume 02 covers Chat navigation, dialogs and the right pane. Volume 05 covers the comparison test. Next is 14.3, then nested projects in Part 15. [Guide](../docs/part14-2-1.md)
+
 # Second Brain — The Complete Build Book
 
 > Table of Contents. Each volume should read like a chapter of a software engineering textbook: numbered sections, diagrams, summaries, and revision notes — not just a changelog. Link every chapter here as it's written; nothing gets added to a volume without a corresponding entry here.

@@ -8,6 +8,7 @@ import "./daybreak.css";
 import "./signature.css";
 import "./study.css";
 import "./source-picker.css";
+import "./conversation.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",

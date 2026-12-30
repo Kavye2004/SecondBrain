@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 import {useEffect,useState,useRef,useContext} from "react";
 import type {Guide,Passage,Explanation} from "@second-brain/shared/src/study.mjs";
 import {Scope} from "./source-content";
@@ -87,7 +88,7 @@ export default function StudyGuide({id,title,openSource,close}:{
     if(openSource(row))dialog.current?.close();
     else setChanged(true);
   }
-  return <dialog className="studyGuide" ref={dialog} aria-label="Study guide"
+  return <Panel className="studyGuide" ref={dialog} aria-label="Study guide"
     onClose={e=>{if(!e.currentTarget.open)close()}}>
     <header>
       <div><small>Study guide · One source</small><h2 dir="auto">{title}</h2></div>
@@ -131,5 +132,5 @@ export default function StudyGuide({id,title,openSource,close}:{
       <span>{guide.page+1} / {guide.pages}</span>
       <button disabled={guide.page>=guide.pages-1} onClick={()=>move(guide.page+1)}>Next →</button>
     </footer>}
-  </dialog>;
+  </Panel>;
 }

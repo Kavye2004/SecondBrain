@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+Chat opens a blank conversation. Recent in the sidebar lists pinned and saved threads. Search can find questions, answers or titles. Connections has an independent visibility toggle. [Guide](docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 [Install and verify the cumulative 14.2 update](docs/part14-2.md). [Nested projects roadmap and prototype](docs/part15-projects.md). Previous release commands below are historical.

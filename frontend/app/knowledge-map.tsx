@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 
 import { MapPanes } from "./panes";
 import { SourceDisclosure } from "./source-content";
@@ -115,7 +116,7 @@ export function KnowledgeMap({ chat, items, open, scope }: {
     <button className="outline" disabled={flat} title="Show only the selected node and its direct links" aria-pressed={focus||flat} onClick={()=>setFocus(!focus)}>Focus</button>
     <button className="icon" aria-label="Refresh map" title="Refresh map" disabled={busy} onClick={()=>load(0)}><Icon name="refresh"/></button>
     <button className="icon" aria-label={expanded?"Exit full screen":"Full screen"} title={expanded?"Exit full screen":"Full screen"}
-      onClick={()=>setExpanded(!expanded)}><Icon name={expanded?"shrink":"expand"}/></button>
+      onClick={()=>setExpanded(!expanded)}><Icon name={expanded?"close":"expand"}/></button>
   </div>;
   const content=<div className="atlas">
     <div className="brainHead">
@@ -196,8 +197,8 @@ export function KnowledgeMap({ chat, items, open, scope }: {
     </MapPanes>:!busy&&!error&&<p>Save a source or start a chat to build your map.</p>}
   </div>;
   return <section className="brain" aria-label="Brain map">
-    {expanded ? <dialog ref={dialog} className="mapDialog" aria-label="Expanded brain map"
-      onCancel={()=>setExpanded(false)}>{content}</dialog> : content}
+    {expanded ? <Panel ref={dialog} className="mapDialog" aria-label="Expanded brain map"
+      onCancel={()=>setExpanded(false)} onClose={e=>{if(!e.currentTarget.open)setExpanded(false)}}>{content}</Panel> : content}
   </section>;
 }
 
