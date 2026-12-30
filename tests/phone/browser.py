@@ -47,6 +47,23 @@ with sync_playwright() as pw:
    btn('Study this source').click()
    expect(p.locator('.chapterLesson')).to_contain_text('Local AI is disabled')
    expect(p.locator('.sourceNotes')).to_contain_text('Working memory')
+   sent=[]
+   def inspect(r):
+    if r.url.endswith('/references'):sent.append(r.post_data_json)
+   p.on('request',inspect)
+   btn('References').click()
+   p.get_by_label('Exact quote').fill('Working memory')
+   btn('Find').click()
+   expect(p.locator('.refHit mark')).to_have_text('Working memory')
+   p.get_by_label('Public DOI').fill('10.1126/science.1152408')
+   btn('Review').click()
+   btn('Cancel').click()
+   btn('Review').click()
+   assert not sent
+   btn('Send to Crossref').click()
+   expect(p.locator('.refRecord')).to_contain_text('DOI matched')
+   assert sent==[{'mode':'doi','value':'10.1126/science.1152408','consent':True}],sent
+   expect(p.locator('.refRecord a')).to_have_attribute('href','https://doi.org/10.1126/science.1152408')
    btn('Close study guide').click()
    btn('Reading settings').click()
    btn('Larger').click()

@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+Install from 14.3 on develop. No SQL or new credentials. The HTML demo is offline. The explicit reference-test command contacts Crossref for a public sample. Retain approval per query and the separation between source text, AI lessons and metadata. Keep publisher verification and full-text claim review separate. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 Install on the existing 14.2.1 develop checkout. Retest the earlier review-quote-mismatch with model-test and the chapter sample with study-test. Keep refusal checks enabled. No SQL. The sample HTML uses prepared answers. Review actual files and both local checks before wrap. [Guide](../docs/part14-3.md)

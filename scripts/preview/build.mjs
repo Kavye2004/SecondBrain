@@ -1,11 +1,16 @@
 // Build this offline fixture after the production frontend. Never import it from the app.
 import {build} from 'esbuild';
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const target=process.argv[2];
 if(!target) throw Error("Provide output.html");
-const folder='frontend/.next/static/chunks/';
-const css=readdirSync(folder).filter(x=>x.endsWith('.css')).map(f=>readFileSync(folder+f,'utf8')).join('\n');
+// Chunk names change on every build. Preserve the actual cascade of the Library route.
+const manifest=readFileSync('frontend/.next/server/app/(workspace)/library/page_client-reference-manifest.js','utf8');
+const json=manifest.match(/\]\s*=\s*(\{.*\})\s*;?\s*$/s)?.[1];
+if(!json)throw Error('Missing Library client manifest. Build the frontend first.');
+const styles=Object.entries(JSON.parse(json).entryCSSFiles).find(([entry])=>entry.endsWith('/frontend/app/layout'))?.[1];
+if(!styles?.length||styles.some(f=>!/^static\/chunks\/[\w.-]+\.css$/.test(f.path)))throw Error('Unexpected Next style manifest.');
+const css=styles.map(f=>readFileSync('frontend/.next/'+f.path,'utf8')).join('\n');
 if(!css.includes('.rowDots'))throw Error("Rebuild the frontend first");
 const result=await build({entryPoints:['scripts/preview/demo.jsx'],bundle:true,jsx:'automatic',write:false,minify:true,
  define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'fixture',setup(api){

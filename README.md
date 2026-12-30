@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+Open **Library → a ready source → Study this source → References**. Find exact quotes and DOI candidates on device. Review and approve a public DOI or title for an optional Crossref lookup. [Install, test and publish Part 14.4](docs/part14-4.md). Previous release instructions below are historical.
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 Open a ready Library file and choose **Study this source → Chapter notes**. Read linked excerpts, export a section or ask local Qwen for a lesson and recall question. The Passages view keeps text search. [Install, test and wrap Part 14.3](docs/part14-3.md). Earlier installation commands are historical.

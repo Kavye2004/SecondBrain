@@ -13,6 +13,8 @@ with sync_playwright() as pw:
    p.on('request',lambda r:errors.append(r.url[:60]) if r.url.startswith('http') else None)
    p.goto(Path(sys.argv[1]).resolve().as_uri())
    def btn(label):return p.get_by_role('button',name=label,exact=True)
+   expect(btn('References')).to_have_attribute('aria-pressed','true')
+   btn('Chapter notes').click()
    cover=p.locator('.chapterCover h3')
    expect(cover).to_have_text('Active recall')
    assert p.locator('.chapterBody').evaluate('el=>el.scrollWidth<=el.clientWidth+1')

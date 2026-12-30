@@ -1,0 +1,53 @@
+"""Test the self-contained Study preview with Python Playwright."""
+import os,sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+with sync_playwright() as pw:
+ for engine in (sys.argv[2:] or ['chromium','webkit']):
+  b=pw.chromium.launch(executable_path=os.getenv('SB_TEST_CHROME') or None) if engine=='chromium' else pw.webkit.launch()
+  for w in [390,1440]:
+   p=b.new_page(viewport={'width':w,'height':850},has_touch=True,reduced_motion='reduce')
+   p.set_default_timeout(12000)
+   errors=[]
+   p.on('pageerror',lambda e:errors.append(str(e)))
+   p.on('request',lambda r:errors.append(r.url[:60]) if r.url.startswith('http') else None)
+   p.goto(Path(sys.argv[1]).resolve().as_uri())
+   def btn(label):return p.get_by_role('button',name=label,exact=True)
+   expect(btn('References')).to_have_attribute('aria-pressed','true')
+   assert p.locator('.refBody,.studyGuide,.studySwitch').evaluate_all('els=>els.every(el=>el.scrollWidth<=el.clientWidth+1)')
+   expect(p.locator('.refHit mark')).to_have_text("10.1126/science.1152408")
+   btn('Review DOI').click()
+   expect(p.locator('.refConsent code')).to_have_text("10.1126/science.1152408")
+   btn("Cancel").click()
+   expect(p.locator('.refConsent')).to_have_count(0)
+   btn('Review DOI').click()
+   p.get_by_label('Public DOI').fill('https://example.com')
+   expect(btn("Review")).to_be_disabled()
+   expect(p.locator('.refConsent')).to_have_count(0)
+   btn('Review DOI').click()
+   btn('Show sample').click()
+   expect(p.locator('.refRecord')).to_contain_text('Karpicke')
+   expect(p.locator('.refRecord')).to_contain_text('DOI matched')
+   expect(p.locator('.refRecord a')).to_have_count(0)
+   btn('Title').click()
+   expect(p.locator('.refRecord')).to_have_count(0)
+   p.get_by_label('Publication title').fill('Retrieval for Learning')
+   btn('Review').click()
+   btn('Show sample').click()
+   expect(p.locator('.refRecord')).to_contain_text('Possible match')
+   p.get_by_label('Publication title').fill('an unrelated book')
+   btn('Review').click()
+   btn('Show sample').click()
+   expect(p.locator('.refOnline')).to_contain_text('No sample match')
+   p.get_by_label('Exact quote').fill('No such passage')
+   btn('Find').click()
+   expect(p.locator('.refLocal')).to_contain_text('No exact match')
+   p.get_by_label('Exact quote').fill('before checking your notes')
+   btn('Find').click()
+   expect(p.locator('.refHit mark')).to_have_text('before checking your notes')
+   p.locator('.refHit button').first.click()
+   expect(p.locator('.studyMark')).to_have_text('before checking your notes')
+   assert not errors,errors
+   print('PASS',engine,w,'quote, DOI, title, consent, offline preview')
+   p.close()
+  b.close()

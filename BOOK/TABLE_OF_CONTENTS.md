@@ -1,3 +1,7 @@
+## Part 14.4 · References and comparison evidence
+
+[Volume 02](Volume_02_Frontend.md) covers local quote navigation and approval. [Volume 03](Volume_03_Backend.md) describes reference lookup boundaries. [Volume 05](Volume_05_AI_Pipeline.md) explains evidence IDs and what a citation can establish. [Guide](../docs/part14-4.md)
+
 ## Part 14.3 · Chapter notes and deeper explanations
 
 [Volume 02](Volume_02_Frontend.md) covers reader navigation and export. [Volume 03](Volume_03_Backend.md) explains source windows and stale reads. [Volume 05](Volume_05_AI_Pipeline.md) covers referenced lessons and constrained comparison review. [Guide](../docs/part14-3.md)
