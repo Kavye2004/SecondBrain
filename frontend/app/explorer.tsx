@@ -36,7 +36,7 @@ export function FileTree({matches,selected,select,rename}:{matches:Items;selecte
               setClosed(folded ? closed.filter(key => key !== type) : [...closed,type])}>
               <Icon name="chevron"/><Icon name="folder"/>{groups[type] || type}<span>{group.length}</span>
             </button>
-            {!folded && group.map(item => <div className="fileLine" key={item.id}><button className="file" title={item.title}
+            {!folded && group.map(item => <div className="fileLine" key={item.id}><button className="file" title={item.title} data-collect-id={item.id} data-collect-type={item.type}
               aria-current={selected === item.id} onClick={() => select(item.id)}>
               <Icon name={item.type}/><span>{item.title}</span>
               {item.status !== "ready" && <em data-status={item.status}>{item.status}</em>}
@@ -91,7 +91,7 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
             {art==="mountains"?<Sky/>:art==="thread"?<Thread/>:null}
             <div className="tabline">
               <button className="back" onClick={() => { back(); setFocus(false); }}><Icon name="folder"/> Files</button>
-              <div className="path"><Icon name={current.type}/>{groups[current.type] || current.type}</div>
+              <div className="path" data-collect-id={current.id} data-collect-type={current.type} data-collect-title={current.title} title="Drag to Collections"><Icon name={current.type}/>{groups[current.type] || current.type}</div>
               <div className="coverTools">
                 <button className="icon typeButton" title="Reading settings" aria-label="Reading settings" onClick={openType}>Aa</button>
                 {rename(current)}<button className="icon" aria-pressed={focus} title={focus ? "Exit focus mode" : "Focus mode"}
@@ -155,7 +155,7 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
     }
   }
   return <article>
-    <h2 dir="auto" title={item.title}>{heading}</h2>
+    <h2 dir="auto" title={item.title} data-collect-id={item.id} data-collect-type={item.type}>{heading}</h2>
     <div className="stamp">
       <time dateTime={item.date}><Icon name="calendar"/>{Number.isFinite(timestamp) ? date.format(timestamp) : item.date}</time>
       {!!words && <span><Icon name="timer"/>{Math.ceil(words/220)} min read</span>}
@@ -231,7 +231,7 @@ function Connections({ current, items, open, filter, actions, close }: {
       <>{peers.length > 0 && <span>File</span>}<span>Tag</span></>}</div>
     <h4>Related files <span>{peers.length}</span></h4>
     {!peers.length && <p>No other files in this view share a tag.</p>}
-    {peers.map(({item,shared}) => <div className="fileLine" key={item.id}><button className="peer" onClick={() => open(item)}
+    {peers.map(({item,shared}) => <div className="fileLine" key={item.id}><button className="peer" data-collect-id={item.id} data-collect-title={item.title} data-collect-type={item.type} onClick={() => open(item)}
       onPointerEnter={()=>setHover(item.id)} onPointerLeave={()=>setHover("")} data-active={hover===item.id} data-type={item.type}>
       <Icon name={item.type}/><span>{item.title}<small>{shared.map(tag=>"#"+tag).join("  ")}</small></span>
     </button>{actions(item)}</div>)}

@@ -55,7 +55,7 @@ function Conversations({chat,scope,current,draft,busy,revision,open,run,query}:P
   },[fetchRows,query,revision,retry]);
   return <div ref={start} className="recentRows" aria-busy={loading}>
     {rows.map(row=><div className="chatRow" key={row.id}>
-      <button type="button" className="openChat" disabled={busy} title={row.title}
+      <button type="button" className="openChat" data-collect-id={row.id} data-collect-type="chat" disabled={busy} title={row.title}
         aria-current={current===row.id?"true":undefined} onClick={()=>open(row)}>
         {row.pinned&&<svg aria-label="Pinned" role="img" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M14 3l7 7-2 2-2-1-5 5 1 3-1 1-8-8 1-1 3 1 5-5-1-2zM8 16l-5 5"/></svg>}
         <span dir="auto">{row.title}</span>

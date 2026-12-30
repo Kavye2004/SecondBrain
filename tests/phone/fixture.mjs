@@ -37,7 +37,9 @@ if(path==='/items/metadata'){
  if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
  const result=sampleMetadata(b,rows);return send(result,result.error?409:200)
 }
-if(path==='/collections'){const result=collections(b,rows,sessions);return send(result,result.error?409:200)}
+if(path==='/collections'){
+ if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
+ const result=collections(b,rows,sessions);return send(result,result.error?409:200)}
 if(path==='/projects'){
  if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
  const n=projects.nodes.find(row=>row.id===b.id);

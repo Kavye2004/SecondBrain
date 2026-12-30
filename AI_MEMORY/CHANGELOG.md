@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+Adds pointer dragging with temporary navigation expansion, active collections, a new collection preview, edge scrolling, cancellation and a 12-second Undo. Includes a keyboard shortcut, preview adapter and concurrent membership protection. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 Adds a metadata editor for all Library source types, separate protection for summary and tags, intentional blanks, automatic suggestions and version checks. The reader identifies manual summaries. Includes a database migration, mock browser fixtures and a standalone preview. [Guide](../docs/part15-6.md)

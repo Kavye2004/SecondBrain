@@ -30,6 +30,11 @@ with sync_playwright() as pw:
   def files():
    if not p.locator('.rail').is_visible():btn('Toggle navigation').click()
    if p.locator('.filesToggle').get_attribute('aria-expanded')=='false':btn('Files').click()
+  def reload_after_save():
+   # An immediate hard reload aborts Next refreshes and source reads on WebKit.
+   # Wait for the app to finish before checking persisted state. Keep page errors fatal.
+   p.wait_for_load_state("networkidle")
+   p.reload()
   def metadata():
    files();dot('.tree').first.click();action('Edit metadata')
    dialog=p.locator('.metaDialog')
@@ -39,7 +44,8 @@ with sync_playwright() as pw:
    draft="Memory test. "*60+"Last word."
    summary.fill(draft);tags.fill('study, #Study, learning')
    btn('Save changes').click();expect(dialog).to_have_count(0)
-   p.reload();files();dot('.tree').first.click();action('Edit metadata')
+   if w>960:expect(p.locator(".insight")).to_contain_text("Last word.")
+   reload_after_save();files();dot('.tree').first.click();action('Edit metadata')
    expect(summary).to_have_value(draft);expect(tags).to_have_value("study, learning")
    btn("Restore automatic summary").click();btn("Save changes").click()
    expect(dialog).to_have_count(0)
@@ -54,7 +60,7 @@ with sync_playwright() as pw:
    assert p.locator('.tree .file').count()==33
    if btn('Close menu').is_visible():btn('Close menu').click()
    btn('Switch to dark mode').click()
-   p.reload()
+   reload_after_save()
    expect(btn('Switch to light mode')).to_be_visible()
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    files();btn('Grid view').click()
@@ -113,13 +119,44 @@ with sync_playwright() as pw:
    p.get_by_label("Subproject name").fill("Algebra")
    btn("Save subproject").click()
    expect(p.locator(".pjPath")).to_contain_text("Algebra")
-   p.reload()
+   reload_after_save()
    expect(p.locator(".pjPath")).to_contain_text("Algebra")
    btn("Add files").click()
    p.locator(".pmPick input").first.check()
    btn("Move selected").click()
    expect(p.locator(".pjRow")).to_contain_text("How memory works")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  def drop():
+   def center(loc):
+    box=loc.bounding_box()
+    return box["x"]+box["width"]/2,box["y"]+box["height"]/2
+   def drag(source,target):
+    source.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+    source.hover()
+    x,y=center(source)
+    p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+11,y,steps=3)
+    expect(p.locator(".dropGhost")).to_be_visible()
+    p.mouse.move(*center(p.locator('.rail a[aria-label="Collections"]')),steps=5)
+    dest=p.locator(".dropBoard [data-drop-id]").filter(has_text=target).first
+    expect(dest).to_be_visible()
+    p.mouse.move(*center(dest),steps=6)
+    expect(dest).to_have_attribute("data-over","true")
+    p.mouse.up()
+    expect(p.locator(".dropBoard")).to_have_count(0)
+   files()
+   drag(p.locator('.tree .file[data-collect-type=pdf]').first,"New collection")
+   p.get_by_label("Collection name").fill("Midterm")
+   btn("Create").click()
+   toast=p.locator(".dropToast")
+   expect(toast).to_contain_text("Added to")
+   recent();drag(p.locator(".rail .openChat").first,"Midterm")
+   expect(toast).to_contain_text("Added to")
+   nav("Collections")
+   expect(p.locator('.clRow')).to_have_count(2)
+   toast.get_by_role('button',name="Undo").click()
+   expect(p.locator('.clRow')).to_have_count(1)
+   reload_after_save()
+   expect(p.locator('.clRow')).to_contain_text("Neural pathways")
   def collections():
    nav("Collections")
    btn("New collection").click()
@@ -132,7 +169,7 @@ with sync_playwright() as pw:
    pick.locator("label").filter(has_text="Review 2").first.locator("input").check()
    btn("Add selected").click()
    expect(p.locator(".clRow")).to_have_count(2)
-   p.reload()
+   reload_after_save()
    expect(p.locator(".clRow")).to_have_count(2)
    p.locator(".clRow").first.locator(".icon").click()
    expect(p.locator(".clRow")).to_have_count(1)
@@ -146,7 +183,7 @@ with sync_playwright() as pw:
    f.locator('.rowDots').click();action('Rename')
    sheet().locator('input').fill('नया नाम');action('Save')
    expect(f).to_contain_text('नया नाम')
-   p.reload();p.wait_for_selector('.filesToggle',state='attached');files();expect(f).to_contain_text('नया नाम')
+   reload_after_save();p.wait_for_selector('.filesToggle',state='attached');files();expect(f).to_contain_text('नया नाम')
    f.locator('.rowDots').click();action('Rename');action('Use original title');expect(f).to_contain_text('Morning lecture')
    f.locator('.rowDots').click();action('Delete');action('Delete item');expect(f).to_have_count(0)
    expect(dot('.tree')).to_have_count(32)
@@ -157,7 +194,7 @@ with sync_playwright() as pw:
    dot('.chatRow').first.click();action('Rename');sheet().locator('input').fill('Semester 1');action('Save')
    expect(p.locator('.openChat').first).to_contain_text('Semester 1')
    p.locator('.openChat').first.click();dot('.currentActions').click();action('Unpin chat')
-   expect(dot('.currentActions')).to_be_enabled();p.reload()
+   expect(dot('.currentActions')).to_be_enabled();reload_after_save()
    dot('.currentActions').click();expect(sheet()).to_contain_text('Pin chat');action('Delete');action('Cancel')
    p.locator('.chatBox textarea').fill('keep draft')
    dot('.currentActions').click();expect(sheet().get_by_text('Delete',exact=True)).to_be_disabled();p.keyboard.press('Escape')
@@ -177,13 +214,14 @@ with sync_playwright() as pw:
    btn('Sign in').click()
    expect(p.locator('.sourceText')).to_contain_text('Working memory',timeout=9000)
    if p.locator('.sbArrival[open]').count():p.locator('.sbArrival button.primary').click()
-   p.reload();expect(p.locator('.sourceText')).to_be_visible()
+   reload_after_save();expect(p.locator('.sourceText')).to_be_visible()
    p.locator('.accountTrigger').click();btn('Sign out').click();expect(p.locator('#email')).to_be_visible()
-  for scenario,w,h in [(metadata,390,844),(metadata,1440,900),(collections,390,844),(collections,1440,900),(login,390,844),(changes,390,844),(projects,390,844),(projects,1440,900),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:
+  for scenario,w,h in [(drop,1440,900),(metadata,390,844),(metadata,1440,900),(collections,390,844),(collections,1440,900),(login,390,844),(changes,390,844),(projects,390,844),(projects,1440,900),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:
    p=page(w,h)
    try:
     if scenario!=login:auth(p);p.goto(base+'/library');p.wait_for_selector('.filesToggle',state='attached')
     scenario()
+    p.wait_for_load_state("networkidle")
     print('PASS',engine,scenario.__name__,w,h,flush=True)
    except Exception as exc:
     print('FAIL',engine,scenario.__name__,w,h,str(exc)[:550],p.url,flush=True)

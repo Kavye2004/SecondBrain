@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+Two clients can see the same empty collection. The first drop creates a link and gets a receipt. The second sees the link under the same database lock and gets a duplicate response. A later removal followed by a fresh add creates a different membership. Even if the user, collection and file IDs match, the previous receipt cannot undo the new membership. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 Two tabs may read version 6. The first save moves it to 7. The next save checks the locked row and returns 409. The UI keeps that draft visible so its author can copy the text before reloading. Background updates that alter either field or its stored suggestion also advance the version. [Guide](../docs/part15-6.md)

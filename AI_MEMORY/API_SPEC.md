@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+The existing POST /collection-data and authenticated POST /collections accept drop, drop-new and undo-drop. All take entry as a UUID and kind as files or chats. Supply id for an existing collection, name for a new one and id plus receipt for Undo. Keep the owner server-derived. The response contains the updated board and either a receipt for a fresh link or duplicate=true for an existing one. A changed selection returns 409. The original picker keeps its original commands. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 POST /item-metadata validates X-Workspace and forwards to authenticated POST /items/metadata. Both require JSON and use private no-store responses. Read accepts op=read and id. Edit takes op=edit, id, version and one or both fields. Omit to retain, null to restore, empty string or array to protect a blank. The server supplies p_owner. Expect 400 for invalid fields, 404 for unavailable items, 409 for stale edits and 503 for setup or service problems. Never retry a stale write automatically. [Guide](../docs/part15-6.md)

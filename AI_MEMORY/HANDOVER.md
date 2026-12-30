@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+Start from confirmed 15.6. Run the 15.7 preflight, apply 0023 only when requested and check drop-test. Verify a file and chat, cancelled creation, duplicates and Undo on a sample account before wrap. Next is 15.8 for bringing chat context into a new or existing conversation. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 Run 15.6 on the Part 15.5 develop branch. Check preflight, apply 0022 only if needed, run metadata-test and verify a long summary and an intentionally blank field across reloads. Test on the Mac before wrap. Keep the established three-dot picker when adding drag interactions. [Guide](../docs/part15-6.md)

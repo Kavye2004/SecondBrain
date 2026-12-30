@@ -32,3 +32,18 @@ test("collection API binds owners, rejects injected owner, suppresses database d
  assert.equal(res.statusCode,200);assert.match(String(res.headers["cache-control"]),/no-store/);
  const err=await post({op:"list"});assert.equal(err.statusCode,503);assert.doesNotMatch(err.body,/sensitive/);
 });
+
+test("drop commands bind one entry and require the correct Undo receipt shape",async t=>{
+ const drop={op:"drop",id,kind:"files",entry:file};
+ const undo={...drop,op:"undo-drop",receipt:crypto.randomUUID()};
+ for(const input of [drop,undo,{op:"drop-new",kind:"chats",entry:chat,name:"Work"}])assert.ok(collectionCommand(input));
+ for(const input of [{...drop,owner:id},{...drop,kind:"items"},{...drop,entry:"invalid"},{...drop,receipt:id},
+   {...undo,receipt:undefined},{...undo,receipt:"bad"},{...drop,op:"drop-new",name:"Work"},
+   {op:"drop-new",name:" ",kind:"files",entry:file}])assert.equal(collectionCommand(input),false);
+ const app=Fastify();t.after(()=>app.close());
+ await collectionsRoute(app,{authenticate:async req=>{req.user={id:"session-owner",email:null}},
+  execute:async(owner,c)=>{assert.equal(owner,"session-owner");assert.deepEqual(c,drop);
+   return {changed:id,receipt:undo.receipt,groups:[],chats:[]}}});
+ const res=await app.inject({method:"POST",url:"/collections",payload:drop});
+ assert.equal(res.json().receipt,undo.receipt);
+});

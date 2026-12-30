@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+Try dragging the title of an open note onto the collapsed sidebar. Wait for labels, pause on Collections and move to New collection. Release and type a name. Closing the panel before Create leaves the list unchanged. Drag a saved conversation into the same collection, then choose Undo. The original conversation and its draft stay in place. On a phone use the three-dot menu. On a focused file or chat button press Option+Enter on Mac or Alt+Enter on other desktops. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 Open a source and choose Edit summary & tags. Try editing only the tags. Separate them with commas. Repeated tags collapse to one chip. Save and reopen. Tags now say Protected. The original summary stays Automatic. Clear a field to keep it blank. Restore auto previews the last available suggestion. Save changes accepts that suggestion. Escape, the cross or a click outside discards unsaved edits. [Guide](../docs/part15-6.md)

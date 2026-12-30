@@ -1,8 +1,8 @@
 "use client";
-import {useState,useRef,useEffect,useLayoutEffect,useId,type ReactNode} from "react";
+import {useState,useRef,useEffect,useId} from "react";
 import {useRouter} from "next/navigation";
 import {Icon} from "./art";
-import {Panel} from "./panel";
+import {Dialog,Mark,NameForm,request,typeName} from "./collection-controls";
 import {useTabField} from "./tab-state";
 import type {Board,Command,Collection,Selection} from "@second-brain/shared/src/collections.mjs";
 import type {library} from "./session";
@@ -11,19 +11,6 @@ type Items=Extract<Awaited<ReturnType<typeof library>>,{state:"ready"}>["items"]
 type Entry={id:string;title:string;kind:keyof Selection};
 type Row=Entry&{type:string;date:string;tags:string[]};
 const empty={files:[],chats:[]};
-const errors:Record<string,string>={
-  NAME_TAKEN:"That name is already used. Check archived collections too.",
-  SETUP:"Apply migration 0021 in Supabase to enable Collections.",
-  SELECTION_CHANGED:"This selection has changed. Refresh Collections and try again.",
-  BAD_COMMAND:"Check the name and select up to 100 entries."
-};
-async function request(scope:string,cmd:Command):Promise<Board>{
-  const r=await fetch("/collection-data",{method:"POST",cache:"no-store",redirect:"error",
-    headers:{"Content-Type":"application/json","X-Workspace":scope},body:JSON.stringify(cmd),signal:AbortSignal.timeout(25000)});
-  const result=await r.json().catch(()=>null);
-  if(!r.ok||!result)throw Error(r.status===401?"Session changed. Reload your workspace.":errors[result?.error?.code]??"Collections unavailable. Check your connection and refresh.");
-  return result;
-}
 function useCollections(scope:string){
   const [data,set]=useState<Board>();
   const [error,report]=useState("");
@@ -59,32 +46,11 @@ function useCollections(scope:string){
   }
   return {data,error,saving,save,clear:()=>report(""),refresh:()=>window.dispatchEvent(new Event("sb-collection-refresh"))};
 }
-function Dialog({title,close,busy,children}:{title:string;close:()=>void;busy:boolean;children:ReactNode}){
-  const dialog=useRef<HTMLDialogElement>(null);
-  useLayoutEffect(()=>{
-    const el=dialog.current!;el.showModal();el.querySelector("input")?.focus();
-    return ()=>el.close();
-  },[]);
-  return <Panel className="clDialog" aria-label={title} ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)close()}}>
-    <div className="dialogHead"><h2>{title}</h2><button className="icon" aria-label="Close collection panel" disabled={busy} onClick={close}><Icon name="close"/></button></div>
-    {children}
-  </Panel>;
-}
-function NameForm({initial="",busy,submit}:{initial?:string;busy:boolean;submit:(name:string)=>void}){
-  const [name,set]=useState(initial);
-  return <form className="clName" onSubmit={e=>{e.preventDefault();if(name.trim())submit(name.trim())}}>
-    <input aria-label="Collection name" maxLength={80} placeholder="Collection name" required value={name} onChange={e=>set(e.target.value)}/>
-    <button className="primary" disabled={busy||!name.trim()}>{initial?"Save":"Create"}</button></form>;
-}
 function selection(entries:Entry[]):Selection{
   const ids=(k:keyof Selection)=>entries.filter(e=>e.kind===k).map(e=>e.id);
   return {files:ids("files"),chats:ids("chats")};
 }
 function count(g:Collection){return g.files.length+g.chats.length}
-function Mark({group}:{group:Collection}){
-  const seed=Array.from(group.id).reduce((a,b)=>a+b.charCodeAt(0),0);
-  return <span aria-hidden="true" className={"clMark tone"+seed%4}><Icon name="collections"/></span>;
-}
 export function CollectEntry({entry,scope,close}:{entry:Entry;scope:string;close:()=>void}){
   const {data,saving,error,save,refresh}=useCollections(scope);
   const groups=data?.groups.filter(g=>!g.archived);
@@ -143,7 +109,7 @@ function MemberPicker({rows,busy,submit}:{rows:Row[];busy:boolean;submit:(items:
 }
 const key=(r:Entry)=>r.kind+r.id;
 const matches=(r:Row,q:string)=>[r.title,...r.tags].join(" ").toLowerCase().includes(q.trim().toLowerCase().replace(/^#/,""));
-const typeName=(k:string)=>({text:"Note",article:"Article",pdf:"PDF",image:"Image",audio:"Audio",video:"Video",chat:"Chat"}[k]??k);
+
 type Op="create"|"rename"|"add"|"archive";
 const titles={create:"New collection",rename:"Rename collection",add:"Add files and chats",archive:"Archive collection"};
 export function Collections({scope,items}:{scope:string;items:Items}){
@@ -229,7 +195,7 @@ export function Collections({scope,items}:{scope:string;items:Items}){
           {(q||since||kind)&&<button className="clClear" onClick={reset}>{visible.length} found · Clear filters</button>}
           {!visible.length&&<p>{!count(current)?"This collection is empty.":q||since||kind?"No matches. Try a different filter.":"Reload your Library to see recent additions."}</p>}
           {visible.slice(0,limit).map(r=><div key={key(r)} className="clRow" data-type={r.type}>
-            <button onClick={()=>router.push((r.kind==="files"?"/library/":"/chat/")+r.id)}>
+            <button data-collect-id={r.id} data-collect-title={r.title} data-collect-type={r.type} onClick={()=>router.push((r.kind==="files"?"/library/":"/chat/")+r.id)}>
               <Icon name={r.type}/><span>{r.title}<small>{typeName(r.type)} · {r.date.slice(0,10)} {r.tags.slice(0,2).map(t=>" #"+t).join("")}</small></span>
             </button>
             {!archive&&<button className="icon" disabled={saving} title="Remove from this collection" aria-label={"Remove "+r.title+" from collection"}

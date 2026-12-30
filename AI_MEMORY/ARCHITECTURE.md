@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+CollectionDrag listens for a movement threshold on marked sources and loads the board on demand. Navigation expansion uses temporary CSS and keeps the stored width and collapse preference. An overlay inside chat search keeps the modal responsive during drag. Release looks up the current target. Only a valid drop, explicit Create or Undo can mutate a membership. Events refresh open collection views. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 The editor loads on demand. The catalog still caps summary previews at 480 characters. The new RPC reads both complete fields, ownership state and a version without a transcript. Reader refreshes use a revision context. The effective fields remain on item for ordinary search and display. A manual change never requests inference or rewrites chunks and embeddings. [Guide](../docs/part15-6.md)

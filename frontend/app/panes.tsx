@@ -42,7 +42,7 @@ export function PaneFrame({children,collapsed,links,toggleLinks}:{children:React
     set(before=>({...before,[pane]:value}));
   }
   return <LayoutContext.Provider value={{sizes,prefs,update,links,toggleLinks}}>
-    <div className="paneFrame" style={{"--navSize":sizes.rail+"px","--linkSize":sizes.links+"px"} as CSSProperties}>{children}</div>
+    <div className="paneFrame" style={{"--expandedRail":columns(width,false,prefs,window.innerWidth,links).rail+"px","--navSize":sizes.rail+"px","--linkSize":sizes.links+"px"} as CSSProperties}>{children}</div>
   </LayoutContext.Provider>;
 }
 
