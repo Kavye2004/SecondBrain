@@ -49,6 +49,8 @@ with sync_playwright() as pw:
   n=value('map');drag('map',-32)
   assert value('map')==n+32
   p.locator('.rail a[aria-label="Library"]').click()
+  expect(reader).to_be_visible()
+  expect(grip('links')).to_be_visible()
   expect(grip('files')).to_have_count(0)
   for width,count in [(1920,2),(1150,2),(1120,2),(1024,1),(961,1),(768,0),(760,0),(390,0)]:
    p.set_viewport_size({'width':width,'height':850})

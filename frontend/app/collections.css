@@ -1,0 +1,82 @@
+.workspace .shelf[data-mode=collections] .canvas {width:min(93%,1190px);margin:28px auto calc(76px + var(--foot,0px))}
+.clHub,.clDialog {color:var(--text);font:14px/1.45 var(--sans);min-width:0;overflow-wrap:anywhere}
+.clHub {container-type:inline-size}
+.clHeading,.clTabs,.clTools,.clRow,.clName,.clList button,.clRow>button:first-child,.clChoices :is(button,label),.clFilters,.clFilters label,.clMark {display:flex;align-items:center;gap:10px}
+.clHeading {margin-bottom:20px}
+.clHeading h1 {margin:0 auto 0 0;font-size:30px;letter-spacing:-.05em}
+.clHub :is(.outline,.primary),.clDialog :is(.outline,.primary) {font-size:13px;line-height:1.2;font-weight:590;min-height:40px;white-space:nowrap;padding:10px 14px;border-radius:12px;gap:6px}
+.clHub .icon {flex:none}
+.clTabs {border-bottom:1px solid var(--line);gap:23px;margin-bottom:21px}
+.clTabs button {font-weight:540;color:var(--dim);padding:6px 2px 12px;border-bottom:2px solid transparent}
+.clTabs button[aria-pressed=true] {color:var(--soft);border-color:var(--action);font-weight:650}
+.clTabs small,.clList small {font-size:12px;background:var(--tint);border-radius:8px;padding:2px 6px;margin-left:3px}
+.clNotice {background:var(--tint);color:var(--soft);padding:10px 14px;margin:0 0 16px;border-radius:12px}
+.clNotice button,.clClear,.clHub [role=alert] button,.clDialog [role=alert] button {color:var(--soft);font-weight:640;text-decoration:underline}
+.clHub [role=alert],.clDialog [role=alert] {color:var(--danger)}
+.clGrid {display:grid;grid-template-columns:clamp(210px,24%,280px) minmax(0,1fr);gap:24px}
+.clList button,.clChoices :is(button,label) {width:100%;padding:11px 12px;text-align:left;border-radius:13px;min-width:0;margin:0 0 4px;font-weight:540}
+.clList button span:nth-child(2),.clChoices span:nth-child(2) {min-width:0}
+.clList small,.clChoices button svg:last-child {margin-left:auto}
+.clList button:hover,.clRow:hover,.clChoices :is(button,label):hover {background:var(--hover)}
+.clList [aria-pressed=true],.clChoices [aria-pressed=true] {color:var(--soft);background:var(--selected);font-weight:650}
+.clMark {width:34px;height:34px;flex:none;border-radius:10px;justify-content:center;color:#fff;background:linear-gradient(145deg,#7c8bff,#354edb);box-shadow:inset 0 1px #ffffff70}
+.clMark.tone1 {background:linear-gradient(140deg,#28b8bc,#07787a)}
+.clMark.tone2 {background:linear-gradient(140deg,#e9a066,#c35638)}
+.clMark.tone3 {background:linear-gradient(140deg,#bc8cf1,#8139c3)}
+.clMark svg {height:19px;width:19px}
+.clHero {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#172076,#4744b8 65%,#7970e4);color:white;border-radius:20px;min-height:162px;display:flex;align-items:center;padding:26px}
+.clLandscape {position:absolute;right:0;bottom:0;height:100%;width:min(69%,460px);mask-image:linear-gradient(90deg,transparent,#000 38%);z-index:-1}
+.clHero>div {width:61%}
+.clHero h2 {font-size:clamp(24px,4cqw,36px);color:white;line-height:1.12;letter-spacing:-.04em;margin:8px 0 14px}
+.clHero small {font-size:10px;font-weight:680;letter-spacing:.16em;text-transform:uppercase;color:#d6dafe}
+.clHero span {color:#e1e5ff;font-size:13px}
+.clTools {margin:18px 0;flex-wrap:wrap}
+.clTools button:first-child {margin-right:auto}
+.clFilters {flex-wrap:wrap;gap:7px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.clFilters :is(input,select) {font-size:13px;padding:9px;background:var(--sheet);min-height:39px}
+.clFilters input[type=search] {flex:2 1 184px}
+.clFilters select {width:auto;flex:1 0 105px}
+.clFilters label {color:var(--dim);font-size:12px;margin:0;gap:5px;flex:1 0 172px}
+.clFilters input[type=date] {flex:1;width:136px}
+.clRow {padding:6px 8px;border-bottom:1px solid var(--line);gap:4px}
+.clRow>button:first-child {text-align:left;flex:1;min-width:0;gap:13px;padding:7px 0;font-weight:560}
+.clRow>button:first-child>svg {width:34px;height:34px;border-radius:10px;color:var(--kind,var(--soft));background:var(--tint);padding:8px}
+.clRow small,.clChoices label small {display:block;font-size:12px;color:var(--dim);font-weight:420;margin-top:4px}
+.clRow .icon {color:var(--dim)}
+.clClear {padding:12px 0}
+.clEmpty {text-align:center;border:1px dashed var(--edge);padding:60px 20px;border-radius:20px}
+.clEmpty svg {width:42px;height:42px;color:var(--soft);margin:0 auto 15px}
+.clEmpty p {max-width:360px;margin:12px auto}
+dialog.clDialog {width:min(484px,93vw);max-height:87dvh;padding:clamp(16px,4vw,26px);border-radius:22px;background:var(--sheet);overflow:auto}
+.clDialog .dialogHead {justify-content:space-between;margin-bottom:14px}
+.clDialog h2 {font-size:22px;letter-spacing:-.035em;margin:0}
+.clDialog input:not([type=checkbox]) {font-size:16px;margin:0}
+.clDialog .savebar {justify-content:flex-end;margin-top:15px}
+.clChoices {max-height:38dvh;overflow:auto;margin:15px 0;overscroll-behavior:contain}
+.clChoices input[type=checkbox] {width:18px;height:18px;accent-color:var(--action);flex:none}
+.clChoices button>svg {color:var(--soft)}
+.clChoices label>svg {color:var(--soft)}
+.clChoices label {cursor:pointer}
+@container (max-width:750px){
+ .clGrid {display:block}
+ .clList {display:flex;overflow:auto;margin-bottom:14px;gap:6px;scrollbar-width:thin}
+ .clList button {flex:none;width:auto;max-width:90%;border:1px solid var(--line);padding:9px;gap:8px}
+ .clList button span:nth-child(2) {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .clMark {width:29px;height:29px}
+ .clHero {padding:20px;min-height:135px}
+}
+@container (max-width:510px){
+ .clHeading h1 {font-size:23px}
+ .clHeading {gap:3px;margin-bottom:10px}
+ .clHeading .icon {width:30px}
+ .clTools {gap:5px}
+ .clHub :is(.primary,.outline) {min-height:42px;padding:8px 10px;font-size:13px}
+ .clHeading .primary svg {display:none}
+ .clTabs {margin-bottom:12px}
+ .clFilters input[type=search] {flex-basis:100%}
+ .clFilters :is(input,select) {font-size:16px}
+ .clHero>div {width:70%}
+ .clLandscape {width:52%;max-height:115px;mask-image:linear-gradient(90deg,transparent,#000 70%)}
+ .clRow {padding-inline:1px}
+ .clRow .icon {width:42px;height:42px}
+}

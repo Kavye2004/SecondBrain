@@ -20,6 +20,8 @@ import { QuickOpen, Preferences } from "./workspace-tools";
 
 import { UploadFile } from "./upload-file";
 import dynamic from "next/dynamic";
+const Collections=dynamic(()=>import("./collections").then(m=>m.Collections));
+const CollectEntry=dynamic(()=>import("./collections").then(m=>m.CollectEntry));
 const ProjectPage=dynamic(()=>import("./projects").then(m=>m.ProjectPage));
 const ProjectMover=dynamic(()=>import("./projects").then(m=>m.ProjectMover));
 const KnowledgeMap=dynamic(()=>import("./knowledge-map").then(m=>m.KnowledgeMap),{loading:()=> <p>Opening Brain Map…</p>});
@@ -180,6 +182,12 @@ export function Shelf(props: ShelfProps) {
 }
 
 function Workspace({ profile, outlet, items: catalog, rename, capture, search, chat, scope }: ShelfProps) {
+  const [collect,setCollect]=useState<{kind:"files"|"chats";id:string;title:string}>();
+  useEffect(()=>{
+    const open=(e:Event)=>setCollect((e as CustomEvent).detail);
+    window.addEventListener("sb-collect",open);
+    return ()=>window.removeEventListener("sb-collect",open);
+  },[]);
   const [transfer,setTransfer]=useState<{kind:"files"|"chats";id:string;title:string}>();
   useEffect(()=>{
     const open=(e:Event)=>setTransfer((e as CustomEvent).detail);
@@ -277,7 +285,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState("");
   const item = items.find(entry => entry.id === reading);
-  const views = { filter: "Library", projects:"Projects", search: "Semantic search", chat: "Chat", map: "Brain map" };
+  const views = { filter: "Library", projects:"Projects", collections:"Collections", search: "Semantic search", chat: "Chat", map: "Brain map" };
   function afterDelete(key:string) {
     hide(ids=>[...ids,key]);
     if(reading===key) reader.current?.close();
@@ -399,7 +407,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     </aside>
     <Divider pane="rail"/>
     <nav className="mobileRoutes" aria-label="Main pages">
-      {Object.entries(views).map(([key,label])=><Link key={key} prefetch={false}
+      {Object.entries(views).filter(([key])=>key!=="collections").map(([key,label])=><Link key={key} prefetch={false}
         href={paths[key as View]}
         aria-current={mode===key?"page":undefined} onClick={()=>{showDrawer(false);setMessage("");if(key==="filter")clearFilters()}}>
         <Icon name={key}/>{key==="search"?"Search":key==="map"?"Map":label}
@@ -438,12 +446,14 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         setMessage(notice);
       }} />
     </Panel>
+    {collect&&<CollectEntry entry={collect} scope={scope} close={()=>setCollect(undefined)}/>}
     {transfer&&<ProjectMover {...transfer} scope={scope} close={()=>setTransfer(undefined)} done={()=>{
       setTransfer(undefined);setMessage("Project location updated.");window.dispatchEvent(new Event("sb-project-refresh"));
     }}/>}
     <div className="canvas">
       <div role="status" className="notice">{message}</div>
       <PageContent.Provider value={{
+        collections:<Collections scope={scope} items={items}/>,
         projects:<ProjectPage scope={scope} items={items} chat={chat}/>,
         search: <Heading title={views.search}/>,
         chat: invalidChat ? <Unavailable href="/chat"/> : null,

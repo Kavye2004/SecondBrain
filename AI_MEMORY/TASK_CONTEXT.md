@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Verify the same PDF and chat in multiple collections, independent removal and restoration. Test on a physical phone. Remaining Part 15 work includes preserving manual tags and summaries during regeneration, file recovery, duplicate review and export. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Files belongs under Workspace above Recent. Create projects at the root. Create subprojects on the chosen row. Never infer a permission or a separate AI memory mode from the scope checkbox. [Guide](../docs/part15-0-1.md)

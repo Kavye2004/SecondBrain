@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Collections group files and saved chats across projects. Add the same entry to several collections without moving it. Use the sidebar or choose Collections in a three-dot menu. Apply 0021 after the read-only check. Earlier releases below are historical. [Guide](docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Files now expands in the wider navigation sidebar. Use New project for a root folder and the folder-plus icon on any row to add a child. Part 15.0.1 includes the Part 15 changes for checkouts still on 14.4. Earlier instructions are historical. [Guide](docs/part15-0-1.md)

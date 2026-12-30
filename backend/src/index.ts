@@ -1,3 +1,4 @@
+import {collectionsRoute} from "./routes/collections.js";
 import {projectsRoute} from "./routes/projects.js";
 import {referenceRoute} from "./routes/references.js";
 import { studyRoute } from "./routes/study.js";
@@ -67,6 +68,7 @@ export function buildServer() {
   app.register(studyRoute);
   app.register(referenceRoute);
   app.register(projectsRoute);
+  app.register(collectionsRoute);
   app.register(searchRoute);
   app.register(chatRoute);
   app.register(graphRoute);

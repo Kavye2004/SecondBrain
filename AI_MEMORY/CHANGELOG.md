@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Adds cross-project collections with mixed batches of up to 100 files and chats, one-click membership controls, search by title or tag, type and date filtering, sorting, reversible archive and undo for removal. Includes a sample preview and browser tests. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Removed the second Files column and its grip. The rail holds one filterable, sortable file explorer with layout controls. Added a folder toolbar, inline child creation and a single-name root dialog. Folder pickers now use indented buttons. Existing project operations and migration 0020 are unchanged. [Guide](../docs/part15-0-1.md)

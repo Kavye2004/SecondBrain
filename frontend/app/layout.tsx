@@ -11,6 +11,7 @@ import "./source-picker.css";
 import "./conversation.css";
 import "./projects.css";
 import "./navigator.css";
+import "./collections.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",
