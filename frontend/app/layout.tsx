@@ -12,6 +12,7 @@ import "./conversation.css";
 import "./projects.css";
 import "./navigator.css";
 import "./collections.css";
+import "./metadata.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",

@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+Adds a metadata editor for all Library source types, separate protection for summary and tags, intentional blanks, automatic suggestions and version checks. The reader identifies manual summaries. Includes a database migration, mock browser fixtures and a standalone preview. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 Adds cross-project collections with mixed batches of up to 100 files and chats, one-click membership controls, search by title or tag, type and date filtering, sorting, reversible archive and undo for removal. Includes a sample preview and browser tests. [Guide](../docs/part15-5.md)

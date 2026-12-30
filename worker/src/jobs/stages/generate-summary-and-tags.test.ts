@@ -240,3 +240,16 @@ test("generateSummaryAndTags: throws when writing the result back fails", async 
     /row not found/
   );
 });
+
+test("manual blank fields skip inference, but missing automatic tags can still be generated", async () => {
+  const item = { ...fakeItem, summary: null, tags: [], summary_manual: true, tags_manual: true };
+  const job = { itemId: item.id, userId: item.user_id };
+  let count = 0;
+  const repo = makeRepo({ getItem: async () => ({data:item,error:null}) });
+  const llm = makeLLM({ generateSummaryAndTags:async () => { count++;return {summary:"Suggestion",tags:["test"]} } });
+  await generateSummaryAndTags(job,repo,llm);
+  assert.equal(count,0);
+  item.tags_manual=false;
+  await generateSummaryAndTags(job,repo,llm);
+  assert.equal(count,1);
+});

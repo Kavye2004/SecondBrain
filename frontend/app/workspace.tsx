@@ -10,7 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Explorer, FileTree } from "./explorer";
 import { ItemActions } from "./delete-button";
-import { Scope, useBodyFilter, ReadSource } from "./source-content";
+import { MetadataRevision, Scope, useBodyFilter, ReadSource } from "./source-content";
 import { ThemeToggle } from "./theme-picker";
 import { VideoReader } from "./video-reader";
 import { Thread } from "./signature";
@@ -21,6 +21,7 @@ import { QuickOpen, Preferences } from "./workspace-tools";
 import { UploadFile } from "./upload-file";
 import dynamic from "next/dynamic";
 const Collections=dynamic(()=>import("./collections").then(m=>m.Collections));
+const MetadataEditor=dynamic(()=>import("./metadata-editor").then(m=>m.MetadataEditor));
 const CollectEntry=dynamic(()=>import("./collections").then(m=>m.CollectEntry));
 const ProjectPage=dynamic(()=>import("./projects").then(m=>m.ProjectPage));
 const ProjectMover=dynamic(()=>import("./projects").then(m=>m.ProjectMover));
@@ -182,6 +183,13 @@ export function Shelf(props: ShelfProps) {
 }
 
 function Workspace({ profile, outlet, items: catalog, rename, capture, search, chat, scope }: ShelfProps) {
+  const [editing,setEditing]=useState<{id:string;title:string}>();
+  const [revision,bump]=useState(0);
+  useEffect(()=>{
+    const open=(e:Event)=>setEditing((e as CustomEvent).detail);
+    window.addEventListener("sb-edit-metadata",open);
+    return ()=>window.removeEventListener("sb-edit-metadata",open);
+  },[]);
   const [collect,setCollect]=useState<{kind:"files"|"chats";id:string;title:string}>();
   useEffect(()=>{
     const open=(e:Event)=>setCollect((e as CustomEvent).detail);
@@ -365,7 +373,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     <fieldset><legend>Reader cover</legend>
       {["thread","mountains","plain"].map((v,i)=><button key={v} onClick={()=>setArt(v)} aria-pressed={art===v}>{["Threads","Alpine","Plain"][i]}</button>)}
     </fieldset></>;
-  return <PaneFrame links={links!=="hide"} toggleLinks={()=>setLinks(links==="hide"?"show":"hide")} collapsed={collapsed==="yes"}><section className="shelf" data-size={size} data-collapsed={collapsed} data-drawer={drawer} data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
+  return <MetadataRevision.Provider value={revision}><PaneFrame links={links!=="hide"} toggleLinks={()=>setLinks(links==="hide"?"show":"hide")} collapsed={collapsed==="yes"}><section className="shelf" data-size={size} data-collapsed={collapsed} data-drawer={drawer} data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
     <button className="icon navToggle" aria-label="Toggle navigation" aria-controls="navigation"
       onClick={()=>window.matchMedia("(max-width: 960px)").matches?showDrawer(!drawer):collapse(collapsed==="yes"?"no":"yes")}>
       <Icon name="menu"/>
@@ -446,6 +454,8 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         setMessage(notice);
       }} />
     </Panel>
+    {editing&&<MetadataEditor key={editing.id} {...editing} scope={scope} close={()=>setEditing(undefined)}
+      done={()=>{setEditing(undefined);bump(n=>n+1);setMessage("Metadata saved.");router.refresh()}}/>}
     {collect&&<CollectEntry entry={collect} scope={scope} close={()=>setCollect(undefined)}/>}
     {transfer&&<ProjectMover {...transfer} scope={scope} close={()=>setTransfer(undefined)} done={()=>{
       setTransfer(undefined);setMessage("Project location updated.");window.dispatchEvent(new Event("sb-project-refresh"));
@@ -507,7 +517,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
             {item.type==="video" && item.cues.length>0 && <VideoReader id={item.id} title={item.title} cues={item.cues}/>}
             {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
             {item.summary && <section className="digest">
-              <h3>AI summary</h3>
+              <h3>{item.summaryManual?"Your summary":"AI summary"}</h3>
               {item.summary}
             </section>}
             {item.tags.length > 0 && <div className="topics">
@@ -529,7 +539,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
           recentSlot={recentSlot} closeDrawer={()=>showDrawer(false)} jump={canOpenChat} scope={scope} visible={mode === "chat" && !invalidChat} chat={chat} items={items} />
       </div>
     </div>
-  </section></PaneFrame>;
+  </section></PaneFrame></MetadataRevision.Provider>;
 }
 
 function Heading({title,count}: {title:string; count?:number}) {

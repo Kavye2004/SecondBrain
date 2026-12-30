@@ -1,3 +1,4 @@
+import {sampleMetadata} from "./metadata.mjs";
 import {sampleCollections} from "./collections.mjs";
 import {chapterPage} from '../../shared/src/chapters.mjs';
 import {startProjects,inProject,sampleProject,previewBoard} from './projects';
@@ -73,6 +74,12 @@ const collections=sampleCollections([
  {id:uid(504),name:"First semester",archived:true,files:[4,9].map(uid),chats:[103].map(uid)}
 ]);
 window.fetch=async(path,options)=>{
+ if(path==="/item-metadata"){
+   const cmd=JSON.parse(options.body);
+   const result=sampleMetadata(cmd,items);
+   if(cmd.op==="edit"&&!result.error){items=[...items];refresh()}
+   return Response.json(result,{status:result.error?409:200});
+ }
  if(path==="/collection-data"){
    const b=collections(JSON.parse(options.body),items,sessions);
    return Response.json(b,{status:b.error?409:200});
@@ -117,7 +124,7 @@ window.fetch=async(path,options)=>{
  if(path!=='/content')throw Error('Offline preview');
  const {id,query}=JSON.parse(options.body);
  const row=items.find(x=>x.id===id);
- return Response.json(id?{text:row.text,summary:row.summary,cues:[]}:items.filter(x=>x.text.toLowerCase().includes(query)).map(x=>x.id));
+ return Response.json(id?{text:row.text,summary:row.summary,summaryManual:!!row.summary_manual,cues:[]}:items.filter(x=>x.text.toLowerCase().includes(query)).map(x=>x.id));
 };
 const rename=async(id,v)=>{items=items.map(x=>x.id===id?{...x,title:v||x.original,customTitle:v}:x);refresh();return true};
 function turn(x,question){
@@ -179,7 +186,7 @@ function App(){
   <footer className="demoFlag">Sample <button onClick={()=>location.hash='/projects'}>Projects · 15</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash)location.hash="/collections";
+if(!location.hash)location.hash="/library";
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

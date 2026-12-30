@@ -1,6 +1,14 @@
+## Part 15.6 · Manual summaries and tags
+
+The last confirmed Mac state is Part 15.5, PR #46. Part 15.6 is packaged for local verification. The live migration, physical phone and GitHub publication are pending. Next is Part 15.7, drag into Collections. [Guide](../docs/part15-6.md)
+
+## Part 15.5 wrap and next milestones
+
+The Mac log confirms merge #46, develop b472142 and main 48f4950 synchronized. The read-only Collections check passed. Live drag-and-drop and chat combination are planned. [Roadmap](../docs/SecondBrain-Part-15-Roadmap.md)
+
 ## Part 15.5 · Collections
 
-The supplied Mac log confirms merge #45, develop 4792b35, main 3a7f4e5 and the read-only project-test. Part 15.5 adds the first remaining Part 15 organization milestone. Migration 0021 and live publication remain unconfirmed. [Guide](../docs/part15-5.md)
+The supplied Mac log confirms merge #45, develop 4792b35, main 3a7f4e5 and the read-only project-test. Part 15.5 adds the first remaining Part 15 organization milestone. The subsequent Mac log confirms the Collections RPC and merge #46. [Guide](../docs/part15-5.md)
 
 ## Part 15.0.1 · Sidebar Files and project explorer
 
@@ -63,6 +71,7 @@ Library, Semantic search, Chat and Brain map now use dedicated views. Explorer o
 - Part 13 · Expand document and media intake. Improve Whisper transcription. Add permitted uploads and accessible transcripts for videos, YouTube, Shorts and reels. Preserve timestamps and original URLs. Explain when a transcript or upload is needed.
 - Part 14 · Study workspace. Turn each supported source into a summary, chapter notes, key concepts and examples. Open relevant passages or timestamps inside the workspace. Separate saved evidence, generated explanations and checked official documentation. Require a verified publisher URL before displaying an official reference. Make online lookup opt-in and keep private text local.
 - Part 15 · Nested projects and subprojects, recursive scope, library management and reversible organization.
+  - [15.6–15.8](../docs/SecondBrain-Part-15-Roadmap.md) · Metadata editing, drag into Collections, then combine chat context and titles.
 - Part 16 · Behaviour Engine expansion with user controls.
 - Part 17 · Browser capture, mobile experience and UI refinement.
 - Part 18 · Study tools including quizzes, flashcards and revision plans linked to evidence.

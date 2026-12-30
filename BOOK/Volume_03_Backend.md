@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+Two tabs may read version 6. The first save moves it to 7. The next save checks the locked row and returns 409. The UI keeps that draft visible so its author can copy the text before reloading. Background updates that alter either field or its stored suggestion also advance the version. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 A collection stores references through two junction tables. Each link must match the same owner on both ends. An authenticated command changes the entire batch in one PostgreSQL transaction. The database rejects foreign or missing IDs, and a repeated add is harmless. The reverse indexes make link cleanup efficient. Archiving retains links. Removing the original permanently also removes its links. [Guide](../docs/part15-5.md)

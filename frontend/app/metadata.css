@@ -1,0 +1,22 @@
+dialog.metaDialog {width:min(540px,94vw);max-height:92dvh;overscroll-behavior:contain}
+.metaDialog fieldset {padding:0;border:0;margin:0;min-width:0}
+.metaDialog .dialogHead {margin:0 0 3px}
+.metaTitle {font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metaField,.metaTip,.metaChips,.metaChips button,.metaOpen {display:flex;align-items:center;gap:8px}
+.metaField {margin:18px 0 6px;flex-wrap:wrap}
+.metaField strong {font-weight:640;font-size:15px}
+.metaField span {border-radius:16px;padding:2px 8px;font-size:11px;background:var(--tint);color:var(--dim);margin-right:auto}
+.metaField span[data-manual=true] {color:var(--soft);font-weight:620}
+.metaField button,.metaOpen {color:var(--soft);font-size:13px;font-weight:600;min-height:32px}
+.metaField button:hover,.metaOpen:hover {text-decoration:underline}
+.metaOpen {margin:14px 0}
+.metaDialog :is(textarea,input:not([type=checkbox])) {width:100%;display:block;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--text);padding:11px 13px;font:16px/1.5 var(--sans);margin:0 0 4px;resize:vertical}
+.metaDialog small {color:var(--dim);font-size:12px}
+.metaCount {display:block;text-align:right;margin-bottom:-10px}
+.metaChips {flex-wrap:wrap;margin:10px 0 14px;gap:6px}
+.metaChips button {min-width:0;max-width:100%;overflow-wrap:anywhere;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:550;background:var(--tint);color:var(--soft);gap:6px}
+.metaChips svg {width:14px;height:14px;flex-shrink:0}
+.metaTip {align-items:flex-start;border-top:1px solid var(--line);padding-top:14px;color:var(--dim);font-size:13px}
+.metaTip svg,.metaOpen svg {color:var(--soft);flex:none;width:17px;height:17px}
+.metaDialog .savebar .primary {min-height:44px}
+@media(max-width:520px){.metaDialog .savebar .primary{width:100%}.metaDialog .metaField{gap:6px}.metaField button{font-size:12px}.metaDialog textarea{height:118px}}

@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+Open a source and choose Edit summary & tags. Try editing only the tags. Separate them with commas. Repeated tags collapse to one chip. Save and reopen. Tags now say Protected. The original summary stays Automatic. Clear a field to keep it blank. Restore auto previews the last available suggestion. Save changes accepts that suggestion. Escape, the cross or a click outside discards unsaved edits. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 Open Collections in the navigation drawer. Select Add items and choose a document and a saved chat. In the Library three-dot menu, use Collections to add the same document to a second list. Open the first list, remove the document and use Undo. Check its original project and the second list. Try searching by tag or date and opening the original source. [Guide](../docs/part15-5.md)

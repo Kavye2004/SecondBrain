@@ -121,6 +121,7 @@ export async function library() {
         cues: item.video_cues ?? [],
         text: item.extracted_text || "",
         summary: item.summary,
+        summaryManual: item.summary_manual===true,
         tags: item.tags ?? [],
         url: item.source_url && /^https?:\/\//i.test(item.source_url) ? item.source_url : null,
         date: item.created_at.slice(0, 10),

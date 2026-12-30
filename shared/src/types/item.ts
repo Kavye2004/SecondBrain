@@ -21,6 +21,8 @@ export interface Item {
   title: string | null;
   extracted_text: string | null;
   summary: string | null;
+  summary_manual?: boolean;
+  tags_manual?: boolean;
   tags: string[];
   project_id: string | null;
   created_at: string; // ISO 8601

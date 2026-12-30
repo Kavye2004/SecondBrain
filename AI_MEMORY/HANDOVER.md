@@ -1,3 +1,11 @@
+## Part 15.6 · Manual summaries and tags
+
+Run 15.6 on the Part 15.5 develop branch. Check preflight, apply 0022 only if needed, run metadata-test and verify a long summary and an intentionally blank field across reloads. Test on the Mac before wrap. Keep the established three-dot picker when adding drag interactions. [Guide](../docs/part15-6.md)
+
+## Part 15.5 wrap and next milestones
+
+Start from confirmed Part 15.5, merge #46. Keep 15.6 metadata editing next. Reuse the 15.7 sidebar drag interactions in 15.8 for combining chat context. Preserve original chats, citations, custom titles and drafts. [Roadmap](../docs/SecondBrain-Part-15-Roadmap.md)
+
 ## Part 15.5 · Collections
 
 Start from #45 develop with SecondBrain-15.5.sh. Check SQL first, apply only missing 0021, run collection-test, then verify cross-project links and restore. Keep project retrieval separate. The next proposed step is safe manual metadata editing. [Guide](../docs/part15-5.md)

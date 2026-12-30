@@ -39,6 +39,11 @@ test("enrichment skips existing summaries, blank sources and rejects mismatched 
   const skip = async () => assert.fail("Unexpected model call or write");
   assert.equal(await enrichLocally(job, read, skip, skip), false);
   item.summary = null;
+  item.summary_manual = item.tags_manual = true;
+  assert.equal(await enrichLocally(job, read, skip, skip), false);
+  item.tags_manual = false;
+  assert.equal(await enrichLocally(job, read, async (_, _summary, tags) => tags[0] === "new",
+    async () => ({summary:"ignored",tags:["new"]})), true);
   item.extracted_text = " ";
   assert.equal(await enrichLocally(job, read, skip, skip), false);
   item.user_id = "other";

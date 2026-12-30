@@ -18,7 +18,7 @@ export async function POST(request:Request) {
     });
     if (!res.ok) return new Response(null,{status:res.status});
     const data=await res.json();
-    return Response.json(read?{text:data.extracted_text??"",summary:data.summary,cues:data.video_cues??[]}:data,
+    return Response.json(read?{text:data.extracted_text??"",summary:data.summary,summaryManual:data.summary_manual===true,cues:data.video_cues??[]}:data,
       {headers:{"Cache-Control":"private, no-store"}});
   } catch {return new Response(null,{status:503});}
 }
