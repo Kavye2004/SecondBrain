@@ -1,11 +1,11 @@
 # SecondBrain · Remaining Part 15 roadmap
 
-Updated 31 December 2026. The Mac log confirms PR #46 merged and synchronized, with develop at `b472142` and main at `48f4950`. The read-only Collections check passed. Part 15.6 is packaged for verification. Parts 15.7 and 15.8 remain planned.
+Updated 31 December 2026. Part 15.6 is confirmed through PR #47. Part 15.7 is packaged for Mac verification. Part 15.8 is next.
 
 | Milestone | Goal |
 | --- | --- |
 | [15.6](part15-6.md) | Edit tags and summaries independently and protect changes during AI updates. |
-| 15.7 | Drag saved chats, files and saved items into existing or new collections. |
+| [15.7](part15-7.md) | Drag saved chats, files and saved items into existing or new collections. |
 | 15.8 | Bring earlier chat context into another chat or a new chat and suggest a title covering the combined discussion. |
 
 ## 15.7 · Drag into Collections
@@ -16,7 +16,7 @@ Updated 31 December 2026. The Mac log confirms PR #46 merged and synchronized, w
 4. Hover over **New collection** to reveal the creation panel with the dragged item attached. Dropping opens the name field. Create the collection and its first membership together only after the user confirms. Cancelling leaves no empty collection.
 5. Show the saved location and offer Undo for the newly added membership. Escape, dropping outside, or cancelling returns the sidebar to its previous state. Hover alone never writes data.
 
-Reuse the Part 15.5 membership commands. Validate ownership at save time and reject expired, deleted or archived targets. Keep the existing three-dot picker, keyboard controls and a touch alternative for devices without hover.
+Migration 0023 wraps the Part 15.5 membership commands so Undo only affects the link created by that drop. Validate ownership at save time and reject expired, deleted or archived targets. Keep the existing three-dot picker, keyboard controls and a touch alternative for devices without hover.
 
 ## 15.8 · Combine chat context
 

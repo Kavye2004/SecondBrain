@@ -342,7 +342,7 @@ function Browser({scope,items,chat,data,update,refresh}:Props&{data:ProjectBoard
         {shown.slice(0,limit).map(row=><div className="pjRow" key={row.id}>
           <input type="checkbox" aria-label={"Select "+row.title} checked={picked.includes(row.id)} disabled={!picked.includes(row.id)&&picked.length>=100}
             onChange={e=>pick(e.target.checked?[...picked,row.id]:picked.filter(i=>i!==row.id))}/>
-          <button className="pjOpen" onClick={()=>router.push((kind==="files"?"/library/":"/chat/")+row.id)}>
+          <button className="pjOpen" data-collect-id={row.id} data-collect-title={row.title} data-collect-type={kind==="chats"?"chat":row.type} onClick={()=>router.push((kind==="files"?"/library/":"/chat/")+row.id)}>
             <Icon name={row.type}/><span>{row.title}<small>{row.parent?path(tree,row.parent):"Unassigned"} · {row.date.slice(0,10)}</small></span>
           </button>
           <button className="icon" aria-label={"Move "+row.title} title="Move to project" onClick={()=>{pick([row.id]);open("transfer")}}><Icon name="folder"/></button>

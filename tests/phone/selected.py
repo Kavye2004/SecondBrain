@@ -39,7 +39,7 @@ with sync_playwright() as pw:
    expect(btn("Choose sources")).to_contain_text("Compare")
    btn("Use all").click()
    expect(p.locator(".rangeBar")).to_contain_text("All Library items")
-   btn("Projects · 15").click()
+   p.locator(".demoFlag").get_by_role("button",name="Projects",exact=True).click()
    trail=p.get_by_role("navigation",name="Project path")
    expect(trail).to_contain_text("GATE CSE / Algorithms")
    btn("New subproject").click()

@@ -31,9 +31,17 @@ try{
  const other=await val("insert into item(user_id,source_type)values($1,'text') returning id",[b]);
  const chat=await val("insert into chat_session(user_id)values($1) returning id",[b]);
  await run('0021_collections');
+ const readiness=async()=>(await db.query(sql('docs/15-7-preflight.sql'))).rows[0].next_step;
+ assert.equal(await readiness(),'STOP');
+ await run('0022_item_metadata');
+ assert.equal(await readiness(),'0023');
+ await run('0023_collection_drop');
+ assert.equal(await readiness(),'DONE');
+ const drop=(cmd,owner=a)=>val('select public.collection_drop_v1($1,$2)',[owner,JSON.stringify(cmd)]);
  assert.equal(await pre(),'DONE');
  for(const role of ['anon','authenticated']){
   await db.exec('set role '+role);
+  await assert.rejects(drop({op:'list'}),/permission denied/);
   await assert.rejects(list(),/permission denied/);
   await assert.rejects(val('select * from collection_file'),/permission denied/);
   await db.exec('reset role');
@@ -54,9 +62,40 @@ try{
  assert.equal((await call({op:'list'},b)).groups.length,0);
  await assert.rejects(call({op:'rename',id,name:'Stolen'},b));
  await assert.rejects(call({op:'add',id,files:[other],chats:[]},b));
+ assert.deepEqual(await drop({op:'list'}),await list());
+ const original=await drop({op:'drop',entry:file,id,kind:'files'});
+ assert.equal(original.duplicate,true);assert.equal(original.receipt,undefined);
+ for(const [kind,entry] of [['chats',session],['files',file]]){
+  const cmd={op:'drop',id:second,kind,entry};
+  await assert.rejects(drop(cmd,b));
+  const linked=await drop(cmd);
+  assert.ok(linked.receipt);
+  const repeat=await drop(cmd);
+  assert.ok(repeat.duplicate);assert.equal(repeat.receipt,undefined);
+  const undo={...cmd,op:'undo-drop',receipt:linked.receipt};
+  await assert.rejects(drop({...undo,receipt:crypto.randomUUID()}));
+  await assert.rejects(drop(undo,b));
+  assert.deepEqual((await drop(undo)).groups[1][kind],[]);
+  const again=await drop(cmd);
+  await assert.rejects(drop(undo));
+  await call({op:'remove',id:second,...empty,[kind]:[entry]});
+  await call({op:'add',id:second,...empty,[kind]:[entry]});
+  await assert.rejects(drop({...undo,receipt:again.receipt}));
+  assert.deepEqual((await list()).groups[1][kind],[entry]);
+ }
+ await assert.rejects(drop({op:'drop-new',name:'Ghost',kind:'files',entry:other}));
+ assert.equal((await list()).groups.length,2);
+ const created=await drop({op:'drop-new',name:'Weekend',kind:'chats',entry:session});
+ assert.deepEqual(created.groups[2].chats,[session]);
+ const undo={op:'undo-drop',id:created.changed,kind:'chats',entry:session,receipt:created.receipt};
+ await call({op:'archive',id:created.changed});
+ await assert.rejects(drop(undo));
+ await assert.rejects(drop({op:'drop',id:created.changed,kind:'files',entry:file}));
+ await call({op:'restore',id:created.changed});
+ assert.deepEqual((await drop(undo)).groups[2].chats,[]);
  await call({op:'add',id:second,...both});
  const twice=await call({op:'add',id:second,...both});
- assert.ok(twice.groups.every(x=>x.files.length===1&&x.chats.length===1));
+ assert.ok(twice.groups.slice(0,2).every(x=>x.files.length===1&&x.chats.length===1));
  await call({op:'archive',id});
  await assert.rejects(call({op:'add',id,...both}));
  assert.deepEqual((await call({op:'restore',id})).groups[0].chats,[session]);
@@ -75,5 +114,8 @@ try{
  assert.deepEqual((await list()).groups[1].chats,[]);
  await db.exec('revoke execute on function public.collection_board_v1(uuid,jsonb) from service_role');
  assert.equal(await pre(),'STOP');
+ await db.exec('revoke execute on function public.collection_drop_v1(uuid,jsonb) from service_role');
+ assert.equal(await readiness(),'STOP');
+ console.log('PASS 0023 preflight, duplicate and stale Undo, old/new picker coexistence, atomic create and archive');
  console.log('PASS 0020→0021 preflight, ownership, permissions, atomic batches, overlap, restore, projects and deletion cleanup');
 }finally{await db.close()}

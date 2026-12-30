@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+Follow the [roadmap](../docs/SecondBrain-Part-15-Roadmap.md). Part 15.8 should preserve source histories, drafts, manual titles, evidence and project boundaries. Preview added context and let the user review a combined title. The current feature only links items to collections. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 Next implement [15.7](../docs/SecondBrain-Part-15-Roadmap.md) for sidebar expansion on hover and drops on existing or new collections. Then 15.8 combines context across chats with reviewable title suggestions. Historical entries follow. [Guide](../docs/part15-6.md)

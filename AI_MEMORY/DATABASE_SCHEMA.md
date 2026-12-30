@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+0023 adds nullable drop_receipt UUIDs to collection_file and collection_chat. The service-role collection_drop_v1 RPC takes the same per-owner advisory lock as 0021 and delegates membership changes to collection_board_v1. A fresh link gets a random receipt, while a duplicate never gets a receipt. Undo checks owner, collection, entry, kind and current receipt. Ordinary additions leave it null. The interface times out after 12 seconds. Database validity ends when the link disappears. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 0022 adds item.summary_manual, tags_manual, suggested_summary, suggested_tags and metadata_version. The owner-scoped item_metadata_v1 RPC is granted to service_role only. It checks the row and version under a lock. Per-field before-update triggers intercept direct AI writes. The version trigger runs last. Keep the trigger order and do not let worker updates set metadata_version or the protection flags. [Guide](../docs/part15-6.md)

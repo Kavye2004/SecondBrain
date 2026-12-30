@@ -110,7 +110,7 @@ export function SemanticSearch({ search, items, scope, visible }: {
               return Array.from(ids).join(",");
             });
           }}>
-            <summary><span className="hitHeading">{heading}<span aria-hidden="true">+</span></span>{preview}</summary>
+            <summary data-collect-id={item.id} data-collect-type={item.type} data-collect-title={title}><span className="hitHeading">{heading}<span aria-hidden="true">+</span></span>{preview}</summary>
             <article>
               <Link href={detail("filter", item.id)} prefetch={false}>Open in library →</Link>
               {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}

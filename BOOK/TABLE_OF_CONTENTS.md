@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+Volume 02 covers dragging from search, the reader and navigation. Volume 03 explains why Undo is tied to a specific membership. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 See volume 02 for editing, volume 03 for concurrent saves and volume 05 for AI protection. [Guide](../docs/part15-6.md)

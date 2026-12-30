@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+The supplied Mac output confirms 15.6 merged via PR #47, develop 25d499e and main efd5580 synchronized, and a successful read-only metadata check. Part 15.7 is prepared for verification. Live migration 0023 and GitHub publication remain unconfirmed. [Guide](../docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 The last confirmed Mac state is Part 15.5, PR #46. Part 15.6 is packaged for local verification. The live migration, physical phone and GitHub publication are pending. Next is Part 15.7, drag into Collections. [Guide](../docs/part15-6.md)

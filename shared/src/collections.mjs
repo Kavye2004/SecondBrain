@@ -6,7 +6,11 @@ export function collectionCommand(c){
  if(!c||typeof c!=="object"||Array.isArray(c))return false;
  const exact=(...keys)=>Object.keys(c).length===keys.length+1&&keys.every(key=>Object.hasOwn(c,key));
  const selection=()=>ids(c.files)&&ids(c.chats)&&c.files.length+c.chats.length<=100;
+ const entry=()=>uuid(c.entry)&&(c.kind==="files"||c.kind==="chats");
  switch(c.op){
+  case "drop":return exact("id","kind","entry")&&uuid(c.id)&&entry();
+  case "drop-new":return exact("name","kind","entry")&&label(c.name)&&entry();
+  case "undo-drop":return exact("id","kind","entry","receipt")&&uuid(c.id)&&entry()&&uuid(c.receipt);
   case "list":return exact();
   case "create":return exact("name","files","chats")&&label(c.name)&&selection();
   case "rename":return exact("name","id")&&label(c.name)&&uuid(c.id);

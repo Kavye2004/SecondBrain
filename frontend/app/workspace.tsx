@@ -1,4 +1,5 @@
 "use client";
+import {CollectionDrag} from "./collection-drag";
 import {Panel} from "./panel";
 
 import { ProfileEditor } from "./profile-editor";
@@ -454,6 +455,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         setMessage(notice);
       }} />
     </Panel>
+    <CollectionDrag key={scope} scope={scope} path={pathname}/>
     {editing&&<MetadataEditor key={editing.id} {...editing} scope={scope} close={()=>setEditing(undefined)}
       done={()=>{setEditing(undefined);bump(n=>n+1);setMessage("Metadata saved.");router.refresh()}}/>}
     {collect&&<CollectEntry entry={collect} scope={scope} close={()=>setCollect(undefined)}/>}
@@ -494,7 +496,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         {!items.length ? <p>Choose New item to save your first note, link or file.</p> :
           !matches.length && <p>No matches. Try another word or clear the filters.</p>}
         <div className={layout === "list" ? "rows" : "cards"}>
-          {matches.map(entry => <div className="tileWrap" key={entry.id}><button className="tile"
+          {matches.map(entry => <div className="tileWrap" key={entry.id}><button className="tile" data-collect-id={entry.id} data-collect-title={entry.title} data-collect-type={entry.type}
             onClick={() => { setReading(entry.id); reader.current?.showModal(); }}>
             <span className="meta" data-type={entry.type}><Icon name={entry.type}/>{typeLabel(entry.type)}</span>
             <time dateTime={entry.date}>{formatDate(entry.date)}</time>

@@ -1,3 +1,7 @@
+## Part 15.7 · Drag into Collections
+
+On desktop drag a Library item or saved chat over Collections. Pause on a collapsed sidebar to expand it. Drop on a collection or choose New collection and confirm its name. Undo removes just the new membership. On touch devices use ⋯ → Collections. Migration 0023 enables safe Undo. Earlier entries below are historical. [Guide](docs/part15-7.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 Use Library → ⋯ → Edit metadata on any saved source. Edited fields stay protected from future AI updates. Use Restore auto to preview the latest suggestion and save to accept it. Install migration 0022 after checking Supabase. Earlier entries below are release history. [Guide](docs/part15-6.md)

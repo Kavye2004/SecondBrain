@@ -184,7 +184,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
         }else router.push(detail("chat",row.id));
       }}/>,recentSlot)}
     <div className="chatNav">
-      <h2 dir="auto">{id ? title : "Chat"}</h2>
+      <h2 dir="auto" data-collect-id={loaded&&id&&!busy&&!editing?id:undefined} data-collect-type="chat" data-collect-title={title}>{id ? title : "Chat"}</h2>
       <div>
         {loaded && id && !editing && <span className="currentActions">
           <ChatActionsMenu key={id} current reset={!!custom} row={{id,title,pinned}} busy={!!busy}
