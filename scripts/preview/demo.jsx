@@ -1,3 +1,4 @@
+import {chapterPage} from '../../shared/src/chapters.mjs';
 import {Projects} from './projects';
 import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import {AccountScene} from '../../frontend/app/signature';
@@ -26,6 +27,31 @@ const notes=[
  ["video","Recursion walkthrough","computer science","Check the base case, then follow a single recursive call."],
  ["pdf","Field guide to observation","research","Record the time and location of every observation."],
  ["text","Planning the next semester and keeping track of weekly review sessions","habits","Leave room for review before adding more material."],
+ ["text","Learning that lasts","learning,revision",`## Active recall
+
+Retrieval practice means bringing an idea to mind before checking your notes. The effort exposes gaps that rereading can hide.
+
+For example, close your book and sketch a circuit from memory. Compare your drawing with the original and mark the missing connections.
+
+Use those gaps to decide what to practise next.
+
+## Spacing your practice
+
+Leave time between attempts so that you have to retrieve the idea again.
+
+For example, review the circuit tomorrow, in three days, and a week later. Bring the next attempt forward if you lose a key detail.
+
+## Learning from mistakes
+
+Keep a short error log. Record the question, your first attempt and the correction.
+
+Write down why the correction works. Test the same idea later with a different example.
+
+## A weekly review
+
+Choose two topics from the week and explain them without your notes.
+
+Check the explanations against the source. Turn each missing point into a question for the next session.`],
 ];
 const uid=i=>'12345678-1234-4234-8234-'+String(i).padStart(12,'0');
 let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title,original:title,status:i===8?'failed':'ready',
@@ -42,6 +68,22 @@ window.fetch=async(path,options)=>{
   const row=items.find(x=>x.id===id);
   if(!row)return Response.json({},{status:404});
   const rows=studyPassages({source_type:row.type,extracted_text:row.text});
+  if(action==='chapter'){
+    const page=chapterPage({source_type:row.type,extracted_text:row.text},index);
+    return Response.json({...page,sample:true,ai:true,revision:'sample'});
+  }
+  if(action==='teach'){
+    const page=chapterPage({source_type:row.type,extracted_text:row.text},index);
+    const examples=[
+      ['Start with an unaided attempt. It tells you what you can retrieve before the text gives you any hints.','Check the circuit drawing against the original. A missing wire identifies a connection to practise next.','Why draw the circuit before checking your book?','The drawing reveals gaps in recall that rereading can conceal.'],
+      ['Time between attempts gives you another chance to retrieve the idea.','Use the proposed intervals as a starting point, then shorten the next gap if you miss a detail.','When should you bring a review forward?','When you lose a key detail.'],
+      ['Compare your first attempt with the correction in the log.','Explain the reason behind the correction and apply it to another example.','What belongs in an error log?','The question, your first attempt and the correction.'],
+      ['Begin with two topics and explain both without notes.','Use the original to spot gaps and turn those gaps into questions.','What should you do with a missing point?','Turn it into a question for the next session.']
+    ];
+    const second=Math.min(2,page.notes.length);
+    const [first,next,q,a]=id===uid(19)?examples[index]:['Read the first passage and restate its main claim in your own words.','Check each detail in your explanation against the selected text.','What does the first note say?',page.notes[0].lead];
+    return Response.json({revision:'sample',index,lesson:{steps:[{point:first,source:1},{point:next,source:second}],question:q,answer:{point:a,source:id===uid(19)&&[1,3].includes(index)?2:1}}});
+  }
   if(action==='guide')return Response.json({...studyGuide(rows,page,query),sample:true,ai:true,revision:'sample'});
   const quote=rows[index].lead;
   const memory=id===uid(1)&&index===0;
@@ -111,5 +153,15 @@ function App(){
   </Suspense>
   <footer className="demoFlag">Sample <button onClick={()=>location.hash='/projects'}>Projects · 15</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
+}
+// Only the offline preview starts inside the lesson. Explicit demo routes remain available.
+if(!location.hash){
+ location.hash='/library/'+uid(19);
+ const ready=new MutationObserver(()=>{
+   const button=document.querySelector('.studyTrigger');
+   if(button){ready.disconnect();button.click()}
+ });
+ ready.observe(document.getElementById('root'),{childList:true,subtree:true});
+ setTimeout(()=>ready.disconnect(),6000);
 }
 createRoot(document.getElementById('root')).render(<App/>);

@@ -75,10 +75,18 @@ export async function verifyAnswer(question: string, answer: string, sources: Pa
     "verbatim into evidence with their integer labels. Otherwise return supported false and empty evidence." +
     (requireAll ? " Every source must contribute. If supported, use one separate evidence entry per source. Copy one exact quote from that label, preserving punctuation. Never merge text from different labels. Abstain if any source does not support the comparison." : "");
   const identification = /\b(?:recogni[sz]e|identify|distinguish|distinctive|identifies)\b/i.test(question);
+  // Constrain short comparison evidence to exact saved sentences. The
+  // independent claim check, source-specific matching and coverage still apply.
+  const choices = requireAll ? sources.map(s=>s.passage.trim().split(/(?<=[.!?।。！？])\s+|[\r\n]+/u)
+    .map(line=>line.trim()).filter(Boolean)) : [];
+  const pool=[...new Set(choices.flat())];
+  const constrain=choices.length>0&&choices.every(group=>group.length>0)&&pool.length<=24&&
+    pool.every(s=>s.length<=280)&&pool.join("").length<=2400;
+  const quoteSchema=constrain?{type:"string",enum:pool}:{type:"string"};
   const format = { type: "object", required: ["supported", "evidence"], additionalProperties: false,
     properties: { supported: { type: "boolean" }, evidence: { type: "array", maxItems: 5,
       items: { type: "object", additionalProperties: false, required: ["label", "quote"],
-        properties: { label: { type: "integer" }, quote: { type: "string" } } } } } };
+        properties: { label: { type: "integer" }, quote: quoteSchema } } } } };
   const response = await fetch("http://127.0.0.1:11434/api/chat", {
     method: "POST", redirect: "error", signal: AbortSignal.timeout(30000),
     headers: { "content-type": "application/json" },
@@ -92,6 +100,11 @@ export async function verifyAnswer(question: string, answer: string, sources: Pa
   if (!result.done || result.done_reason !== "stop") throw Error("Incomplete verification");
   const review = JSON.parse(result.message.content);
   const labels = checkedLabels(review, sources, question, trace);
+  if(constrain&&labels.length&&review.evidence.some((e:{label:number;quote:string})=>
+      !choices[sources.findIndex(s=>s.label===e.label)]?.includes(e.quote))){
+    trace?.("review-quote-mismatch");
+    return [];
+  }
   if (labels.length && identification && sources.some(s => s.passage.includes(answer)) &&
       !review.evidence.some((row: {quote:string}) => row.quote.includes(answer) || answer.includes(row.quote.trim()))) return [];
   return labels;

@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+A section begins at a recognized heading or the next group of five passages. An outline page contains twelve sections. Offsets use JavaScript UTF-16 units so slicing the original text reproduces the selected evidence, including emoji. Teaching rereads the source with the authenticated owner ID and compares its revision before selecting passages. Editing even one character invalidates an earlier revision. The shared study lock bounds simultaneous model calls within one API process. [Guide](../docs/part14-3.md)
+
 
 # Volume 03 — Backend
 

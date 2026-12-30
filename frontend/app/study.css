@@ -43,3 +43,69 @@ dialog.studyGuide[open] {display:flex;flex-direction:column}
   dialog.studyGuide {max-height:94dvh;width:96vw}
   .pageBody .studyGuide h2 {font-size:19px}
 }
+
+/* Chapter notes share the document reader’s typography and source anchors. */
+dialog.studyGuide[data-chapters=true] {width:min(948px,95vw);height:min(800px,92dvh);--inset:24px}
+.studySwitch {display:flex;align-items:center;gap:5px;padding:4px var(--inset) 14px;flex:none}
+.studyGuide .studySwitch button:not(.icon) {color:var(--dim);background:none;font-weight:540}
+.studyGuide .studySwitch button[aria-pressed=true] {background:var(--tint);color:var(--soft)}
+.chapterStatus {padding:var(--inset)}
+.chapterLayout {display:grid;grid-template-columns:228px minmax(0,1fr);flex:1;min-height:0;border-top:1px solid var(--line)}
+.chapterLayout nav,.chapterBody {overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;min-width:0}
+.chapterLayout nav {padding:19px 12px;background:var(--rail);border-right:1px solid var(--line)}
+.chapterLayout nav small {display:block;color:var(--dim);padding:0 12px 12px}
+.studyGuide .chapterLayout nav button:not(.icon) {width:100%;justify-content:flex-start;align-items:baseline;text-align:left;color:var(--text);background:none;margin:2px 0;font-weight:490;padding:11px 12px;gap:12px}
+.chapterLayout nav button b {flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;color:var(--dim);font-weight:550}
+.studyGuide .chapterLayout nav button[aria-current=step]:not(.icon) {background:var(--selected);color:var(--soft);font-weight:620}
+.chapterBody {padding:22px var(--inset) 26px;scrollbar-width:thin}
+.chapterBody select {display:none}
+.chapterCover {isolation:isolate;position:relative;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:6px;color:white;padding:22px;min-height:118px;background:#182366}
+.chapterCover:after {content:"";position:absolute;inset:0;background:linear-gradient(100deg,#101a5cbf,#15184a7a 65%,transparent);z-index:-1}
+.chapterCover .thought {z-index:-2}
+.chapterCover small {color:#e2e6ff;letter-spacing:.12em}
+.studyGuide .chapterCover h3 {color:white;font-size:clamp(20px,2vw,27px);line-height:1.15;margin:0;text-wrap:balance}
+.noteTools,.noteActions,.chapterLesson h4 {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.noteTools {margin:16px 0 5px}
+.noteTools h4 {margin-right:auto}
+.studyGuide .noteTools button:not(.icon),.studyGuide .noteLink:not(.icon) {padding:4px 7px;font-size:12px;min-height:32px;background:none}
+.studyGuide .noteLink:not(.icon) {padding-inline:0;gap:4px}
+.studyGuide .noteLink svg {width:14px;height:14px}
+.sourceNotes {list-style:none;padding:0;margin:0}
+.sourceNotes li {display:flex;align-items:flex-start;gap:13px;padding:15px 0;border-top:1px solid var(--line)}
+.sourceNotes li>b {flex:none;display:grid;place-items:center;border-radius:9px;background:var(--tint);font-size:12px;font-weight:640;color:var(--soft);height:25px;width:25px}
+.sourceNotes li p {margin:0;font-size:15px;line-height:1.62;color:var(--ink)}
+.noteActions span {font-size:12px;color:var(--dim)}
+.sourceNotes details {font-size:13px;color:var(--dim);padding-block:3px}
+.sourceNotes details summary {cursor:pointer;display:list-item}
+.sourceNotes blockquote {margin-top:8px;white-space:pre-wrap;border-left:2px solid var(--edge);padding-left:12px}
+.chapterLesson {border:1px solid var(--edge);border-radius:16px;padding:17px;background:linear-gradient(132deg,var(--tint),var(--bg))}
+.chapterLesson h4 svg {width:20px;height:20px;color:var(--accent)}
+.studyGuide .chapterLesson button.teachButton {background:var(--action);color:white}
+.studyGuide .chapterLesson button.teachButton:hover {background:var(--deep)}
+.chapterLesson ol {margin-left:19px;list-style:decimal}
+.chapterLesson li::marker {color:var(--accent);font-weight:620}
+.chapterLesson .recall {border-top:1px solid var(--edge);padding-top:12px}
+.chapterLesson .recallAnswer {margin-top:10px}
+.chapterLesson [role=alert] {padding:0}
+@media(max-width:720px){
+  dialog.studyGuide[data-chapters=true] {--inset:14px;height:94dvh;width:96vw}
+  .workspace .studyGuide header {padding-top:12px;padding-bottom:5px}
+  .studySwitch {padding-bottom:10px;gap:2px}
+  .studyGuide .studySwitch button:not(.icon) {font-size:13px;min-height:36px;gap:5px;padding:6px 8px}
+  .chapterLayout {grid-template-columns:minmax(0,1fr)}
+  .chapterLayout nav {display:none}
+  .chapterBody {padding-top:12px}
+  .chapterBody select {display:block;width:100%;font-size:16px;margin:0 0 12px;background-color:var(--rail)}
+  .chapterCover {min-height:94px;padding:16px}
+  .sourceNotes li {gap:9px}
+  .studyGuide .noteTools {gap:2px}
+  .noteTools h4 {font-size:16px}
+  .studyGuide .noteTools button:not(.icon) {padding-inline:4px}
+  .chapterLesson {padding:13px}
+  .studyGuide footer {padding-block:7px}
+}
+@media(max-height:510px){
+  dialog.studyGuide[data-chapters=true] {height:96dvh;max-height:96dvh;overflow:auto}
+  .chapterLayout {flex:none;height:auto}
+  .chapterLayout nav,.chapterBody {overflow:visible}
+}

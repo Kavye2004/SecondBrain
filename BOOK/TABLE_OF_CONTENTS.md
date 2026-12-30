@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+[Volume 02](Volume_02_Frontend.md) covers reader navigation and export. [Volume 03](Volume_03_Backend.md) explains source windows and stale reads. [Volume 05](Volume_05_AI_Pipeline.md) covers referenced lessons and constrained comparison review. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 Volume 02 covers Chat navigation, dialogs and the right pane. Volume 05 covers the comparison test. Next is 14.3, then nested projects in Part 15. [Guide](../docs/part14-2-1.md)

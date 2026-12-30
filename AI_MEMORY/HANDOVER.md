@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+Install on the existing 14.2.1 develop checkout. Retest the earlier review-quote-mismatch with model-test and the chapter sample with study-test. Keep refusal checks enabled. No SQL. The sample HTML uses prepared answers. Review actual files and both local checks before wrap. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 Apply the cumulative patch on develop. It recognizes 13.2E, 14.1 and 14.2 files including an uncommitted installation. Never reset local edits. Repeat the Ollama model check and keep the first rejection code for diagnosis. Physical phone and real account checks remain local. [Guide](../docs/part14-2-1.md)

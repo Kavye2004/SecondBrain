@@ -1,3 +1,7 @@
+## Part 14.3 · Chapter notes and deeper explanations
+
+Authenticated POST /items/:id/study accepts action chapter with zero-based index and optional revision. Response includes outline, notes, total, printed, title, part, index, revision and ai. Action teach requires index and revision and returns lesson, index and revision. The Next /study proxy adds session authorization after checking X-Workspace. Reject foreign items (404), stale content (409), missing text (422), disabled AI (403), busy model (429) or unavailable lesson (503). Responses use private, no-store. [Guide](../docs/part14-3.md)
+
 ## Part 14.2.1 · Chat and workspace controls
 
 No endpoint or schema change. The rail uses the existing owner-scoped list request in 50-row pages. Search sends a trimmed query of at most 120 characters after a short delay. Responses from superseded searches are discarded. [Guide](../docs/part14-2-1.md)
