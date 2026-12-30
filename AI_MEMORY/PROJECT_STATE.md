@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+The supplied Mac log confirms merge #45, develop 4792b35, main 3a7f4e5 and the read-only project-test. Part 15.5 adds the first remaining Part 15 organization milestone. Migration 0021 and live publication remain unconfirmed. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 This is a navigation update to Part 15. Last confirmed upstream merge is #44. Part 15 installation, live 0020 status and publication still need confirmation. No further migration or roadmap milestone is included. [Guide](../docs/part15-0-1.md)

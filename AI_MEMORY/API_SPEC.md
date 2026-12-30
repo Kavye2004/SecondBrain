@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+POST /collection-data verifies the current workspace, validates a command and forwards it to authenticated POST /collections. Both return private, no-store responses. Commands are list, create, rename, add, remove, archive and restore. The backend supplies the owner. The shared validator accepts only exact fields and at most 100 file and chat IDs combined. A create also accepts two empty arrays. The response includes changed, groups and chat labels. [Guide](../docs/part15-5.md)
+
 ## Part 15 · Projects and subprojects
 
 Next POST /project-data validates X-Workspace and forwards to bearer-authenticated POST /projects. Supported operations are list, create, rename, move, trash, restore, files, chats and search. A write returns the owner board. Files and chats accept 1–100 unique IDs and nullable parent. Search takes id, nested and query. Chat accepts a project object with id and nested, mutually exclusive with selection. A project answer includes the sessionId and project stamp. Missing scopes fail closed. [Guide](../docs/part15.md)

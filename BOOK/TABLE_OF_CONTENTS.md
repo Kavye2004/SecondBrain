@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Volumes 02 and 03 explain the new browser and storage model for collections. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Volume 02 covers the shared sidebar, inline subprojects, keyboard controls and mobile drawer. [Guide](../docs/part15-0-1.md)

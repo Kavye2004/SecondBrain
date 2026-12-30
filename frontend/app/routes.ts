@@ -1,5 +1,5 @@
 export const paths = {
-  filter: "/library", projects: "/projects", search: "/search", chat: "/chat", map: "/brain-map", settings: "/settings",
+  filter: "/library", projects: "/projects", collections: "/collections", search: "/search", chat: "/chat", map: "/brain-map", settings: "/settings",
 };
 export type View = keyof typeof paths;
 

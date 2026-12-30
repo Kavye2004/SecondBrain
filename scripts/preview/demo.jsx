@@ -1,3 +1,4 @@
+import {sampleCollections} from "./collections.mjs";
 import {chapterPage} from '../../shared/src/chapters.mjs';
 import {startProjects,inProject,sampleProject,previewBoard} from './projects';
 import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
@@ -65,7 +66,17 @@ sessions[0].turns=["What helps a memory stick?","How can I test myself?","How of
 let refresh;
 const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
 window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
+const collections=sampleCollections([
+ {id:uid(501),name:"Exam essentials",archived:false,files:[1,2,4,6,10].map(uid),chats:[101,102].map(uid)},
+ {id:uid(502),name:"Learning science",archived:false,files:[1,3,5,19].map(uid),chats:[101].map(uid)},
+ {id:uid(503),name:"Watch later",archived:false,files:[8,9].map(uid),chats:[]},
+ {id:uid(504),name:"First semester",archived:true,files:[4,9].map(uid),chats:[103].map(uid)}
+]);
 window.fetch=async(path,options)=>{
+ if(path==="/collection-data"){
+   const b=collections(JSON.parse(options.body),items,sessions);
+   return Response.json(b,{status:b.error?409:200});
+ }
  if(path==="/project-data")return previewBoard(JSON.parse(options.body),items,sessions);
  if(path==='/references'){
   const {mode,value,consent}=JSON.parse(options.body);
@@ -168,7 +179,7 @@ function App(){
   <footer className="demoFlag">Sample <button onClick={()=>location.hash='/projects'}>Projects · 15</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash)location.hash="/projects";
+if(!location.hash)location.hash="/collections";
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

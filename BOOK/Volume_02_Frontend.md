@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Open Collections in the navigation drawer. Select Add items and choose a document and a saved chat. In the Library three-dot menu, use Collections to add the same document to a second list. Open the first list, remove the document and use Undo. Check its original project and the second list. Try searching by tag or date and opening the original source. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Use Files between Workspace and Recent. Change layout or filter without opening another panel. On a phone, Browse files opens the drawer before loading source text. For a nested folder, press folder-plus on the intended parent, type a name and press Enter. Escape cancels. Try a duplicate name, correct it, and check the breadcrumb. The root dialog controls the current Include subprojects switch. It does not change permissions or create independent memory. [Guide](../docs/part15-0-1.md)

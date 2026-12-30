@@ -1,6 +1,6 @@
 ## Part 15 · Projects and subprojects
 
-The original plan below is retained for context. Steps 15.1–15.4 now cover persistence, browsing, retrieval and project-level recovery. The UI uses keyboard-accessible destination controls. Drag-and-drop, many-to-many collections, duplicate review and general file recovery remain future work. [Guide](../docs/part15.md)
+The original plan below is retained for context. Steps 15.1–15.4 now cover persistence, browsing, retrieval and project-level recovery. The UI uses keyboard-accessible destination controls. [15.5](part15-5.md) adds many-to-many collections. Drag-and-drop, duplicate review and general file recovery remain future work. [Guide](../docs/part15.md)
 
 # Part 15 · Projects and subprojects
 

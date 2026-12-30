@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Start from #45 develop with SecondBrain-15.5.sh. Check SQL first, apply only missing 0021, run collection-test, then verify cross-project links and restore. Keep project retrieval separate. The next proposed step is safe manual metadata editing. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Use SecondBrain-15.0.1.sh on develop. Either 14.4 or Part 15 sources can be present, including uncommitted installer output. Run preflight if uncertain about 0020, test and use the latest wrap. Keep edits on a mismatch. Wait for the user before the next feature milestone. [Guide](../docs/part15-0-1.md)

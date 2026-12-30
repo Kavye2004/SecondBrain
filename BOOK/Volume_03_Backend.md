@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+A collection stores references through two junction tables. Each link must match the same owner on both ends. An authenticated command changes the entire batch in one PostgreSQL transaction. The database rejects foreign or missing IDs, and a repeated add is harmless. The reverse indexes make link cleanup efficient. Archiving retains links. Removing the original permanently also removes its links. [Guide](../docs/part15-5.md)
+
 ## Part 15 · Projects and subprojects
 
 Two simultaneous reciprocal moves can create a cycle even if each passes an isolated check. The project writer obtains an owner-specific transaction lock before walking destination ancestors. A batch update checks its affected row count. A missing or foreign ID raises an error and rolls back the entire batch. Trash marks one node, which lets independently hidden branches retain their status across restoration. [Guide](../docs/part15.md)

@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+Collections load on demand. The page joins existing Library metadata with membership IDs and owner-scoped chat titles from the new RPC. Selection stays in per-tab workspace state. No extra request is needed to open Library. Project identity, retrieval, saved answers and embeddings are unchanged. Collection lists currently return all membership links and chat labels for one owner. [Guide](../docs/part15-5.md)
+
 ## Part 15.0.1 · Sidebar Files and project explorer
 
 Workspace owns the filtered catalog and selection. FileTree lives in the shared rail. The reader and Connections share the remaining space. Width preferences ignore old files values. Project creation always passes a null parent for a root and the clicked row ID for an inline child. Moving, filing and restoring use the existing commands. [Guide](../docs/part15-0-1.md)

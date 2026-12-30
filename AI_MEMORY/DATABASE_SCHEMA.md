@@ -1,3 +1,7 @@
+## Part 15.5 · Collections
+
+0021 adds library_collection, collection_file and collection_chat. Composite owner keys enforce isolation. Links follow permanent item and chat deletion. Archiving changes a flag and preserves memberships. Names are unique per owner including archived names. Table access is revoked and RLS enabled. Only the service role can invoke the new collection_board_v1 RPC through the backend, apart from privileged database administrators. [Guide](../docs/part15-5.md)
+
 ## Part 15 · Projects and subprojects
 
 0020_projects.sql adds public.project with parent hierarchy, owner and trash flag. Composite keys enforce same-owner parents and file/chat assignments. Existing item.project_id is validated. chat_session.project_id is nullable. project_board_v1 handles editing, project_active_v1 and project_files_v1 define scope, project_rank_v1 ranks and project_finish_v1 persists a validated turn. Access is via server roles only. Data stays intact on code rollback. [Guide](../docs/part15.md)

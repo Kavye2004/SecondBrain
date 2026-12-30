@@ -103,6 +103,25 @@ with sync_playwright() as pw:
    btn("Move selected").click()
    expect(p.locator(".pjRow")).to_contain_text("How memory works")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  def collections():
+   nav("Collections")
+   btn("New collection").click()
+   p.get_by_label("Collection name").fill("Workshop")
+   btn("Create").click()
+   expect(p.locator(".clHero h2")).to_have_text("Workshop")
+   btn("Add items").click()
+   pick=p.locator(".clChoices")
+   pick.locator("input").first.check()
+   pick.locator("label").filter(has_text="Review 2").first.locator("input").check()
+   btn("Add selected").click()
+   expect(p.locator(".clRow")).to_have_count(2)
+   p.reload()
+   expect(p.locator(".clRow")).to_have_count(2)
+   p.locator(".clRow").first.locator(".icon").click()
+   expect(p.locator(".clRow")).to_have_count(1)
+   btn("Undo").click()
+   expect(p.locator(".clRow")).to_have_count(2)
+   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   def changes():
    files()
    f=p.locator('.tree .fileLine').filter(has_text='failed')
@@ -143,7 +162,7 @@ with sync_playwright() as pw:
    if p.locator('.sbArrival[open]').count():p.locator('.sbArrival button.primary').click()
    p.reload();expect(p.locator('.sourceText')).to_be_visible()
    p.locator('.accountTrigger').click();btn('Sign out').click();expect(p.locator('#email')).to_be_visible()
-  for scenario,w,h in [(login,390,844),(changes,390,844),(projects,390,844),(projects,1440,900),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:
+  for scenario,w,h in [(collections,390,844),(collections,1440,900),(login,390,844),(changes,390,844),(projects,390,844),(projects,1440,900),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:
    p=page(w,h)
    try:
     if scenario!=login:auth(p);p.goto(base+'/library');p.wait_for_selector('.filesToggle',state='attached')
