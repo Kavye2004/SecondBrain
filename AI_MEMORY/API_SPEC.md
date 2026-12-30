@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+No endpoint or schema change. The rail uses the existing owner-scoped list request in 50-row pages. Search sends a trimmed query of at most 120 characters after a short delay. Responses from superseded searches are discarded. [Guide](../docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 POST /chat and POST /chat/sessions/:id/messages accept optional selection containing mode ask or compare and a unique array ids of canonical lowercase UUIDs. Ask requires 1–5, Compare 2–5. Omit selection to use the whole library. Scoped results include selection, even on abstention. Invalid input returns 400. Missing or unready items and missing indexes return 409 with SELECTION_UNAVAILABLE or SELECTION_NOT_INDEXED. History retains the scope in the result. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

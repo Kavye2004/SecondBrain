@@ -3,13 +3,13 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 import sys,os
 with sync_playwright() as pw:
- for engine in ['chromium','webkit']:
+ for engine in (sys.argv[2:] or ['chromium','webkit']):
   b=pw.chromium.launch(executable_path=os.getenv('SB_TEST_CHROME') or None) if engine=='chromium' else pw.webkit.launch()
   p=b.new_page(viewport={'width':1440,'height':900},has_touch=True,reduced_motion='reduce')
   p.set_default_timeout(5000)
   errors=[]
   p.on('pageerror', lambda e:errors.append(str(e)))
-  p.goto(Path(sys.argv[1]).resolve().as_uri())
+  p.goto(Path(sys.argv[1]).resolve().as_uri()+'#/login')
   def button(name):return p.get_by_role('button',name=name,exact=True)
   def grip(pane):return p.locator('.grip-'+pane)
   def value(pane):return int(grip(pane).get_attribute('aria-valuenow'))
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
   assert value('files')==260
   button('Reset all widths').click();button('Done').click()
   for pane in initial:assert value(pane)==initial[pane]
-  button('Open saved chats').click()
+  button('Search chats').click();button('Close search').click()
   expect(p.locator('.chatRow').first).to_be_visible()
   p.locator('.rail a[aria-label="Brain map"]').click()
   expect(grip('map')).to_be_visible()

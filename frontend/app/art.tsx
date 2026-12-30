@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  rightPane:"M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M15 4v16",
   panes:"M4 4H20Q22 4 22 6V18Q22 20 20 20H4Q2 20 2 18V6Q2 4 4 4M8 4V20M16 4V20",
   history:"M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2",
   pin:"M14 3l7 7-2 2-2-1-5 5 1 3-1 1-8-8 1-1 3 1 5-5-1-2zM8 16l-5 5",

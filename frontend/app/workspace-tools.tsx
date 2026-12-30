@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 
 import { useEffect, useRef, useState } from "react";
 import { ThemePicker } from "./theme-picker";
@@ -45,7 +46,7 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
     <button className="icon launch" aria-label="Quick open" title="Quick open (⌘K or Ctrl K)" onClick={show}>
       <Icon name="search"/><span>Search SecondBrain</span><kbd>⌘ K</kbd>
     </button>
-    <dialog onClose={() => setVisible(false)} className="palette" ref={dialog} aria-label="Quick open">
+    <Panel onClose={() => setVisible(false)} className="palette" ref={dialog} aria-label="Quick open">
       <div className="dialogHead">
         <Icon name="search"/>
         <input ref={search} role="combobox" aria-expanded="true" aria-controls="choices"
@@ -70,7 +71,7 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
       </div>
       {!matches.length && <p>No matching files</p>}
       <footer>↑ ↓ &nbsp; Navigate　 ↵ &nbsp; Open　 Esc &nbsp; Close</footer>
-    </dialog>
+    </Panel>
   </>;
 }
 
@@ -81,7 +82,7 @@ export function Appearance({font,setFont,size,setSize,motion,setMotion}: Setting
   return <>
     <button className="icon" aria-label="Appearance" title="Appearance" popoverTarget="appearance"><Icon name="theme"/></button>
     <div id="appearance" popover="auto">
-      <h2>Appearance</h2>
+      <button className="icon panelX" aria-label="Close appearance" popoverTarget="appearance" popoverTargetAction="hide"><Icon name="close"/></button><h2>Appearance</h2>
       <Preferences size={size} setSize={setSize} font={font} setFont={setFont} motion={motion} setMotion={setMotion}/>
     </div>
   </>;

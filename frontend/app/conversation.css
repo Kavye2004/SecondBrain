@@ -1,0 +1,122 @@
+/* One document scroll for Chat. The sidebar has its own continuous list. */
+.workspace:has(.shelf[data-mode=chat]) {background:var(--bg)}
+.workspace .shelf[data-mode=chat] .canvas:has(.chatPage:not([hidden])) {margin:0;width:100%;max-width:none}
+.shelf .chatBox {padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;display:flex;flex-direction:column;min-height:calc(100dvh - var(--top) - var(--bottom) - var(--foot,0px))}
+.shelf .chatNav {position:sticky;top:var(--top);z-index:2;padding:10px clamp(14px,2.4vw,38px);gap:8px;flex-wrap:nowrap;border:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px)}
+.shelf .chatNav h2 {font-size:16px;letter-spacing:-.02em;font-weight:590;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.shelf .chatNav>div {flex:none;align-items:center;gap:5px;flex-wrap:nowrap}
+.chatNav .outline svg {width:17px;height:17px}
+.shelf .chatBox .conversation:not([hidden]) {display:flex;flex:1;flex-direction:column;width:min(760px,92%);margin:0 auto;min-width:0;padding-block:5px 20px}
+.shelf .chatBox .chatLog,.shelf .chatBox .chatLog:has(.chatStart) {max-height:none;overflow:visible;overscroll-behavior:auto;flex:1}
+.shelf .chatBox .conversation[data-empty=true] {justify-content:center;padding-bottom:clamp(28px,11vh,126px)}
+.shelf .chatBox .conversation[data-empty=true] .chatLog {flex:none}
+.shelf .chatBox .chatStart {width:100%;max-width:none;text-align:center;margin:0 auto 22px;padding:0;background:none;border:0}
+.chatStart .mindMark {position:relative;height:74px;width:94px;margin:0 auto 20px;isolation:isolate;--ribbonA:#4564ef;--ribbonB:#8954ed}
+.mindMark:before {content:"";position:absolute;inset:-75px -110px;z-index:-1;background:radial-gradient(ellipse,#7c76ff20,transparent 66%);pointer-events:none}
+.chatStart .mindMark .signature {position:static;width:100%;height:100%;padding:0;overflow:visible;background:none;border:0;color:var(--accent);transform:rotate(-10deg);opacity:1}
+.chatStart h1 {font-size:clamp(28px,3.2vw,43px);line-height:1.16;letter-spacing:-.052em;font-weight:660;color:var(--ink)}
+.shelf .chatStart p {max-width:100%;margin:12px auto 22px;font-size:15px;line-height:1.5;color:var(--dim)}
+.shelf .chatStart .prompts {display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.chatStart .prompts button {font-size:13px;line-height:1.35;border-radius:20px;background:var(--bg);padding:9px 14px}
+.chatStart .prompts button:hover {background:var(--tint);border-color:var(--accent)}
+.shelf .chatBox .askBar:not(.historyControls) {margin:0;background:var(--sheet);padding:14px 17px 12px;border:1px solid var(--edge);border-radius:23px;box-shadow:0 6px 22px #161d4010,0 1px 5px #161d4007;min-width:0}
+.shelf .chatBox .askBar:focus-within {border-color:var(--accent);box-shadow:0 0 0 3px var(--faint)}
+.conversation[data-empty=false] .askBar {position:sticky;bottom:calc(var(--bottom) + var(--foot,0px) + 13px);z-index:1}
+.conversation[data-empty=false] .askBar:before {content:"";pointer-events:none;position:absolute;z-index:-1;inset:auto 8px -16px;height:15px;background:var(--bg)}
+.chatBox .askBar textarea {min-height:45px;max-height:24dvh;font:inherit;color:var(--ink);line-height:1.5;resize:none;field-sizing:content;outline-offset:2px;padding:3px 4px}
+.askBar .rangeBar button:first-child {border-radius:20px;padding:7px 11px;border-color:transparent}
+.askBar .nameOption {float:right;max-width:35%;margin:0 0 6px 5px}
+.askBar .nameOption[open] {float:none;max-width:100%}
+.chatBox .nameOption summary {display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--dim);padding:7px;gap:6px;cursor:pointer}
+.nameOption summary svg {width:15px;height:15px;flex:none}
+.askBar .savebar {margin-top:7px;gap:9px;font-size:12px}
+.askBar .savebar .primary {border-radius:22px;padding:9px 15px;font-size:14px}
+.askBar .primary svg {width:18px;height:18px}
+.shelf .chatBox>.notice:not(:empty),.shelf .chatBox>.error:not(:empty),.shelf .chatBox>.historyControls {width:min(760px,92%);margin:0 auto 16px}
+.chatBox .exchange {padding:22px 0 18px;overflow-wrap:anywhere}
+.chatBox .question {background:var(--pane);border-radius:21px;max-width:85%;line-height:1.6;margin-bottom:25px}
+.chatBox .reply {line-height:1.75;color:var(--ink);white-space:pre-wrap}
+.chatBox .exchange h3 {display:flex;gap:7px;align-items:center}
+.chatBox .exchange>details {border-radius:12px;background:var(--rail);border:0}
+.chatBox .exchange>details summary {font-size:14px}
+.chatBox .exchange>details summary strong {font-weight:540}
+.chatPage {min-width:0}
+.shelf .rail {overscroll-behavior:contain;scrollbar-width:thin;gap:1px}
+.workspace .rail nav {display:flex;flex-direction:column;flex:none}
+.shelf .rail h3,.recentHead button:first-child {font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:640;color:var(--dim)}
+.shelf .rail h3 {display:flex;align-items:center;padding:9px 10px}
+.shelf .rail h3 small {font-size:11px;letter-spacing:normal}
+.shelf .rail h3:nth-of-type(2),.recentSlot {margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.shelf .rail nav a,.shelf .rail>button[data-type] {min-height:36px;padding-block:5px;font-size:13.5px;flex:none}
+.shelf .rail>button[data-type] svg {width:24px;height:24px;padding:4px}
+.recentSlot {min-width:0;flex:none;padding-bottom:9px}
+.recentHead,.recentHead button:first-child,.recentRows .openChat,.actionHeading {display:flex;align-items:center}
+.recentHead {justify-content:space-between;padding:0 2px 3px 10px}
+.recentHead button:first-child {gap:5px;min-height:34px}
+.recentHead button:first-child svg {width:14px}
+.recentHead .icon,.actionHeading .icon {width:34px;height:34px;color:var(--dim)}
+.recentRows .chatRow {margin:1px 0;padding:0 1px 0 0;border:0;border-radius:9px;min-height:36px;background:none}
+.recentRows .chatRow:hover,.recentRows .chatRow:focus-within {background:var(--hover)}
+.recentRows .chatRow:has([aria-current=true]) {background:var(--selected);color:var(--soft)}
+.recentRows .openChat {padding:6px 3px 6px 10px;gap:6px;font-size:13.5px;font-weight:460;min-height:36px}
+.recentRows .openChat:before {display:none}
+.recentRows .openChat span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.35}
+.recentRows .openChat svg {width:14px;height:14px;flex:none;color:var(--accent)}
+.recentRows .rowDots {width:33px;height:34px;color:var(--dim);flex:none}
+.recentRows time,.recentRows p,.recentRows .older {font-size:12px;color:var(--dim)}
+.recentRows p,.recentRows .older {padding:9px}
+.recentRows .older,.recentRows p button {color:var(--accent)}
+.shelf .rail>a:last-child {position:sticky;bottom:-18px;background:var(--rail);padding-block:10px;z-index:1;min-height:46px}
+dialog.findChats {width:min(540px,94vw);max-height:78dvh;padding:0}
+.findChats .dialogHead {position:sticky;top:0;align-items:center;background:var(--raised);border-bottom:1px solid var(--line);margin:0;padding:10px 14px;z-index:1}
+.findChats .dialogHead input {background:none;border:0;box-shadow:none;flex:1}
+.findChats .recentRows {padding:9px}
+.findChats .openChat {font-size:15px;min-height:46px}
+.actionHeading {justify-content:space-between;font-size:12px;color:var(--dim);padding-left:10px}
+.actionSheet:not([data-mode=actions]) .actionHeading {position:absolute;right:12px;top:12px}
+.actionSheet form h2 {padding-right:32px}
+dialog .panelX,#accountPanel button.panelX,#appearance button.panelX {position:absolute;right:9px;top:9px;z-index:1;width:34px;height:34px;font-size:23px;padding:5px}
+#accountPanel .identity {padding-right:35px}
+.rail .drawerX {display:none}
+.desk .connections h3 button.icon {margin-left:0;flex:none}
+.desk .connections h3 {gap:5px;font-size:15px}
+.desk .connections h3>a {flex:none}
+.linksToggle[aria-expanded=true] {color:var(--accent);background:var(--tint)}
+.shelf .desk .spread[data-links=false] {grid-template-columns:minmax(0,1fr)}
+.reopenLinks {display:none}
+@media(min-width:961px){
+  .shelf[data-collapsed=yes] .recentHead button:first-child,.shelf[data-collapsed=yes] #recentThreads {display:none}
+  .shelf[data-collapsed=yes] .recentHead {justify-content:center;padding:0}
+  .shelf[data-collapsed=yes] .recentHead .icon {width:40px}
+}
+@media(max-width:1119px){
+  .desk:not([data-focus=true]) .reopenLinks {display:flex;margin:10px auto 24px}
+  .shelf .bar .linksToggle {display:none}
+}
+@media(max-width:960px){
+  .workspace .shelf .rail {width:min(320px,87vw);padding-bottom:18px}
+  .shelf .rail .drawerX {display:flex;position:absolute;top:9px;right:13px;width:36px;height:36px;min-height:36px;padding:5px;justify-content:center}
+  .shelf .rail .drawerX svg {background:none;padding:3px}
+  .shelf .rail nav a,.shelf .rail>button[data-type],.recentRows .openChat,.recentRows .rowDots {min-height:42px}
+  .recentRows .rowDots {width:42px}
+}
+@media(max-width:600px){
+  .shelf .chatNav {padding:5px 11px 5px 16px}
+  .shelf .chatNav h2 {font-size:15px}
+  .chatStart .mindMark {height:53px;width:66px;margin-bottom:13px}
+  .shelf .chatStart p {font-size:14px;margin:10px auto 14px;max-width:310px}
+  .shelf .chatBox .askBar:not(.historyControls) {padding:11px;border-radius:18px}
+  .shelf .chatBox .conversation[data-empty=true] {padding-bottom:20px}
+  .shelf .chatStart .prompts {gap:5px}
+  .chatStart .prompts button {font-size:12px;padding:8px 12px}
+  .askBar .nameOption summary {font-size:0;gap:0}
+  .askBar .nameOption summary svg {height:19px;width:19px}
+  .askBar .rangeBar {font-size:12px}
+}
+@media(max-height:570px){
+  .shelf .chatNav {position:static}
+  .conversation[data-empty=false] .askBar {position:static}
+  .chatStart .mindMark {height:36px;width:46px;margin-bottom:10px}
+  .chatBox .chatStart h1 {font-size:26px}
+  .shelf .chatBox .conversation[data-empty=true] {padding-bottom:12px}
+}

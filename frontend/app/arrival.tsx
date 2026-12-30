@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -26,13 +27,13 @@ export function SigningIn({ opening }: { opening: boolean }) {
     const stop=setTimeout(()=>{if(node.isConnected && node.open)node.close();},30000);
     return () => { clearTimeout(stop); clearTimeout(show); clearTimeout(hint); if(node.isConnected && node.open)node.close(); };
   }, []);
-  return <dialog className="sbTransit" aria-labelledby="sbProgress" ref={modal}
-    onCancel={event => { if(!slow) event.preventDefault(); }}>
+  return <Panel className="sbTransit" aria-labelledby="sbProgress" ref={modal}>
+    <button type="button" className="icon panelX" aria-label="Close" onClick={()=>modal.current?.close()}>×</button>
     <Orbit />
     <h2 id="sbProgress" role="status">{opening ? "Opening SecondBrain…" : "Signing you in…"}</h2>
     {slow && <p>This is taking longer than usual. <button type="button"
       onClick={() => window.location.reload()}>Reload page</button></p>}
-  </dialog>;
+  </Panel>;
 }
 
 function consumeGreeting(scope: string) {
@@ -67,12 +68,13 @@ export function Welcome({ scope, name }: { scope: string; name?: string }) {
     } catch { /* The workspace remains usable without a greeting. */ }
   }, [scope]);
 
-  return <dialog className="sbArrival" ref={modal} aria-labelledby="sbWelcome">
+  return <Panel className="sbArrival" ref={modal} aria-labelledby="sbWelcome">
+    <button type="button" className="icon panelX" aria-label="Close" onClick={()=>modal.current?.close()}>×</button>
     <Orbit />
     <h2 id="sbWelcome"><span ref={greeting} />{name && <>, <bdi>{name}</bdi></>}!</h2>
     <p>Your SecondBrain is ready.</p>
     <button className="primary" type="button" onClick={() => modal.current?.close()}>
       Continue <span aria-hidden="true">→</span>
     </button>
-  </dialog>;
+  </Panel>;
 }

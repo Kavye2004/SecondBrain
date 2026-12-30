@@ -34,3 +34,11 @@ export function useTabField(scope: string, name: string, fallback = "", limit = 
   }, [scope, name, value, fallback]);
   return [value, setValue] as const;
 }
+
+export function chatDraftIds(scope:string){
+  const ids=new Set<string>();
+  for(const [key,value] of Object.entries(read(scope))){
+    if(key.startsWith("draft:")&&typeof value==="string"&&value.trim())ids.add(key.slice(6));
+  }
+  return ids;
+}

@@ -1,6 +1,6 @@
 import {useSyncExternalStore,lazy} from 'react';
 const listen=fn=>{addEventListener('hashchange',fn);return ()=>removeEventListener('hashchange',fn)};
-export function usePathname(){return useSyncExternalStore(listen,()=>location.hash.slice(1)||'/login')}
+export function usePathname(){return useSyncExternalStore(listen,()=>location.hash.slice(1)||'/chat')}
 const router={push(path){location.hash=path},replace(path){location.replace('#'+path)},refresh(){}};
 export const useRouter=()=>router;
 export function Link({href,prefetch,onClick,...props}){

@@ -1,4 +1,5 @@
 "use client";
+import {Panel} from "./panel";
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import {clamp,columns,parseSizes,type Pane,type Sizes} from "./pane-math";
 import {Icon} from "./art";
@@ -21,16 +22,17 @@ function useWidth(element?:React.RefObject<HTMLElement|null>){
   return width;
 }
 type Layout={
+  links:boolean;toggleLinks:()=>void;
   sizes:ReturnType<typeof columns>;prefs:Sizes;
   update:(pane?:Pane,value?:number)=>void;
 };
 const LayoutContext=createContext<Layout|null>(null);
 const labels={rail:"Navigation",files:"Files",links:"Connections",map:"Brain map inspector"};
 
-export function PaneFrame({children,collapsed}:{children:ReactNode;collapsed:boolean}){
+export function PaneFrame({children,collapsed,links,toggleLinks}:{children:ReactNode;collapsed:boolean;links:boolean;toggleLinks:()=>void}){
   const width=useWidth();
   const [prefs,set]=useState<Sizes>(read);
-  const sizes=columns(width,collapsed,prefs,window.innerWidth);
+  const sizes=columns(width,collapsed,prefs,window.innerWidth,links);
   useEffect(()=>{
     const timer=setTimeout(()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}},100);
     return ()=>clearTimeout(timer);
@@ -39,7 +41,7 @@ export function PaneFrame({children,collapsed}:{children:ReactNode;collapsed:boo
     if(!pane){set({});return}
     set(before=>({...before,[pane]:value}));
   }
-  return <LayoutContext.Provider value={{sizes,prefs,update}}>
+  return <LayoutContext.Provider value={{sizes,prefs,update,links,toggleLinks}}>
     <div className="paneFrame" style={{"--navSize":sizes.rail+"px","--filesSize":sizes.files+"px","--linkSize":sizes.links+"px"} as CSSProperties}>{children}</div>
   </LayoutContext.Provider>;
 }
@@ -90,12 +92,20 @@ export function MapPanes({children}:{children:ReactNode}){
     {children}<Grip pane="map" value={current} min={295} max={max}/>
   </div>;
 }
+export function useConnections(){
+  const {links,toggleLinks}=useContext(LayoutContext)!;
+  return {links,toggleLinks};
+}
 export function LayoutControls(){
+  const {links,toggleLinks}=useConnections();
+  const title=links?"Hide connections":"Show connections";
   const {update,sizes}=useContext(LayoutContext)!;
   const dialog=useRef<HTMLDialogElement>(null);
   return <>
     <button className="icon layoutControl" title="Resize panes" aria-label="Resize panes" onClick={()=>dialog.current?.showModal()}><Icon name="panes"/></button>
-    <dialog ref={dialog} className="paneDialog" aria-label="Pane widths">
+    <button type="button" className="icon layoutControl linksToggle" aria-expanded={links} aria-label={title} title={title}
+      onClick={toggleLinks}><Icon name="rightPane"/></button>
+    <Panel ref={dialog} className="paneDialog" aria-label="Pane widths">
       <div className="dialogHead"><h2>Pane widths</h2><button className="icon" aria-label="Close" onClick={()=>dialog.current?.close()}><Icon name="close"/></button></div>
       <p>Drag a divider or use these sliders. The reader fills the space left over.</p>
       {(["rail","files","links"] as const).filter(n=>sizes[n]>68).map(n=>
@@ -105,6 +115,6 @@ export function LayoutControls(){
       <p>Reader <output>{sizes.reader} px</output></p>
       <div className="savebar"><button className="outline" onClick={()=>update()}>Reset all widths</button>
         <button className="primary" onClick={()=>dialog.current?.close()}>Done</button></div>
-    </dialog>
+    </Panel>
   </>;
 }

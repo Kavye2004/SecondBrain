@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+The supplied Mac log confirms installation and builds of 14.2. Its sample model comparison was declined. The user reports wrapping up, but the pasted log ends before any Git publish or merge output. Check the current Git state before reporting a revision. No new SQL since 0019. [Guide](../docs/part14-2-1.md)
+
 ## Part 14.2 · Selected-source chat
 
 Last confirmed GitHub merge is 13.2E, PR #39. The prepared release includes 14.1 and 14.2. Chat now supports one to five sources and comparisons with two to five. The nested project prototype is local to the preview. Neither 14.1 nor 14.2 installation, publishing or production project storage is assumed. [Mac guide](../docs/part14-2.md) · [Part 15 hierarchy](../docs/part15-projects.md)

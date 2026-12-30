@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+Choose Chat to start a conversation or choose a title under Recent to resume. The arrow beside Recent hides the list. Use the search icon beside it or in the chat toolbar. The whole page scrolls and ordinary drafts use per-tab storage. Close Connections with × and reopen it from the right-pane icon. Reader space grows while the pane is hidden. [Guide](../docs/part14-2-1.md)
+
 # Volume 02 — Frontend
 
 ## 2.1 What the user sees

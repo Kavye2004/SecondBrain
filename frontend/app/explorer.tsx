@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ReadSource } from "./source-content";
 import { Icon } from "./art";
 import { VideoReader } from "./video-reader";
-import { Divider } from "./panes";
+import { Divider,useConnections } from "./panes";
 import {Thread} from "./signature";
 import { Sky } from "./sky";
 import type { library } from "./session";
@@ -39,6 +39,7 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
   openType: () => void;
 }) {
   const compact=useSyncExternalStore(subscribe,()=>window.matchMedia("(max-width:760px)").matches,()=>false);
+  const {links,toggleLinks}=useConnections();
   const [focus, setFocus] = useState(false);
   const current = reading ? items.find(item => item.id === selected) : matches.find(item => item.id === selected) ?? matches[0];
   const [closed, setClosed] = useState<string[]>([]);
@@ -54,7 +55,7 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
   }
 
   return <div className="desk" data-reading={reading && !!current} data-focus={focus && !!current && (!compact || reading)}
-    onKeyDown={event => { if (event.key === "Escape") setFocus(false); }}>
+    onKeyDown={event => { if (event.key === "Escape"&&!document.querySelector("dialog[open]")) setFocus(false); }}>
     <section id="pane-files" className="files" aria-label="File explorer">
       {compact && !reading && art!=="plain" && <div className="mobileVista">{art==="mountains"?<Sky/>:<Thread/>}</div>}
       <div className="filesHead"><h1>Files <span>{matches.length}</span></h1>{layouts}</div>
@@ -79,7 +80,7 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
     </section>
     <Divider pane="files"/>
     {compact&&!reading ? null : current ? <section className="paper" key={current.id} aria-label="Reading pane">
-      <div className="spread">
+      <div className="spread" data-links={links}>
         <div className="pageBody" data-kind={current.type}>
           <div className="cover" data-art={art}>
             {art==="mountains"?<Sky/>:art==="thread"?<Thread/>:null}
@@ -95,8 +96,9 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
           <ReadSource key={current.id+current.status} item={current}>{full=>
             <DocumentBody item={full} filter={filter}/>}</ReadSource>
         </div>
-        <Divider pane="links"/>
-        <Connections actions={rename} current={current} items={matches} open={open} filter={filter}/>
+        {links?<><Divider pane="links"/>
+          <Connections actions={rename} current={current} items={matches} open={open} filter={filter} close={toggleLinks}/>
+        </>:<button className="outline reopenLinks" onClick={toggleLinks}><Icon name="rightPane"/>Show connections</button>}
       </div>
     </section> : <div className="blank">
       <div className="cover"><Thread/></div>
@@ -182,7 +184,8 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
 
 // Solid spokes represent other files. Hollow endpoints are actual tags on this source.
 // The citation map remains a separate view.
-function Connections({ current, items, open, filter, actions }: {
+function Connections({ current, items, open, filter, actions, close }: {
+  close:()=>void;
   actions: (item:Item)=>ReactNode;
   current: Item; items: Items; open:(item: Item) => void; filter:(tag:string)=>void;
 }) {
@@ -202,7 +205,9 @@ function Connections({ current, items, open, filter, actions }: {
   });
   const active = nodes.find(node=>node.id===hover);
   return <aside className="connections" id="pane-links">
-    <h3><Icon name="map"/>Connections<Link prefetch={false} className="icon" href="/brain-map" aria-label="Open Brain map" title="Open Brain map"><Icon name="arrow"/></Link></h3>
+    <h3><Icon name="map"/>Connections<Link prefetch={false} className="icon" href="/brain-map" aria-label="Open Brain map" title="Open Brain map"><Icon name="arrow"/></Link>
+      <button type="button" className="icon" aria-label="Close connections" title="Close connections" onClick={close}><Icon name="close"/></button>
+    </h3>
     {nodes.length > 0 && <div className="web">
       <svg viewBox="0 0 220 192" aria-hidden="true">
         {[41,79].map(r=><circle key={r} cx="110" cy="96" r={r}/>)}

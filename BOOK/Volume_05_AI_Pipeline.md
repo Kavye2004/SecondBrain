@@ -1,3 +1,7 @@
+## Part 14.2.1 · Chat and workspace controls
+
+A comparison still requires a quote from each selected source. The local check distinguishes abstention, missing source labels, evidence rejection and incomplete coverage. Its two synthetic passages bypass database retrieval, so also test real indexing separately. [Guide](../docs/part14-2-1.md)
+
 # Volume 05 — AI Pipeline
 
 *(started August 12, 2026)*

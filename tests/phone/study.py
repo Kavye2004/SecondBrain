@@ -3,7 +3,7 @@ import os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
- for engine in ['chromium','webkit']:
+ for engine in (sys.argv[2:] or ['chromium','webkit']):
   b=pw.chromium.launch(executable_path=os.getenv('SB_TEST_CHROME') or None) if engine=='chromium' else pw.webkit.launch()
   for w in [390,1440]:
    p=b.new_page(viewport={'width':w,'height':850},has_touch=True,reduced_motion='reduce')

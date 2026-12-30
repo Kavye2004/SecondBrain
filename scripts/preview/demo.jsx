@@ -31,6 +31,8 @@ const uid=i=>'12345678-1234-4234-8234-'+String(i).padStart(12,'0');
 let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title,original:title,status:i===8?'failed':'ready',
  text,summary:summary||null,tags:tags.split(','),date:'2026-12-'+String(27-i).padStart(2,'0'),cues:[],customTitle:null}));
 let sessions=['Memory and recall','Exam revision plan','Research methods','Research methods','How does sleep help?','Study techniques','Attention and focus','Graphs and trees','Spacing out practice','Psychology glossary','A week of revision','Review my lecture','Sorting examples','Where do I start?','Compare the readings','Learning habits'].map((title,i)=>({id:uid(i+101),title,original:title,pinned:i===0,created_at:'2026-12-'+String(27-i).padStart(2,'0')+'T09:15:00Z'}));
+// A long sample conversation makes page scrolling testable offline.
+sessions[0].turns=["What helps a memory stick?","How can I test myself?","How often should I review?","What can I do before bed?","What should I write down?","Give me another example.","How do I make a revision plan?"].map((question,i)=>turn(items[i],question));
 let refresh;
 const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
 window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
@@ -59,7 +61,7 @@ function turn(x,question){
 }
 async function chat({kind,id,title,query,pinned,question,selection}){
  let s=sessions.find(v=>v.id===id);
- if(kind==='list')return {sessions:sessions.filter(x=>x.title.toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
+ if(kind==='list')return {sessions:sessions.filter(x=>[x.title,...(x.turns??[]).flatMap(t=>[t.question,t.result.answer])].join(' ').toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
  if(kind==='graph')return {graph:sessions.map((x,i)=>({...x,links:items.slice(i,i+3).map(y=>({item_id:y.id,turns:1}))}))};
  if(kind==='related')return {related:{limited:false,indexed:items.length,links:items.slice(1,6).map(x=>({a:items[0].id,b:x.id,score:.84,same:false}))}};
  if(kind==='delete'){sessions=sessions.filter(x=>x.id!==id);return {deleted:id}}

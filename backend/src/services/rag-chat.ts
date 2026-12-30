@@ -125,7 +125,7 @@ export async function generateAnswer(
   // Scoped turns get one draft and one independent review. Never use the global span fallback.
   if (selected) {
     const instruction = selected === "compare"
-      ? " Compare all supplied sources on the requested topic. Explain similarities and differences. Cite every label. Abstain if a source cannot support the comparison."
+      ? " Compare all supplied sources on the requested topic. State each relevant fact with its subject and units. Avoid extra arithmetic or speculation. In citations include each supplied integer label exactly once, starting at 1. Abstain if a source cannot support the comparison."
       : " Use only the selected sources that support the answer.";
     return request(groundingPrompt + instruction + " " + style);
   }

@@ -97,3 +97,17 @@ test("chat handler rejects malformed selections and saves a selection alongside 
   owner="A";const response=await post(choice,url);
   assert.equal(response.statusCode,200);assert.deepEqual(response.json().selection,choice);assert.deepEqual(response.json(),stored);
 });
+
+test("comparison diagnostics identify the failed stage without weakening verification", async()=>{
+  for(const [deps,reason] of [
+    [{generate:async()=>({...result,citations:[1]})},"draft-missing-sources"],
+    [{review:async()=>[1]},"review-incomplete-coverage"],
+  ] as const){
+    const reasons:string[]=[];
+    const response=await askSelected("A","Compare durations",{},choice,undefined,
+      {...base,...deps,trace:code=>reasons.push(code)});
+    assert.equal(response.status,"insufficient_context");
+    assert.deepEqual(response.citations,[]);
+    assert.deepEqual(reasons,[reason]);
+  }
+});
