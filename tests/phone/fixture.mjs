@@ -1,3 +1,4 @@
+import {sampleMetadata} from "../../scripts/preview/metadata.mjs";
 import {sampleCollections} from "../../scripts/preview/collections.mjs";
 let collections;
 import {chapterPage} from "../../shared/src/chapters.mjs";
@@ -30,7 +31,11 @@ if(path==='/items'||path==='/items/catalog'){
  if(m==='expired')return send({},401)
  if(m==='offline')return send({},503)
  let data=m==='small'?rows.slice(0,1):rows;
- return send(path==='/items'?data:data.map(r=>({...r,extracted_text:r.extracted_text.slice(0,240)})))
+ return send(path==='/items'?data:data.map(r=>({...r,summary:r.summary?.slice(0,480),extracted_text:r.extracted_text.slice(0,240)})))
+}
+if(path==='/items/metadata'){
+ if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
+ const result=sampleMetadata(b,rows);return send(result,result.error?409:200)
 }
 if(path==='/collections'){const result=collections(b,rows,sessions);return send(result,result.error?409:200)}
 if(path==='/projects'){

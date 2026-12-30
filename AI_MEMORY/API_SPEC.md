@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+POST /item-metadata validates X-Workspace and forwards to authenticated POST /items/metadata. Both require JSON and use private no-store responses. Read accepts op=read and id. Edit takes op=edit, id, version and one or both fields. Omit to retain, null to restore, empty string or array to protect a blank. The server supplies p_owner. Expect 400 for invalid fields, 404 for unavailable items, 409 for stale edits and 503 for setup or service problems. Never retry a stale write automatically. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 POST /collection-data verifies the current workspace, validates a command and forwards it to authenticated POST /collections. Both return private, no-store responses. Commands are list, create, rename, add, remove, archive and restore. The backend supplies the owner. The shared validator accepts only exact fields and at most 100 file and chat IDs combined. A create also accepts two empty arrays. The response includes changed, groups and chat labels. [Guide](../docs/part15-5.md)

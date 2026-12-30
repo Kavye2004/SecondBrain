@@ -30,6 +30,23 @@ with sync_playwright() as pw:
   def files():
    if not p.locator('.rail').is_visible():btn('Toggle navigation').click()
    if p.locator('.filesToggle').get_attribute('aria-expanded')=='false':btn('Files').click()
+  def metadata():
+   files();dot('.tree').first.click();action('Edit metadata')
+   dialog=p.locator('.metaDialog')
+   summary=dialog.get_by_label("Summary",exact=True)
+   tags=dialog.get_by_label("Tags",exact=True)
+   expect(summary).to_have_value('A study of memory and learning.')
+   draft="Memory test. "*60+"Last word."
+   summary.fill(draft);tags.fill('study, #Study, learning')
+   btn('Save changes').click();expect(dialog).to_have_count(0)
+   p.reload();files();dot('.tree').first.click();action('Edit metadata')
+   expect(summary).to_have_value(draft);expect(tags).to_have_value("study, learning")
+   btn("Restore automatic summary").click();btn("Save changes").click()
+   expect(dialog).to_have_count(0)
+   files();dot('.tree').first.click();action('Edit metadata')
+   expect(summary).to_have_value('A study of memory and learning.');expect(tags).to_have_value("study, learning")
+   p.keyboard.press("Escape");expect(dialog).to_have_count(0)
+   recent();dot(".chatRow").first.click();expect(sheet().get_by_text("Edit metadata")).to_have_count(0)
   def menu():
    files()
    for loc in [dot('.tree').first,dot('.tree').last]:
@@ -162,7 +179,7 @@ with sync_playwright() as pw:
    if p.locator('.sbArrival[open]').count():p.locator('.sbArrival button.primary').click()
    p.reload();expect(p.locator('.sourceText')).to_be_visible()
    p.locator('.accountTrigger').click();btn('Sign out').click();expect(p.locator('#email')).to_be_visible()
-  for scenario,w,h in [(collections,390,844),(collections,1440,900),(login,390,844),(changes,390,844),(projects,390,844),(projects,1440,900),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:
+  for scenario,w,h in [(metadata,390,844),(metadata,1440,900),(collections,390,844),(collections,1440,900),(login,390,844),(changes,390,844),(projects,390,844),(projects,1440,900),(menu,360,740),(menu,768,960),(menu,844,390),(menu,1440,900)]:
    p=page(w,h)
    try:
     if scenario!=login:auth(p);p.goto(base+'/library');p.wait_for_selector('.filesToggle',state='attached')

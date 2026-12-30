@@ -115,7 +115,7 @@ export function SemanticSearch({ search, items, scope, visible }: {
               <Link href={detail("filter", item.id)} prefetch={false}>Open in library →</Link>
               {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url} ↗</a>}
               {expanded.split(",").includes(hit.id) && <ReadSource item={item}>{full=><>
-              {full.summary && <section className="digest"><h3>AI summary</h3>{full.summary}</section>}
+              {full.summary && <section className="digest"><h3>{full.summaryManual?"Your summary":"AI summary"}</h3>{full.summary}</section>}
               {full.text || hit.excerpt}</>}</ReadSource>}
             </article>
           </details> : <div className="previewOnly"><div>{heading}</div>{preview}</div>}

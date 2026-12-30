@@ -11,13 +11,18 @@ const store = {
     if (error || !data) throw Error("Catalog unavailable");
     return data as {id:string}[];
   },
-  async read(owner:string,id:string) {
+  async read(owner:string,id:string):Promise<{id:string;extracted_text:string|null;summary:string|null;video_cues:unknown;summary_manual?:boolean}|null> {
     const {supabase} = await import("../db/supabase.js");
-    const {data,error} = await supabase.from("item")
-      .select("id,extracted_text,summary,video_cues")
-      .eq("user_id",owner).eq("id",id)
+    const table=supabase.from("item");
+    // Keep source reading available during the 0022 rollout.
+    const query=(legacy:boolean)=>(
+      legacy ? table.select("id,extracted_text,summary,video_cues")
+             : table.select("id,extracted_text,summary,video_cues,summary_manual")
+    ).eq("user_id",owner).eq("id",id)
       .or("file_size_bytes.is.null,raw_file_ref.not.is.null,status.neq.processing")
       .abortSignal(AbortSignal.timeout(10000)).maybeSingle();
+    const result=await query(false);
+    const {data,error}=result.error?.code==="42703"?await query(true):result;
     if (error) throw Error("Reader unavailable");
     return data;
   },

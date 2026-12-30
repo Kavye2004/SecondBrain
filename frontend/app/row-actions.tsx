@@ -108,6 +108,9 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
       <button type="button" aria-label="Close actions" className="icon" disabled={pending} onClick={dismiss}><Icon name="close"/></button>
     </div>
     {mode==="actions"?<>
+      {!chat&&<button disabled={pending} onClick={()=>{
+        dismiss();window.dispatchEvent(new CustomEvent("sb-edit-metadata",{detail:{id,title}}));
+      }}><Icon name="edit"/>Edit metadata</button>}
       {pin && <button disabled={pending} onClick={()=>run(pin.toggle)}><Icon name="pin"/>{pin.active?"Unpin chat":"Pin chat"}</button>}
       <button disabled={pending} onClick={()=>choose("rename")}><Icon name="edit"/>Rename</button>
       <button disabled={pending} onClick={()=>{

@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+Use Library → ⋯ → Edit metadata on any saved source. Edited fields stay protected from future AI updates. Use Restore auto to preview the latest suggestion and save to accept it. Install migration 0022 after checking Supabase. Earlier entries below are release history. [Guide](docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 Collections group files and saved chats across projects. Add the same entry to several collections without moving it. Use the sidebar or choose Collections in a three-dot menu. Apply 0021 after the read-only check. Earlier releases below are historical. [Guide](docs/part15-5.md)

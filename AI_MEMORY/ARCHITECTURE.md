@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+The editor loads on demand. The catalog still caps summary previews at 480 characters. The new RPC reads both complete fields, ownership state and a version without a transcript. Reader refreshes use a revision context. The effective fields remain on item for ordinary search and display. A manual change never requests inference or rewrites chunks and embeddings. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 Collections load on demand. The page joins existing Library metadata with membership IDs and owner-scoped chat titles from the new RPC. Selection stays in per-tab workspace state. No extra request is needed to open Library. Project identity, retrieval, saved answers and embeddings are unchanged. Collection lists currently return all membership links and chat labels for one owner. [Guide](../docs/part15-5.md)

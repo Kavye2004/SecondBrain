@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+An AI task may finish while someone is editing. When it writes a protected column, PostgreSQL saves the incoming suggestion separately. The manual value stays visible in Library. Resetting a field restores that suggestion or its prior automatic value if no newer suggestion was written. An empty protected field is intentional. Editing never schedules inference. A worker can still generate missing automatic tags when the summary is protected. [Guide](../docs/part15-6.md)
+
 ## Part 15 · Projects and subprojects
 
 Project retrieval first expands active membership, then passes only these IDs to the owner-filtered passage ranker. Ranking considers every current indexed candidate before choosing up to five. The same evidence reviewer used for selected sources checks the draft. A membership and content version is checked again before saving. Moving a file between questions changes the next search while the prior cited excerpt remains historical. [Guide](../docs/part15.md)

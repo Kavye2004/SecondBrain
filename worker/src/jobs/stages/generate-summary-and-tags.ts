@@ -49,7 +49,7 @@ export async function generateSummaryAndTags(
   // has exactly one stage today, so this can't yet be hit in practice, but
   // it's the correct, forward-compatible behavior the moment a second
   // stage is added after this one. See adr/0010's Consequences.
-  if (item.summary) {
+  if (item.summary_manual ? item.tags_manual || item.tags.length : item.summary) {
     return;
   }
 

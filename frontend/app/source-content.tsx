@@ -3,11 +3,12 @@
 import {createContext,useContext,useEffect,useState, type ReactNode} from "react";
 import type {library} from "./session";
 type Entry = Extract<Awaited<ReturnType<typeof library>>, {state:"ready"}>["items"][number];
-type Content = Pick<Entry,"text"|"summary"|"cues">;
+type Content = Pick<Entry,"text"|"summary"|"summaryManual"|"cues">;
+export const MetadataRevision=createContext(0);
 export const Scope=createContext("");
 
 function useContent<T>(key:string,delay=0) {
-  const scope=useContext(Scope);
+  const scope=useContext(Scope),revision=useContext(MetadataRevision);
   const [attempt,retry]=useState(0);
   const [result,set]=useState<{key:string;attempt:number;data?:T;error?:string}>();
   useEffect(()=>{
@@ -30,7 +31,7 @@ function useContent<T>(key:string,delay=0) {
       finally {clearTimeout(timer);}
     },delay);
     return ()=>{live=false;clearTimeout(start);clearTimeout(timer);controller.abort();};
-  },[scope,key,attempt,delay]);
+  },[scope,key,attempt,delay,revision]);
   const active=result?.key===key && result.attempt===attempt ? result : undefined;
   return {data:active?.data,error:active?.error,retry:()=>retry(n=>n+1)};
 }

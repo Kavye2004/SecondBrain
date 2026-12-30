@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+See volume 02 for editing, volume 03 for concurrent saves and volume 05 for AI protection. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 Volumes 02 and 03 explain the new browser and storage model for collections. [Guide](../docs/part15-5.md)

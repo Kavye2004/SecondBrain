@@ -1,0 +1,65 @@
+"""Offline actual React components with an in-memory metadata adapter."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import os,sys
+with sync_playwright() as pw:
+ for engine in (sys.argv[2:] or ["chromium","webkit"]):
+  b=pw.chromium.launch(executable_path=os.getenv("SB_TEST_CHROME") or None) if engine=="chromium" else pw.webkit.launch()
+  for w in (390,1440,320):
+   p=b.new_page(viewport={"width":w,"height":810},has_touch=True,reduced_motion="reduce")
+   p.set_default_timeout(7500)
+   errors=[]
+   p.on("pageerror",lambda e:errors.append(str(e)))
+   p.on("request",lambda r:errors.append(r.url[:60]) if r.url.startswith("http") else None)
+   key="12345678-1234-4234-8234-000000000001"
+   p.goto(Path(sys.argv[1]).resolve().as_uri()+"#/library/"+key)
+   def btn(n):return p.get_by_role("button",name=n,exact=True)
+   dlg=p.locator(".metaDialog")
+   def editor():
+    p.locator(".metaOpen").click()
+    expect(dlg.locator("textarea")).to_be_visible()
+   def save():
+    btn("Save changes").click()
+    expect(dlg).to_have_count(0)
+   if w==320:btn("Switch to dark mode").click()
+   editor()
+   original=dlg.locator("textarea").input_value()
+   assert original and dlg.evaluate("d=>d.scrollWidth<=d.clientWidth+1")
+   assert dlg.evaluate("d=>d.getBoundingClientRect().left>=0&&d.getBoundingClientRect().right<=innerWidth+1")
+   p.mouse.click(1,1);expect(dlg).to_have_count(0)
+   editor()
+   summary=dlg.locator("textarea")
+   tags=dlg.locator("input")
+   expect(btn("Save changes")).to_be_disabled()
+   tags.fill('x'*49);expect(btn("Save changes")).to_be_disabled()
+   tags.fill(' #Review,revision,review, हिन्दी ')
+   summary.fill("Practise recall tomorrow.")
+   expect(dlg.locator(".metaChips button")).to_have_count(3)
+   btn("Remove revision").click()
+   save()
+   expect(p.locator(".insight")).to_contain_text("Your summary")
+   expect(p.locator(".insight")).to_contain_text("Practise recall tomorrow.")
+   expect(p.locator(".topics")).to_contain_text("#Review")
+   editor()
+   expect(tags).to_have_value("Review, हिन्दी")
+   btn("Clear summary").click();save()
+   expect(p.locator(".insight")).to_have_count(0)
+   editor();expect(summary).to_have_value("")
+   btn("Restore automatic summary").click()
+   expect(summary).to_have_value(original)
+   save();expect(p.locator(".insight")).to_contain_text("AI summary")
+   editor();expect(tags).to_have_value("Review, हिन्दी")
+   tags.fill("unsaved")
+   p.evaluate("""async id=>await fetch('/item-metadata',{body:JSON.stringify({op:'edit',version:3,id,tags:['other tab']})})""",key)
+   btn("Save changes").click()
+   expect(dlg.get_by_role("alert")).to_contain_text("changed elsewhere")
+   expect(tags).to_have_value("unsaved")
+   btn("Discard draft and reload").click()
+   expect(tags).to_have_value("other tab")
+   btn("Restore automatic tags").click();save()
+   expect(p.locator(".topics")).to_contain_text("#memory")
+   editor();btn("Close metadata editor").click();expect(dlg).to_have_count(0)
+   assert not errors,errors
+   print("PASS metadata",engine,w,flush=True)
+   p.close()
+  b.close()

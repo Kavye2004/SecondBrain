@@ -1,3 +1,11 @@
+## Part 15.6 · Manual summaries and tags
+
+Next implement [15.7](../docs/SecondBrain-Part-15-Roadmap.md) for sidebar expansion on hover and drops on existing or new collections. Then 15.8 combines context across chats with reviewable title suggestions. Historical entries follow. [Guide](../docs/part15-6.md)
+
+## Part 15.5 wrap and next milestones
+
+Keep 15.6 for metadata editing. In 15.7, hover to expand navigation and Collections, then drop a saved chat or Library item onto an existing or new collection. In 15.8, drag chats into existing or new chats with source context and an editable combined title. [Roadmap](../docs/SecondBrain-Part-15-Roadmap.md)
+
 ## Part 15.5 · Collections
 
 Verify the same PDF and chat in multiple collections, independent removal and restoration. Test on a physical phone. Remaining Part 15 work includes preserving manual tags and summaries during regeneration, file recovery, duplicate review and export. [Guide](../docs/part15-5.md)

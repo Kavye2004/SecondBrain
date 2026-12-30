@@ -180,8 +180,10 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
       <p>Video processing failed. Check the audio track, two-minute limit and worker logs.</p> :
       <div className="sourceText" dir="auto">{target&&target.cue===undefined?<>{item.text.slice(0,target.start)}<mark className="studyMark" tabIndex={-1} ref={highlight}>{target.text}</mark>{item.text.slice(target.end)}</>:item.text || (item.status === "processing" ?
       "Processing this item…" : "No extracted text available.")}</div>}
+    <button className="metaOpen" onClick={()=>window.dispatchEvent(new CustomEvent("sb-edit-metadata",{detail:{id:item.id,title:item.title}}))}>
+      <Icon name="edit"/>Edit summary &amp; tags</button>
     {item.summary && <details className="insight" open>
-      <summary><Icon name="sparkle"/>AI summary<Icon name="down"/></summary>
+      <summary><Icon name="sparkle"/>{item.summaryManual?"Your summary":"AI summary"}<Icon name="down"/></summary>
       <div dir="auto">{item.summary}</div>
     </details>}
   </article>;

@@ -1,3 +1,7 @@
+## Part 15.6 · Manual summaries and tags
+
+0022 adds item.summary_manual, tags_manual, suggested_summary, suggested_tags and metadata_version. The owner-scoped item_metadata_v1 RPC is granted to service_role only. It checks the row and version under a lock. Per-field before-update triggers intercept direct AI writes. The version trigger runs last. Keep the trigger order and do not let worker updates set metadata_version or the protection flags. [Guide](../docs/part15-6.md)
+
 ## Part 15.5 · Collections
 
 0021 adds library_collection, collection_file and collection_chat. Composite owner keys enforce isolation. Links follow permanent item and chat deletion. Archiving changes a flag and preserves memberships. Names are unique per owner including archived names. Table access is revoked and RLS enabled. Only the service role can invoke the new collection_board_v1 RPC through the backend, apart from privileged database administrators. [Guide](../docs/part15-5.md)
