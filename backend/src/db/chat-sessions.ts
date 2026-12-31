@@ -38,10 +38,12 @@ export const sessions = {
     return data !== null;
   },
   async lookup(owner: string, id: string) {
-    const { data, error } = await (await db()).from("chat_session")
-      .select("custom_title,pinned").eq("user_id", owner).eq("id", id).maybeSingle();
+    const read=async(fields:string)=>(await db()).from("chat_session")
+      .select(fields).eq("user_id", owner).eq("id", id).maybeSingle();
+    const row=await read("custom_title,pinned,context_ids,project_id");
+    const {data,error}=row.error?.code==="42703"?await read("custom_title,pinned"):row;
     if (error) throw error;
-    return data as { custom_title: string | null; pinned?: boolean } | null;
+    return data as { custom_title: string | null; pinned?: boolean; context_ids?:string[];project_id?:string|null } | null;
   },
   async recent(owner: string, id: string) {
     const { data, error } = await (await db()).from("chat_turn")

@@ -1,3 +1,4 @@
+import {mockLinks,numbered} from "../../scripts/preview/context.mjs";
 import {sampleMetadata} from "../../scripts/preview/metadata.mjs";
 import {sampleCollections} from "../../scripts/preview/collections.mjs";
 let collections;
@@ -75,6 +76,21 @@ if(path.startsWith('/items/')){
  if(req.method==='DELETE'){rows=rows.filter(x=>x!==r);return send(null,204)}
  return send(r)
 }
+if(path==='/chat/context'){
+ const turns=s=>numbered(s,s.turns??[{question:s.custom_title,result:{status:"insufficient_context",citations:[],answer:"Sample earlier reply"}}]);
+ for(const s of sessions)if(b.sources?.includes(s.id))s.contextSource=true;
+ const r=mockLinks(sessions,b,turns);
+ if(r.error)return send({error:{code:"LINK_CYCLE"}},409);
+ if(b.op==="send"){
+   let s=sessions.find(row=>row.id===b.target);
+   if(!s){s={id:crypto.randomUUID(),created_at:new Date().toISOString(),custom_title:b.title??b.question,turns:[]};sessions.unshift(s)}
+   s.contextIds=b.once?b.sources.slice(0,-b.once):b.sources;
+   const result={status:"insufficient_context",citations:[],answer:"No fixture evidence.",linked:r.linked};
+   s.turns=turns(s);s.turns.push({question:b.question,result});return send({...result,sessionId:s.id});
+ }
+ return send(r.context??(r.applied?{id:r.applied}:r));
+}
+if(path==='/chat/sessions/search')return send({sessions:sessions.filter(s=>s.custom_title.includes(b.query))});
 if(path==='/chat/sessions')return send({sessions:sessions.slice().sort((a,b)=>Number(b.pinned)-Number(a.pinned))});
 if(path==='/chat/sessions/graph')return send({graph:[]})
 let s=sessions.find(s=>path.includes(s.id))
@@ -82,7 +98,7 @@ if(s){
  if(req.method==='DELETE'){sessions=sessions.filter(x=>x!==s);return send(null,204)}
  if(path.endsWith('/pin')){s.pinned=b.pinned;return send(b)}
  if(req.method==='PATCH'){s.custom_title=b.title;return send(b)}
- return send({custom_title:s.custom_title,pinned:s.pinned,turns:[]})
+ return send({custom_title:s.custom_title,pinned:s.pinned,contextIds:s.contextIds,turns:s.turns??(s.contextSource?numbered(s,[{question:s.custom_title,result:{status:"insufficient_context",citations:[],answer:"Sample earlier reply"}}]):[])})
 }
 return send({},404)
 }).listen(4182,'127.0.0.1')

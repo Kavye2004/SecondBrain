@@ -62,7 +62,26 @@ export function CollectionDrag({scope,path}:{scope:string;path:string}){
    let peek=0,hover=0,preview=0,frame=0,last=0;
    let suppress=false;
    function render(){if(current)show({...current})}
+   let marked:HTMLElement|undefined;
+   function recipient(){
+     if(current?.source.kind!=="chats")return;
+     const hit=document.elementFromPoint(x,y);
+     const box=document.querySelector<HTMLElement>('[data-prompt-target="yes"]');
+     if(!box||!inside(box.getBoundingClientRect(),x,y))return;
+     if(box.contains(hit))return box;
+     // Modal hit testing stays inside the search dialog even when the results are transparent.
+     if(current.host.matches("dialog.findChats")&&!hit?.closest(".dropBoard"))return box;
+   }
+   function mark(){
+     const el=recipient();
+     if(marked!==el){
+       if(marked)delete marked.dataset.combine;
+       marked=el;if(el)el.dataset.combine="true";
+     }
+   }
    function finish(){
+     if(marked)delete marked.dataset.combine;
+     marked=undefined;
      clearTimeout(peek);clearTimeout(hover);clearTimeout(preview);cancelAnimationFrame(frame);
      peek=hover=preview=frame=0;
      const start=press;
@@ -93,7 +112,7 @@ export function CollectionDrag({scope,path}:{scope:string;path:string}){
      const drag:View={host,source,left:0,top:0,initial:position(x,y)};
      current=drag;oldScroll=rail.scrollTop;
      rail.dataset.collecting="true";document.documentElement.dataset.collecting="true";
-     rail.scrollTop=0;
+     if(source.kind!=="chats")rail.scrollTop=0;
      if(link.getBoundingClientRect().bottom>innerHeight-10)rail.scrollTop+=link.getBoundingClientRect().top-90;
      render();
      request(scope,{op:"list"}).then(board=>{
@@ -116,7 +135,8 @@ export function CollectionDrag({scope,path}:{scope:string;path:string}){
    }
    function scroll(){
      frame=0;
-     const list=document.querySelector<HTMLElement>(".dropList");
+     const list=document.querySelector<HTMLElement>(".dropList")??
+       (current?.source.kind==="chats"?rail:null);
      if(!current||!list)return;
      const rect=list.getBoundingClientRect();
      if(!inside(rect,x,y))return;
@@ -124,11 +144,12 @@ export function CollectionDrag({scope,path}:{scope:string;path:string}){
      if(!speed)return;
      const now=performance.now(),before=list.scrollTop;
      list.scrollTop+=speed*Math.min(13,Math.max(2,(now-last)*.4));last=now;
-     highlight();
+     mark();highlight();
      if(before!==list.scrollTop)frame=requestAnimationFrame(scroll);
    }
    function locate(){
      const v=current;if(!v)return;
+     mark();
      const box=rail.getBoundingClientRect(),button=link.getBoundingClientRect();
      const collapsed=rail.closest('[data-collapsed="yes"]')&&!rail.dataset.peek;
      if(inside(box,x,y)&&collapsed){
@@ -143,7 +164,7 @@ export function CollectionDrag({scope,path}:{scope:string;path:string}){
          render();
        },340);
      }else{clearTimeout(hover);hover=0}
-     if(v.left){
+     if(v.left||v.source.kind==="chats"){
        highlight();
        if(!frame)frame=requestAnimationFrame(scroll);
      }
@@ -165,6 +186,13 @@ export function CollectionDrag({scope,path}:{scope:string;path:string}){
      e.preventDefault();e.stopPropagation();
      x=e.clientX;y=e.clientY;
      const v=current,id=target();
+     const chat=recipient();
+     if(chat){
+       finish();
+       if(v.host instanceof HTMLDialogElement)v.host.close();
+       window.dispatchEvent(new CustomEvent("sb-insert-chat",{detail:{source:v.source.entry,title:v.source.title}}));
+       return;
+     }
      const group=v.groups?.find(g=>g.id===id);
      finish();
      if(!group&&id!=="new")return;
@@ -222,7 +250,8 @@ function position(x:number,y:number){
 function DragPreview({view:v}:{view:View}){
  const s=v.source;
  return <>
-   <div className="dropGhost" style={{transform:v.initial}} aria-hidden="true"><Icon name={s.type}/><div><small>{typeName(s.type)} · {v.left?"Release on a collection":"Drag to Collections"}</small><strong dir="auto">{s.title}</strong></div></div>
+
+   <div className="dropGhost" style={{transform:v.initial}} aria-hidden="true"><Icon name={s.type}/><div><small>{typeName(s.type)} · {v.left?"Release on a collection":s.kind==="chats"?"Drop in message or Collections":"Drag to Collections"}</small><strong dir="auto">{s.title}</strong></div></div>
    {!!v.left&&<div className="dropBoard" style={{left:v.left,top:v.top}} role="group" aria-label="Drop into Collections">
      <header><Icon name="collections"/>Add to collection <kbd>Esc</kbd></header>
      <div className="dropList">

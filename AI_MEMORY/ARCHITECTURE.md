@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+CollectionDrag targets a visible composer. usePrompt tracks ID and text range per draft, previews permissions without writing and cancels stale responses. Persistent context remains opt-in through the editor. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+CollectionDrag emits a review request. ContextEditor previews with authenticated server actions. A new draft stores identifiers in scoped session storage. For linked sends Fastify prepares owner-scoped context, retrieves evidence and commits in a second RPC. No transaction spans model generation. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 CollectionDrag listens for a movement threshold on marked sources and loads the board on demand. Navigation expansion uses temporary CSS and keeps the stored width and collapse preference. An overlay inside chat search keeps the modal responsive during drag. Release looks up the current target. Only a valid drop, explicit Create or Undo can mutate a membership. Events refresh open collection views. [Guide](../docs/part15-7.md)

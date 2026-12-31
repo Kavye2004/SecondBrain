@@ -1,12 +1,13 @@
 # SecondBrain · Remaining Part 15 roadmap
 
-Updated 31 December 2026. Part 15.6 is confirmed through PR #47. Part 15.7 is packaged for Mac verification. Part 15.8 is next.
+Updated 31 December 2026. Part 15.7 is confirmed through PR #48. Part 15.8.1 supersedes the 15.8 drag interaction and includes the earlier work.
 
 | Milestone | Goal |
 | --- | --- |
 | [15.6](part15-6.md) | Edit tags and summaries independently and protect changes during AI updates. |
 | [15.7](part15-7.md) | Drag saved chats, files and saved items into existing or new collections. |
-| 15.8 | Bring earlier chat context into another chat or a new chat and suggest a title covering the combined discussion. |
+| [15.8](part15-8.md) | Bring earlier chat context into another chat or a new chat and suggest a title covering the combined discussion. |
+| [15.8.1](part15-8-1.md) | Drop a chat into the composer for a single message. |
 
 ## 15.7 · Drag into Collections
 
@@ -20,9 +21,8 @@ Migration 0023 wraps the Part 15.5 membership commands so Undo only affects the 
 
 ## 15.8 · Combine chat context
 
-- **Drop onto an existing chat.** Preview the source and destination, then confirm adding the source as context for future replies. Keep both original histories, timestamps, citations and drafts intact. Make the attached context visible and removable.
-- **Drop onto New chat.** Start a fresh draft with the selected conversation attached. Allow more chats to be added before sending. Preserve any existing unsent draft and avoid creating empty saved conversations on hover or cancellation.
-- **Suggest a combined title.** Use the topics discussed across all included conversations, including later turns. Let the user review or edit the suggestion. Preserve custom titles unless the user explicitly accepts a change. Never rename the source chat automatically.
+- **New and existing chats.** Open the destination first. Drop onto the message box to insert an editable @title with no popup. Continue writing and press Ask. The reference expires after this message. Keep direct drops into Collections independent.
+- **Persistent links.** Only the manual Chat context editor saves ongoing links or suggests a combined name. A title drop leaves custom titles untouched.
 - **Example.** Combine “Dijkstra’s algorithm” and “Priority queues” into “Shortest paths with priority queues”. Follow-up questions should use both discussions.
 - **Keep evidence traceable.** Retain links to the original turns, distinguish prior responses from verified sources and respect project boundaries. Show which context will be included before confirming. For long histories, summarize and retrieve relevant turns within the model budget and disclose any limits. Avoid duplicate attachments, self-links and cycles. Recheck access before reuse.
 

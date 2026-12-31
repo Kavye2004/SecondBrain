@@ -1,3 +1,4 @@
+import {mockLinks,numbered} from "./context.mjs";
 import {sampleMetadata} from "./metadata.mjs";
 import {sampleCollections} from "./collections.mjs";
 import {chapterPage} from '../../shared/src/chapters.mjs';
@@ -130,18 +131,22 @@ const rename=async(id,v)=>{items=items.map(x=>x.id===id?{...x,title:v||x.origina
 function turn(x,question){
  return {question,result:{status:'answered',answer:'Sample excerpt · '+x.text.slice(0,148),citations:[{label:1,item_id:x.id,title:x.title,source_type:x.type,excerpt:x.text.slice(0,240)}]}};
 }
-async function chat({kind,id,title,query,pinned,question,selection,project}){
+const sampleTurns=s=>numbered(s,s.turns??(items.length?[turn(items[0],s.original)]:[]));
+async function chat({kind,id,title,query,pinned,question,selection,project,cmd,links,once,contextTitle,offset=0}){
+ if(kind==="context")return mockLinks(sessions,cmd,sampleTurns);
  let s=sessions.find(v=>v.id===id);
  if(kind==='list')return {sessions:sessions.filter(x=>[x.title,...(x.turns??[]).flatMap(t=>[t.question,t.result.answer])].join(' ').toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
  if(kind==='graph')return {graph:sessions.map((x,i)=>({...x,links:items.slice(i,i+3).map(y=>({item_id:y.id,turns:1}))}))};
  if(kind==='related')return {related:{limited:false,indexed:items.length,links:items.slice(1,6).map(x=>({a:items[0].id,b:x.id,score:.84,same:false}))}};
  if(kind==='delete'){sessions=sessions.filter(x=>x.id!==id);return {deleted:id}}
  if(kind==='pin'){s.pinned=pinned;return {pinned}}
- if(kind==='rename'){s.title=title||s.original;return {renamed:s.title}}
- if(kind==='open')return s?{turns:s.turns?.slice()??(items.length?[turn(items[0],s.original)]:[]),customTitle:s.title,isPinned:s.pinned}:{error:'Chat unavailable'};
+ if(kind==='rename'){s.title=title||s.original;s.custom_title=s.title;return {renamed:s.title}}
+ if(kind==='open')return s?{turns:sampleTurns(s).slice(offset,offset+50),contextIds:s.contextIds,customTitle:s.title,isPinned:s.pinned}:{error:'Chat unavailable'};
  if(!items.length)return {error:'Save a sample note first.'};
  const eligible=project?inProject(project,items):[];
  if(project&&!eligible.length)return {error:"No ready files in this project."};
+ const info=links?mockLinks(sessions,{op:"send",target:id,question,sources:links},sampleTurns):null;
+ if(info?.error)return info;
  if(!s){s={id:uid(Date.now()%1e12),title:question.slice(0,56),original:question.slice(0,56),turns:[],created_at:new Date().toISOString()};sessions.unshift(s)}
  const chosen=selection?.ids.map(key=>items.find(x=>x.id===key&&x.status==="ready"));
  if(chosen?.some(x=>!x))return {error:"A selected item is unavailable."};
@@ -153,7 +158,12 @@ async function chat({kind,id,title,query,pinned,question,selection,project}){
    t.result.answer="Offline sample · "+(selection.mode==="compare"?"Side by side":"Selected excerpts")+"\n"+
      chosen.map((x,i)=>"["+(i+1)+"] "+x.title+" — "+x.text.slice(0,120)).join("\n");
  }
- (s.turns??=[]).push(t);return {id:s.id,turn:t};
+ if(info){
+   s.contextIds=once?links.slice(0,-once):links;if(!id&&contextTitle)s.title=contextTitle;
+   t.result.linked=info.linked;
+   t.result.answer="Offline sample · "+info.linked.map(x=>x.title).join(" + ")+"\n"+t.result.answer;
+ }
+ s.turns=sampleTurns(s);s.turns.push(t);return {id:s.id,turn:t};
 }
 async function capture(form){
  const type=form.get('kind'),text=form.get('value'),title=form.get('title')||text.slice(0,65);
@@ -183,10 +193,10 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">15.7 <span className="dragHint">· Drag to Collections</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">15.8.1 <span className="dragHint">· Drag a chat into the message box</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash)location.hash="/library";
+if(!location.hash)location.hash="/chat";
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

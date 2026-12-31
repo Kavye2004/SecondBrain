@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+POST /chat/context send accepts an optional once count. The final once IDs are one-message references. The preceding IDs must match existing saved links on an existing target. Untrusted requests cannot directly prepare or finish writes. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+POST /chat/context accepts preview, suggest, apply and send through authenticated chat actions. Clients supply target and source IDs. Apply requires the preview stamp. Send includes the expected project UUID or null. Only the backend may prepare or finish. History adds contextIds, contextProject and a linked trace per combined reply. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 The existing POST /collection-data and authenticated POST /collections accept drop, drop-new and undo-drop. All take entry as a UUID and kind as files or chats. Supply id for an existing collection, name for a new one and id plus receipt for Undo. Keep the owner server-derived. The response contains the updated board and either a receipt for a fresh link or duplicate=true for an existing one. A changed selection returns 409. The original picker keeps its original commands. [Guide](../docs/part15-7.md)

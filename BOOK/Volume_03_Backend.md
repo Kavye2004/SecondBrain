@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+A reference has a stable chat ID even if another chat shares the same title. Validate the owner, project, graph and current saved IDs again before committing. Save turn references without creating a permanent link. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+Two tabs can edit the same conversation. The server compares the reviewed snapshot with current state and rejects stale writes. A failed initial generation creates no empty session. The first successful exchange and its links commit together. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 Two clients can see the same empty collection. The first drop creates a link and gets a receipt. The second sees the link under the same database lock and gets a duplicate response. A later removal followed by a fresh add creates a different membership. Even if the user, collection and file IDs match, the previous receipt cannot undo the new membership. [Guide](../docs/part15-7.md)

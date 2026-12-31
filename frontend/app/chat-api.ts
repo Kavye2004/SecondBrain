@@ -1,13 +1,15 @@
+import {validIds,validLink,type Linked,type LinkCommand,type Preview} from "@second-brain/shared/src/linked-chat.mjs";
 import {validProject,type ProjectScope,type ProjectAnswer} from "@second-brain/shared/src/project-tree.mjs";
 import {validSelection,sameSelection,allowedCitations,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
 import { parseRelations, type Relations } from "@second-brain/shared/src/relations.mjs";
 import type { GraphChat } from "./graph";
 import { chatTitle } from "./chat-title";
 type Citation = { label: number; item_id: string; title: string | null; source_type: string; excerpt: string };
-type Answer = { project?:ProjectAnswer; selection?:Selection; status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
-export type Turn = { question: string; result: Answer };
+type Answer = { linked?:Linked[]; project?:ProjectAnswer; selection?:Selection; status: "answered" | "insufficient_context"; answer: string; citations: Citation[] };
+export type Turn = { id?:string; question: string; result: Answer };
 export type Conversation = { id: string; created_at: string; pinned?: boolean; title: string };
 export type ChatRequest =
+  | {kind:"context";cmd:Exclude<LinkCommand,{op:"send"}>}
   | { kind: "related" }
   | { kind: "graph"; offset: number }
   | { kind: "list"; offset: number; query?: string }
@@ -15,12 +17,13 @@ export type ChatRequest =
   | { kind: "pin"; id: string; pinned: boolean }
   | { kind: "rename"; id: string; title: string | null }
   | { kind: "open"; id: string; offset: number }
-  | { kind: "ask"; id: string | null; question: string; project?:ProjectScope; selection?:Selection };
+  | { kind: "ask"; links?:string[]; once?:number; contextProject?:string|null; contextTitle?:string; id: string | null; question: string; project?:ProjectScope; selection?:Selection };
 export type ChatResponse =
+  | {context:Preview}|{applied:string}|{suggestion:string;model:boolean}
   | { related: Relations }
   | { graph: GraphChat[] }
   | { sessions: Conversation[] }
-  | { turns: Turn[]; isPinned?: boolean; customTitle?: string | null }
+  | { turns: Turn[]; contextIds?:string[];contextProject?:string|null; isPinned?: boolean; customTitle?: string | null }
   | { deleted: string }
   | { pinned: boolean }
   | { renamed: string | null }
@@ -31,7 +34,12 @@ const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 function check(ok: unknown): asserts ok {
   if (!ok) throw new Error("Invalid response");
 }
-function answer({ status, answer, citations, selection, project }: Answer): Answer {
+function answer({ status, answer, citations, selection, project, linked }: Answer): Answer {
+  if(linked!==undefined){
+    check(Array.isArray(linked)&&validIds(linked.map(t=>t.id))&&linked.every(t=>typeof t.title==="string"&&
+      Number.isSafeInteger(t.count)&&Array.isArray(t.turns)&&t.turns.length>0&&t.turns.length<=2&&
+      t.turns.every(r=>uuid.test(r.id)&&Number.isSafeInteger(r.n)&&r.n>0&&r.n<=t.count)));
+  }
   if(project!==undefined){
     check(!selection&&project&&validProject({id:project.id,nested:project.nested})&&typeof project.name==="string"&&Number.isInteger(project.count));
   }
@@ -42,7 +50,7 @@ function answer({ status, answer, citations, selection, project }: Answer): Answ
   check(typeof answer === "string" && answer.trim() && Array.isArray(citations));
   check((status === "answered" && citations.length > 0 && citations.length <= 5) ||
     (status === "insufficient_context" && citations.length === 0));
-  return { status, answer,...(project?{project}:{}),...(selection?{selection}:{}), citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
+  return { status, answer,...(linked?{linked}:{}),...(project?{project}:{}),...(selection?{selection}:{}), citations: citations.map(({ label, item_id, title, source_type, excerpt }: Citation) => {
     check(Number.isInteger(label) && label > 0 && typeof item_id === "string" &&
       (title === null || typeof title === "string") && typeof source_type === "string" && typeof excerpt === "string");
     return { label, item_id, title, source_type, excerpt };
@@ -54,6 +62,24 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
   const expired = "Session expired. Reload and sign in again.";
   if (!auth) return { error: expired };
   const invalid = { error: "Check the conversation or question and try again." };
+  const contextCall=(cmd:LinkCommand)=>request(auth.api+"/chat/context",{
+    method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(cmd.op==="send"?155000:40000),
+    headers:{Authorization:"Bearer "+auth.token,"Content-Type":"application/json"},body:JSON.stringify(cmd)
+  });
+  if(input?.kind==="context"){
+    const cmd=input.cmd;
+    if(!validLink(cmd)||!["preview","apply","suggest"].includes(cmd.op))return invalid;
+    try{
+      const response=await contextCall(cmd);
+      if(!response.ok)return {error:await problem(response)};
+      const p=await response.json();
+      if(cmd.op==="apply"){check(p.id===cmd.target);return {applied:p.id}}
+      if(cmd.op==="suggest"){check(typeof p.suggestion==="string");return {suggestion:p.suggestion,model:p.model===true}}
+      check((p.target?.id??null)===cmd.target&&Array.isArray(p.sources)&&validIds(p.sources.map((t:{id:string})=>t.id))&&
+        typeof p.stamp==="string"&&[p.target,...p.sources].filter(Boolean).every(t=>typeof t.title==="string"&&Array.isArray(t.samples)));
+      return {context:p};
+    }catch{return {error:"Could not confirm chat context. Reopen to check."}}
+  }
   if (!input || !["related", "graph", "ask", "open", "list", "rename", "pin", "delete"].includes(input.kind)) return invalid;
   if (input.kind !== "related" && input.kind !== "graph" && input.kind !== "list" && !(input.kind === "ask" && input.id === null) &&
       (typeof input.id !== "string" || !uuid.test(input.id))) return invalid;
@@ -71,6 +97,14 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
     if (response.status === 400) return "Check your question or behaviour command.";
     if (response.status === 429) return "Local chat is busy. Try again shortly.";
     const code = (await response.json().catch(() => null))?.error?.code;
+    const messages:Record<string,string>={
+      LINK_SETUP:"Run the 15.8.1 preflight and check 0024 and 0025.", LINK_CHANGED:"Chats changed. Reload and review chat context again.",
+      LINK_PROJECT:"Use chats from the same active project. Project chats use project files only.",
+      LINK_CYCLE:"Choose up to three different chats without linking back to the destination.",
+      LINK_EMPTY:"Choose a chat with at least one saved answer.",LINK_MISSING:"A chat is unavailable. Review the links again.",
+      LINK_QUESTION:"Check your question or behaviour command."
+    };
+    if(Object.hasOwn(messages,code))return messages[code];
     if(code==="PROJECT_CHANGED")return "Project unavailable or changed. Reload Projects before retrying.";
     if(code==="PROJECT_EMPTY")return "No ready files in this scope. Add files or include subprojects.";
     if(code==="PROJECT_INDEX")return "No current search index in this project. Wait for indexing.";
@@ -131,6 +165,18 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
       const question = typeof input.question === "string" ? input.question.trim() : "";
       if (!question || Array.from(question).length > 1000) return invalid;
       if(input.selection!==undefined&&!validSelection(input.selection))return invalid;
+      if(input.links!==undefined){
+        const cmd:LinkCommand={op:"send",once:input.once,project:input.contextProject??null,target:input.id,sources:input.links,question,selection:input.selection,
+          ...(!input.id&&input.contextTitle?{title:input.contextTitle}:{})};
+        if(input.project||!validLink(cmd))return invalid;
+        const response=await contextCall(cmd);
+        if(!response.ok)return {error:await problem(response)};
+        const raw=await response.json(),result=answer(raw);
+        check(uuid.test(raw.sessionId)&&(!input.id||input.id===raw.sessionId)&&
+          result.linked?.map(t=>t.id).join()===input.links.join());
+        if(input.selection)check(sameSelection(input.selection,result.selection));
+        return {id:raw.sessionId,turn:{question,result}};
+      }
       if(input.project!==undefined){
         if(!validProject(input.project)||input.selection!==undefined)return invalid;
         const response=await request(auth.api+"/chat"+(input.id?"/sessions/"+input.id+"/messages":""),{
@@ -176,9 +222,10 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
       }) };
     }
     check(data.custom_title == null || typeof data.custom_title === "string");
-    return { ...(typeof data.pinned === "boolean" ? {isPinned:data.pinned} : {}), ...(data.custom_title !== undefined ? { customTitle: data.custom_title } : {}), turns: data.turns.map(({ question, result }: Turn) => {
+    check(data.contextIds===undefined||validIds(data.contextIds));
+    return { ...(data.contextIds?{contextIds:data.contextIds,contextProject:data.contextProject??null}:{}), ...(typeof data.pinned === "boolean" ? {isPinned:data.pinned} : {}), ...(data.custom_title !== undefined ? { customTitle: data.custom_title } : {}), turns: data.turns.map(({ id, question, result }: Turn) => {
       check(typeof question === "string");
-      return { question, result: answer(result) };
+      return { ...(id&&uuid.test(id)?{id}:{}), question, result: answer(result) };
     }) };
   } catch {
     if (input.kind === "related") return {error:"Related sources unavailable. Refresh the map to retry."};
