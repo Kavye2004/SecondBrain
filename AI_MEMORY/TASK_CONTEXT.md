@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+The requested drop target is the message composer. Never open a dialog when a title is dropped or auto-send it. Keep the persistent editor available through Chat context. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+Check 0024, chat linking and local model quality before continuing the [roadmap](../docs/SecondBrain-Part-15-Roadmap.md). File recovery, duplicate review and export remain open before Part 16. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 Follow the [roadmap](../docs/SecondBrain-Part-15-Roadmap.md). Part 15.8 should preserve source histories, drafts, manual titles, evidence and project boundaries. Preview added context and let the user review a combined title. The current feature only links items to collections. [Guide](../docs/part15-7.md)

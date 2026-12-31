@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+The title is readable prompt text. Only IDs inserted through the reference action can request chat history. Manually typing @Title has no special privileges. The assistant uses the same bounded context and fresh Library citations as in 15.8. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+For each direct chat, score sampled questions and earlier replies by shared terms, using recency for ties. The model gets up to two shortened turns per chat. Only independently retrieved passages can support a citation. Title generation is optional and uses local Qwen with a keyword fallback. [Guide](../docs/part15-8.md)
+
 ## Part 15.6 · Manual summaries and tags
 
 An AI task may finish while someone is editing. When it writes a protected column, PostgreSQL saves the incoming suggestion separately. The manual value stays visible in Library. Resetting a field restores that suggestion or its prior automatic value if no newer suggestion was written. An empty protected field is intentional. Editing never schedules inference. A worker can still generate missing automatic tags when the summary is protected. [Guide](../docs/part15-6.md)

@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+0025 replaces the service-only function from 0024. prepare_once and finish_once validate temporary IDs together with persistent links, then retain only the persistent prefix. Prior rows and link arrays are preserved. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+0024 adds chat_session.context_ids, a GIN index, deletion cleanup and service-only chat_context_v1. Existing sessions start with no links. Linked replies store the title and turn references used at send time. Detaching a source changes future replies only. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 0023 adds nullable drop_receipt UUIDs to collection_file and collection_chat. The service-role collection_drop_v1 RPC takes the same per-owner advisory lock as 0021 and delegates membership changes to collection_board_v1. A fresh link gets a random receipt, while a duplicate never gets a receipt. Undo checks owner, collection, entry, kind and current receipt. Ordinary additions leave it null. The interface times out after 12 seconds. Database validity ends when the link disappears. [Guide](../docs/part15-7.md)

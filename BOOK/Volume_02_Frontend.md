@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+Place the cursor between two words, then drag a Recent chat onto the message box. The @title appears between those words. The removable label shows the linked chat. Changing the title text detaches it. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+Try typing a draft, dragging an earlier chat onto New chat, and pressing Escape. Your draft stays. Repeat and choose Add chat. The title changes only when you check the box. After sending, open a turn number to inspect the earlier exchange. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 Try dragging the title of an open note onto the collapsed sidebar. Wait for labels, pause on Collections and move to New collection. Release and type a name. Closing the panel before Create leaves the list unchanged. Drag a saved conversation into the same collection, then choose Undo. The original conversation and its draft stay in place. On a phone use the three-dot menu. On a focused file or chat button press Option+Enter on Mac or Alt+Enter on other desktops. [Guide](../docs/part15-7.md)

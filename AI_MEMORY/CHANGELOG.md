@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+Replaces row drops and the floating New chat target with direct insertion in a new or existing draft. Adds a touch action, caret preservation and one-message references. Editing the inserted title removes its binding. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+Adds chat-to-chat drops, touch and keyboard actions, bounded multi-chat previews, optional topic and Qwen titles, turn links and atomic first sends. Collection drops still work independently. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 Adds pointer dragging with temporary navigation expansion, active collections, a new collection preview, edge scrolling, cancellation and a 12-second Undo. Includes a keyboard shortcut, preview adapter and concurrent membership protection. [Guide](../docs/part15-7.md)

@@ -24,7 +24,7 @@ export function Dialog({title,close,busy,children}:{title:string;close:()=>void;
     return ()=>el.close();
   },[]);
   return <Panel className="clDialog" aria-label={title} ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)close()}}>
-    <div className="dialogHead"><h2>{title}</h2><button className="icon" aria-label="Close collection panel" disabled={busy} onClick={close}><Icon name="close"/></button></div>
+    <div className="dialogHead"><h2>{title}</h2><button className="icon" aria-label={title==="Combine chats"||title==="Original turn"?"Close "+title:"Close collection panel"} disabled={busy} onClick={close}><Icon name="close"/></button></div>
     {children}
   </Panel>;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import {usePrompt} from "./use-prompt";
+import {ContextEditor,ContextTrace} from "./context-editor";
 import {createPortal} from "react-dom";
 import {RecentChats} from "./recent-chats";
 import {Signature} from "./signature";
@@ -47,9 +49,17 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
   const [name, setName] = useState("");
   const title = chatTitle(turns[0]?.question, custom);
   const [more, setMore] = useState(false);
-  const [draft, setDraft] = useTabField(scope, initialId ? "draft:" + initialId : "draft");
+
   const [newTitle, setNewTitle] = useTabField(scope, "newChatTitle", "", 80);
   // Empty follows the latest saved turn. "all" is an explicit whole-library choice.
+  const [draftLinks,setDraftLinks]=useTabField(scope,"draftLinks","",140);
+  const [draftProject,setDraftProject]=useTabField(scope,"draftLinkProject","",36);
+  const [storedProject,setStoredProject]=useState<string|null>(null);
+
+  const [stored,setStored]=useState<string[]>([]);
+  const [combine,showContext]=useState<{target?:string|null;source?:string}>();
+  const draftIds=draftLinks?draftLinks.split(","):[];
+  const links=id?stored:draftIds;
   const [chosen,changeSelection]=useTabField(scope,"selection:"+(initialId||"new"),"",400);
   const project=!chosen?turns.at(-1)?.result.project:undefined;
   const previous=turns.at(-1)?.result.selection;
@@ -63,12 +73,28 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
       else damaged=true;
     }catch{damaged=true}
   }
-  const blocked=damaged||selection?.ids.some(key=>!items.some(i=>i.id===key&&i.status==="ready"));
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const messageBox=useRef<HTMLTextAreaElement>(null);
+  const promptState=usePrompt({box:messageBox,chat,scope,id,links,keyName:initialId?"draft:"+initialId:"draft",
+    active:visible,ready:loaded&&!more&&!busy&&!editing,
+    dismiss:()=>{search.current?.close();closeDrawer()},clearError:()=>setError("")});
+  const {draft,setDraft,refs}=promptState;
+  const linkProject=refs.length?promptState.status?.project??null:id?storedProject:draftProject||null;
+  const blocked=promptState.checking||!!promptState.status?.error||damaged||!!(promptState.ids.length&&linkProject&&selection)||selection?.ids.some(key=>!items.some(i=>i.id===key&&i.status==="ready"));
   const lock = useRef(false);
   const log = useRef<HTMLDivElement>(null);
   const sources = new Map(items.map(item => [item.id, item]));
+
+  useEffect(()=>{
+    function open(event:Event){
+      if(lock.current||editing)return;
+      search.current?.close();
+      showContext((event as CustomEvent).detail);
+    }
+    window.addEventListener("sb-link-chat",open);
+    return ()=>window.removeEventListener("sb-link-chat",open);
+  },[editing]);
 
   function showLatest() {
     requestAnimationFrame(() => {
@@ -99,7 +125,9 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
           const reply = await chat(request, scope);
           if (first && "turn" in reply) {
             first = false;
-            if (newTitle.trim()) {
+            if(input.links?.length){
+              setCustom(newTitle.trim()||null);setStored(input.once?input.links.slice(0,-input.once):input.links);setStoredProject(input.contextProject??null);setDraftLinks("");setDraftProject("");
+            }else if (newTitle.trim()) {
               const named = await chat({ kind: "rename", id: reply.id, title: newTitle.trim() }, scope).catch(() => null);
               if (named && "renamed" in named) setCustom(named.renamed);
               else renameFailed = true;
@@ -134,7 +162,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
       } else if ("deleted" in data || "pinned" in data || "renamed" in data) {
         if ("pinned" in data && input.kind==="pin" && input.id===id) setPinned(data.pinned);
         if ("deleted" in data && data.deleted === id) {
-          changeSelection("");setSelected(""); setPinned(undefined); setTurns([]); setMore(false); setCustom(null); setLoaded(true); remember("");
+          setStored([]);changeSelection("");setSelected(""); setPinned(undefined); setTurns([]); setMore(false); setCustom(null); setLoaded(true); remember("");
           if (initialId && visible) router.replace("/chat");
         }
         if ("renamed" in data && input.kind === "rename" && input.id === id) {
@@ -145,7 +173,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
       } else if ("turns" in data && input.kind === "open") {
         setLoaded(true);
         setSelected(input.id);
-        setPinned(data.isPinned);
+        setStored(data.contextIds??[]);setStoredProject(data.contextProject??null);setPinned(data.isPinned);
         setCustom(data.customTitle ?? null);
         setTurns(input.offset ? [...turns, ...data.turns] : data.turns);
         setMore(data.turns.length === 50);
@@ -183,6 +211,16 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
           else showLatest();
         }else router.push(detail("chat",row.id));
       }}/>,recentSlot)}
+    {combine&&<ContextEditor start={combine} scope={scope} chat={chat} draftIds={draftIds} draftTitle={newTitle}
+      close={()=>showContext(undefined)} done={(target,ids,group,next)=>{
+        if(!target){
+          setDraftLinks(ids.join(","));setDraftProject(ids.length&&group?group:"");if(next)setNewTitle(next);
+        }else if(target===id){
+          setStored(ids);setStoredProject(group);if(next)setCustom(next);
+        }
+        refreshChats(n=>n+1);showContext(undefined);closeDrawer();setError("");
+        if(target!==id||!visible)requestAnimationFrame(()=>router.push(target?detail("chat",target):"/chat"));
+      }}/>}
     <div className="chatNav">
       <h2 dir="auto" data-collect-id={loaded&&id&&!busy&&!editing?id:undefined} data-collect-type="chat" data-collect-title={title}>{id ? title : "Chat"}</h2>
       <div>
@@ -192,7 +230,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
         </span>}
         <button type="button" className="icon" aria-label="Search conversations" title="Search chats"
           onClick={()=>search.current?.showModal()}><Icon name="search"/></button>
-        <button className="outline" disabled={!!busy || editing || (!initialId && !!draft.trim())} onClick={() => {
+        <button className="outline" disabled={!!busy || editing || (!initialId && (!!draft.trim()||!!draftLinks))} onClick={() => {
           if (initialId) { router.push("/chat"); return; }
           changeSelection("");setNewTitle("");setCustom(null);setSelected("");setPinned(undefined);setTurns([]);setDraft("");setMore(false);setError("");
         }}><Icon name="plus"/>New chat</button>
@@ -237,6 +275,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
         </div>}
         {turns.map(({ question, result }, index) => <div className="exchange" key={index}>
           <div className="question" dir="auto">{question}</div>
+          {result.linked&&<ContextTrace linked={result.linked} chat={chat} scope={scope}/>}
           {result.project&&<p className="scopeStamp">Project · {result.project.name} · {result.project.nested?"Including subprojects":"This project only"} · {result.project.count} ready</p>}
           {result.selection&&<p className="scopeStamp">{result.selection.mode==="compare"?"Compared":"Selected"} · {result.selection.ids.map(key=>sources.get(key)?.title??"Unavailable item").join(" · ")}</p>}
           <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? result.project?"From project files":result.selection?"From selected sources":"From your library" : "More context needed"}</h3>
@@ -257,28 +296,41 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
       </div>
       {more && id ? <button className="outline" disabled={!!busy}
         onClick={() => void run({ kind: "open", id, offset: turns.length })}>Load next messages</button> :
-        <form className="askBar" onSubmit={event => {
+        <form className="askBar" data-prompt-target={visible&&!busy&&!editing?"yes":undefined} onSubmit={event => {
           event.preventDefault();
-          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(project?{project:{id:project.id,nested:project.nested}}:{}),...(selection?{selection}:{}) });
+          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(promptState.ids.length?{links:promptState.ids,once:refs.length||undefined,contextProject:linkProject,contextTitle:!id?newTitle.trim():undefined}:project?{project:{id:project.id,nested:project.nested}}:{}),...(selection?{selection}:{}) });
         }}>
           {!id && <details className="nameOption"><summary title="Name chat"><Icon name="edit"/>{newTitle||"Name chat"}</summary><input className="nameField" aria-label="New chat title" maxLength={80}
             placeholder="Name this chat (optional)" value={newTitle} readOnly={!!busy}
             onChange={event => setNewTitle(event.target.value)} /></details>}
-          {project?<div className="rangeBar"><Icon name="folder"/><span>{project.name} · {project.nested?"Including subprojects":"This project only"}</span>
-            <button type="button" disabled={!!busy} onClick={()=>changeSelection("all")}>Use all</button></div>:<SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
+          <button type="button" className="contextButton" data-linked={!!links.length} disabled={!!busy||editing} onClick={()=>showContext({target:id})}>
+            <Icon name="chat"/>Chat context{links.length?" · "+links.length:""}</button>
+          {promptState.ids.length&&linkProject?<div className="rangeBar"><Icon name="folder"/><span>{promptState.status?.name||project?.name||"Linked project"} · This project only</span>
+            {selection&&<button type="button" onClick={()=>changeSelection("all")}>Clear file selection</button>}</div>:
+           project?<div className="rangeBar"><Icon name="folder"/><span>{project.name} · {!links.length&&project.nested?"Including subprojects":"This project only"}</span>
+            {!links.length&&<button type="button" disabled={!!busy} onClick={()=>changeSelection("all")}>Use all</button>}</div>:<SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
             changeSelection(next?JSON.stringify(next):"all");setError("");
           }}/>}
           {damaged&&<p role="alert">Choose your sources again or <button type="button" onClick={()=>changeSelection("all")}>use the whole library</button>.</p>}
-          <textarea rows={2} maxLength={1000} required readOnly={!!busy} aria-label="Ask your library"
+          {!!refs.length&&<div className="promptRefs" aria-label="Chats referenced for this message">
+            <small>This message</small>
+            {refs.map(r=><button type="button" key={r.id} disabled={!!busy} title={r.token}
+               aria-label={"Remove reference "+r.token} onClick={()=>promptState.remove(r)}>
+              <Icon name="chat"/><span dir="auto">{r.token.slice(1)}</span><Icon name="close"/></button>)}
+          </div>}
+          {promptState.hint&&<div role="status" className="refHint">{promptState.hint}</div>}
+          {promptState.checking&&!busy&&<div className="refHint" role="status">Checking chat access…</div>}
+          {promptState.status?.error&&<div role="alert" className="refHint">{promptState.status.error} <button type="button" onClick={promptState.recheck}>Retry</button></div>}
+          <textarea ref={messageBox} rows={2} maxLength={1000} required readOnly={!!busy} aria-label="Ask your library"
             placeholder={project?"Ask this project…":selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "Ask SecondBrain…"}
-            value={draft} onChange={event => setDraft(event.target.value)}
+            value={draft} onChange={event => setDraft(event.target.value,event.target.selectionEnd)}
             onKeyDown={event => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 event.currentTarget.form?.requestSubmit();
               }
             }} />
-          <div className="savebar"><span>{draft.length} / 1000{questions(draft).length > 1 && " · " + questions(draft).length + " questions"}</span>
+          <div className="savebar"><span>{draft.length} / 1000{!refs.length&&questions(draft).length > 1 && " · " + questions(draft).length + " questions"}</span>
             {draft && <button type="button" disabled={!!busy} onClick={() => setDraft("")}>Clear draft</button>}
             <button className="primary" disabled={!!busy || !!blocked || !draft.trim()}>{selection?.mode==="compare"?"Compare":"Ask"}<Icon name="send"/></button>
           </div>

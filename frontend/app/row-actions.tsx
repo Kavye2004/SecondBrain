@@ -38,6 +38,7 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
   const [pending,setPending]=useState(false);
   const [error,report]=useState("");
   const chat=resource==="chat";
+  const composer=chat&&!!document.querySelector('[data-prompt-target="yes"]');
   const limit=chat?80:120;
   const [value,set]=useState(title.slice(0,limit));
   useLayoutEffect(()=>{
@@ -111,6 +112,9 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
       {!chat&&<button disabled={pending} onClick={()=>{
         dismiss();window.dispatchEvent(new CustomEvent("sb-edit-metadata",{detail:{id,title}}));
       }}><Icon name="edit"/>Edit metadata</button>}
+      {chat&&<button disabled={pending} onClick={()=>{
+        dismiss();window.dispatchEvent(new CustomEvent(composer?"sb-insert-chat":"sb-link-chat",{detail:{source:id,title}}));
+      }}><Icon name="chat"/>{composer?"Insert in message":"Use as context"}</button>}
       {pin && <button disabled={pending} onClick={()=>run(pin.toggle)}><Icon name="pin"/>{pin.active?"Unpin chat":"Pin chat"}</button>}
       <button disabled={pending} onClick={()=>choose("rename")}><Icon name="edit"/>Rename</button>
       <button disabled={pending} onClick={()=>{

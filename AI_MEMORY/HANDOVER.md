@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+Use only the 15.8.1 installer. Check the new preflight. The sql command provides 0024 then 0025, while sql25 supplies only the latter. For DONE skip both. Verify context-test and try a one-message reference before wrap. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+Start with the 15.7 release. Keep local edits. Use the 15.8 preflight before applying 0024, run context-test, then verify with two disposable chats. Keep the code backup and verify a separate Supabase backup. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 Start from confirmed 15.6. Run the 15.7 preflight, apply 0023 only when requested and check drop-test. Verify a file and chat, cancelled creation, duplicates and Undo on a sample account before wrap. Next is 15.8 for bringing chat context into a new or existing conversation. [Guide](../docs/part15-7.md)

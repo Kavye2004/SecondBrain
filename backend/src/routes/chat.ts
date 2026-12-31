@@ -1,3 +1,5 @@
+import {validLink} from "@second-brain/shared/src/linked-chat.mjs";
+import {linkedChat,LinkError} from "../services/linked-chat.js";
 import {projectAnswer,ProjectError} from "../services/projects.js";
 import {validProject,type ProjectScope} from "@second-brain/shared/src/project-tree.mjs";
 import {askSelected,priorQuestion,SelectionUnavailable,SelectionNotIndexed} from "../services/scoped-chat.js";
@@ -18,6 +20,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
   enabled?: typeof chatEnabled;
   ask?: typeof askSavedItems;
   scoped?: typeof askSelected;
+  linked?:typeof linkedChat;
   project?:typeof projectAnswer;
   store?: typeof sessions;
 } = {}) {
@@ -34,6 +37,21 @@ export async function chatRoute(app: FastifyInstance, deps: {
   });
   app.addHook("onRequest", async (_request, reply) => {
     reply.header("Cache-Control", "no-store");
+  });
+  app.post("/chat/context",{onRequest:auth,bodyLimit:8192},async(request,reply)=>{
+    const cmd=request.body;
+    if(!validLink(cmd))return reply.code(400).send({error:{code:"INVALID_CONTEXT"}});
+    const generation=cmd.op==="send"||cmd.op==="suggest";
+    if(generation&&!(deps.enabled??chatEnabled)())return reply.code(503).send({error:{code:"CHAT_DISABLED"}});
+    if(generation&&active>=2)return reply.code(429).send({error:{code:"CHAT_BUSY"}});
+    if(generation)active++;
+    try{
+      return await (deps.linked??linkedChat)(request.user!.id,cmd);
+    }catch(e){
+      const code=e instanceof LinkError||e instanceof ProjectError?e.message:
+        e instanceof SelectionUnavailable?"SELECTION_UNAVAILABLE":e instanceof SelectionNotIndexed?"SELECTION_NOT_INDEXED":"LINK_UNAVAILABLE";
+      return reply.code(["LINK_SETUP","LINK_UNAVAILABLE"].includes(code)?503:409).send({error:{code}});
+    }finally{if(generation)active--}
   });
   app.post("/chat/sessions", { onRequest: auth }, async (request, reply) => {
     try {
@@ -105,7 +123,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     try {
       const session = await store.lookup(owner, id);
       if (!session) return missing(reply);
-      return { custom_title: session.custom_title, pinned: session.pinned, turns: await store.history(owner, id, request.query.offset ?? 0) };
+      return { ...(session.context_ids?{contextIds:session.context_ids,contextProject:session.project_id??null}:{}), custom_title: session.custom_title, pinned: session.pinned, turns: await store.history(owner, id, request.query.offset ?? 0) };
     } catch {
       return unavailable(reply);
     }
@@ -157,7 +175,11 @@ export async function chatRoute(app: FastifyInstance, deps: {
     active++;
     try {
       const owner = request.user!.id;
-      if (id && !await store.lookup(owner, id)) return missing(reply);
+      if(id){
+        const session=await store.lookup(owner,id);
+        if(!session)return missing(reply);
+        if(session.context_ids?.length)return reply.code(409).send({error:{code:"LINK_CHANGED"}});
+      }
       const question = behaviour.message.trim();
       if(project)return await (deps.project??projectAnswer)(owner,id??null,project,question,request.body.question,behaviour.settings);
       const ask = deps.ask ?? askSavedItems;

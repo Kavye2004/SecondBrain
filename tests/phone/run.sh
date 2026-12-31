@@ -31,6 +31,7 @@ start(){
 start
 if [ "$#" = 0 ]; then set -- chromium webkit; fi
 python3 "$repo/tests/phone/browser.py" "$@"
+python3 "$repo/tests/phone/chat-context.py" fixture "$@"
 kill "$web"; wait "$web" || true
 web=''
 start SB_ACCOUNT_SECRET="$(printf '%064d' 0)" SB_GOOGLE_CLIENT_ID=123-fixture.apps.googleusercontent.com

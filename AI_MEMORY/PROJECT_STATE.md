@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+15.7 is the last confirmed Mac release. The cumulative 15.8.1 installer accepts 15.7 and 15.8. It checks both migrations 0024 and 0025. Live deployment remains unverified. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+The supplied log confirms Part 15.7 via PR #48, develop 4088893 and main 99a1673 synchronized, and a passing drop-test. Part 15.8 is ready for Mac verification. Live migration 0024 and publishing remain unconfirmed. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 The supplied Mac output confirms 15.6 merged via PR #47, develop 25d499e and main efd5580 synchronized, and a successful read-only metadata check. Part 15.7 is prepared for verification. Live migration 0023 and GitHub publication remain unconfirmed. [Guide](../docs/part15-7.md)

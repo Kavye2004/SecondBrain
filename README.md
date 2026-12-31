@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+Open the receiving conversation or New chat. Drop a Recent chat inside the message box to insert its @title. Continue typing and press Ask when ready. On mobile, choose ⋯ → Insert in message. Earlier entries below describe previous releases. [Guide](docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+Drag a saved conversation onto another or onto New chat. On a phone use ⋯ → Use as context. Review the linked chats and optionally accept an editable title. Migration 0024 enables saving links. Earlier sections are historical. [Guide](docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 On desktop drag a Library item or saved chat over Collections. Pause on a collapsed sidebar to expand it. Drop on a collection or choose New collection and confirm its name. Undo removes just the new membership. On touch devices use ⋯ → Collections. Migration 0023 enables safe Undo. Earlier entries below are historical. [Guide](docs/part15-7.md)

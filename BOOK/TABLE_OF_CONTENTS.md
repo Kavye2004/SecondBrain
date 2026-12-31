@@ -1,3 +1,11 @@
+## Part 15.8.1 · Drop a chat into a message
+
+Volumes 02, 03 and 05 cover direct title insertion, one-message context and grounded retrieval. [Guide](../docs/part15-8-1.md)
+
+## Part 15.8 · Combine chats
+
+See Volume 02 for the combine dialog, Volume 03 for transaction boundaries and Volume 05 for context sampling. [Guide](../docs/part15-8.md)
+
 ## Part 15.7 · Drag into Collections
 
 Volume 02 covers dragging from search, the reader and navigation. Volume 03 explains why Undo is tied to a specific membership. [Guide](../docs/part15-7.md)

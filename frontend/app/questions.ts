@@ -19,7 +19,8 @@ export async function askSequence(
   progress: (message: string) => void,
   saved: (id: string, turn: Turn, remaining: string) => void,
 ) {
-  const parts = questions(input.question);
+  // A pasted title can itself contain question marks or numbered text.
+  const parts = input.once ? [input.question.trim()] : questions(input.question);
   if (parts.length > 5) return { error: "Send up to five questions at once." };
   let id = input.id;
   for (const [i, question] of parts.entries()) {
