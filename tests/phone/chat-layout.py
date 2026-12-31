@@ -77,7 +77,7 @@ with sync_playwright() as pw:
    dismiss(btn('Reading settings'),'.readingTools','Close')
    dismiss(p.locator('.studyTrigger'),'.studyGuide','Close study guide')
    dismiss(p.locator('.coverTools .rowDots'),'.actionSheet','Close actions')
-   p.locator('.coverTools .rowDots').click();btn('Delete').click();p.mouse.click(1,1)
+   p.locator('.coverTools .rowDots').click();btn('Move to Trash').click();p.mouse.click(1,1)
    expect(p.locator('dialog[open]')).to_have_count(0)
    expect(p.locator('.sourceText')).to_be_visible()
    nav('Chat');expect(p.locator('.chatStart')).to_be_visible()

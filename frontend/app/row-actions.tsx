@@ -123,18 +123,18 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
       <button disabled={pending} onClick={()=>{
         dismiss();window.dispatchEvent(new CustomEvent("sb-collect",{detail:{kind:chat?"chats":"files",id,title}}));
       }}><Icon name="collections"/>Collections</button>
-      <button className="danger" disabled={pending||protectedDraft} onClick={()=>choose("delete")}><Icon name="trash"/>Delete</button>
+      <button className="danger" disabled={pending||protectedDraft} onClick={()=>choose("delete")}><Icon name="trash"/>{chat?"Delete":"Move to Trash"}</button>
       {protectedDraft && <small>Send or clear the draft before deleting.</small>}
     </>:<form onSubmit={e=>{
       e.preventDefault();
       if(mode==="delete"){if(!protectedDraft)void run(remove);}
       else if(value.trim())void run(()=>rename(value.trim()));
     }}>
-      <h2>{mode==="delete"?"Delete "+resource+"?":"Rename "+resource}</h2>
+      <h2>{mode==="delete"?(chat?"Delete chat?":"Move to Trash?"):"Rename "+resource}</h2>
       <strong dir="auto">{title}</strong>
       <small>{description} · {id.slice(-8)}</small>
       {mode==="delete"?<p>{chat?"This permanently deletes the chat and its messages. Library files stay.":
-        "This permanently deletes the saved item and its uploaded file. Saved chats may still contain excerpts."}</p>:
+        "This item leaves the Library, search and active collections. You can restore it from Trash. Uploads still use storage and saved chats may retain excerpts."}</p>:
         <><input value={value} aria-label={"New "+resource+" title"} required readOnly={pending}
           maxLength={limit} onChange={e=>set(e.target.value)}/>
           {reset && <button className="resetName" type="button" disabled={pending}
@@ -143,7 +143,7 @@ function Sheet({anchor,dismiss,id,title,resource,description,pin,protectedDraft,
         <button type="button" className="outline" disabled={pending} onClick={dismiss}>Cancel</button>
         <button className={mode==="delete"?"primary destructive":"primary"}
           disabled={pending||(mode==="delete"?protectedDraft:!value.trim())}>
-          {pending?"Saving…":mode==="delete"?"Delete "+resource:"Save"}
+          {pending?"Saving…":mode==="delete"?(chat?"Delete chat":"Move to Trash"):"Save"}
         </button>
       </div>
     </form>}

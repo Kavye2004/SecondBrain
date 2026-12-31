@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+Install on 15.8.1, check preflight, run 0026 only if missing and test recovery on a disposable note and upload. Duplicate review and export remain in Part 15. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 The requested drop target is the message composer. Never open a dialog when a title is dropped or auto-send it. Keep the persistent editor available through Chat context. [Guide](../docs/part15-8-1.md)

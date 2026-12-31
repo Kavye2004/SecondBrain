@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+A per-move ticket rejects stale restores. During permanent deletion, validate ownership and the expected private file path, claim the entry, remove the object and finish. Retry interrupted deletions from Trash. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 A reference has a stable chat ID even if another chat shares the same title. Validate the owner, project, graph and current saved IDs again before committing. Save turn references without creating a permanent link. [Guide](../docs/part15-8-1.md)

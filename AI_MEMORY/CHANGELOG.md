@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+Added searchable Trash, Undo, restore and separate permanent deletion for all six Library types. Saved chat deletion is unchanged. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 Replaces row drops and the floating New chat target with direct insertion in a new or existing draft. Adds a touch action, caret preservation and one-message references. Editing the inserted title removes its binding. [Guide](../docs/part15-8-1.md)

@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+Part 15.8.1 is confirmed through PR #49 (develop d23662f, main 8a6d476). Part 15.9 adds Library recovery. Mac installation, migration 0026 and publication await verification. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 15.7 is the last confirmed Mac release. The cumulative 15.8.1 installer accepts 15.7 and 15.8. It checks both migrations 0024 and 0025. Live deployment remains unverified. [Guide](../docs/part15-8-1.md)

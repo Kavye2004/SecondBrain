@@ -1,7 +1,8 @@
+import {sampleTrash} from "../../scripts/preview/trash.mjs";
 import {mockLinks,numbered} from "../../scripts/preview/context.mjs";
 import {sampleMetadata} from "../../scripts/preview/metadata.mjs";
 import {sampleCollections} from "../../scripts/preview/collections.mjs";
-let collections;
+let collections,bin;
 import {chapterPage} from "../../shared/src/chapters.mjs";
 import {studyGuide,studyPassages} from '../../shared/src/study.mjs';
 import http from 'node:http';
@@ -10,7 +11,7 @@ let rows=[],sessions=[],projects;
 const exam="00000000-0000-4000-8000-300000000001";
 const notes="00000000-0000-4000-8000-300000000002";
 function init(){
-collections=sampleCollections();
+bin=sampleTrash();collections=sampleCollections();
 rows=Array.from({length:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
 sessions=rows.map((r,i)=>({...r,custom_title:'Review '+(i>1?i:0),pinned:false}));
 projects={nodes:[{id:exam,name:"Revision",parent:null,trashed:false},{id:notes,name:"Memory",parent:exam,trashed:false}],
@@ -33,6 +34,11 @@ if(path==='/items'||path==='/items/catalog'){
  if(m==='offline')return send({},503)
  let data=m==='small'?rows.slice(0,1):rows;
  return send(path==='/items'?data:data.map(r=>({...r,summary:r.summary?.slice(0,480),extracted_text:r.extracted_text.slice(0,240)})))
+}
+if(path==='/items/trash'){
+ if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
+ const result=bin(b,rows,collections({op:"list"},rows,sessions).groups);
+ return send(result,result.error?409:200)
 }
 if(path==='/items/metadata'){
  if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);

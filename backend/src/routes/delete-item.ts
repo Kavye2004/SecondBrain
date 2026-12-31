@@ -1,3 +1,4 @@
+import {trashCommand,type TrashCommand} from "@second-brain/shared/src/trash.mjs";
 import type { FastifyInstance } from "fastify";
 import { createAuthPreHandler, type AuthPreHandler } from "../plugins/auth.js";
 
@@ -27,32 +28,74 @@ export async function removeSaved(owner: string, id: string, store: {
   return await store.erase(owner, id, row) ? "deleted" : "missing";
 }
 
-async function remove(owner: string, id: string) {
-  const { supabase } = await import("../db/supabase.js");
-  return removeSaved(owner, id, {
-    async read(user, key) {
-      const { data, error } = await supabase.from("item").select("source_type,raw_file_ref,status,file_size_bytes")
-        .eq("user_id", user).eq("id", key).maybeSingle();
-      if (error) throw error;
-      return data;
+export class TrashError extends Error {}
+async function call(owner:string,cmd:object){
+  const {supabase}=await import("../db/supabase.js");
+  const {data,error}=await supabase.rpc("library_trash_v1",{p_owner:owner,p_cmd:cmd})
+    .abortSignal(AbortSignal.timeout(20000));
+  if(error){
+    const names:Record<string,string>={SB404:"MISSING",SB409:"PROCESSING",SB410:"STALE",SB412:"DEPENDENCIES",
+      PGRST202:"SETUP","42883":"SETUP","42P01":"SETUP","23505":"CONFLICT"};
+    throw new TrashError(names[error.code]??"UNAVAILABLE");
+  }
+  if(!data)throw new TrashError("UNAVAILABLE");
+  return data;
+}
+async function unlink(bucket:string,path:string){
+  const {supabase}=await import("../db/supabase.js");
+  const {error}=await supabase.storage.from(bucket).remove([path]);
+  if(error)throw new TrashError("STORAGE");
+}
+export async function executeTrash(owner:string,cmd:TrashCommand,deps:{rpc?:typeof call;unlink?:typeof unlink}={}){
+  const rpc=deps.rpc??call;
+  if(cmd.op!=="purge")return rpc(owner,cmd);
+  const {id,ticket}=cmd;
+  const step=(op:string)=>rpc(owner,{op,id,ticket});
+  let claimed=false;
+  async function claim(){
+    if(!claimed){
+      const result=await step("claim");
+      if(result.id!==id)throw new TrashError("STALE");
+      claimed=true;
+    }
+  }
+  const result=await removeSaved(owner,id,{
+    read:()=>step("inspect"),
+    unlink:async(bucket,path)=>{
+      await claim();
+      await (deps.unlink??unlink)(bucket,path);
     },
-    async unlink(bucket, path) {
-      const { error } = await supabase.storage.from(bucket).remove([path]);
-      if (error) throw error;
-    },
-    async erase(user, key, row) {
-      const query = supabase.from("item").delete().eq("user_id", user).eq("id", key).eq("source_type", row.source_type);
-      const guard = row.raw_file_ref === null ? query.is("raw_file_ref", null) : query.eq("raw_file_ref", row.raw_file_ref);
-      const { data, error } = await guard.select("id").maybeSingle();
-      if (error) throw error;
-      return !!data;
-    },
+    erase:async()=>{
+      await claim();
+      return (await step("finish")).id===id;
+    }
   });
+  if(result!=="deleted")throw new TrashError(result==="blocked"?"BLOCKED":"STALE");
+  return {id};
+}
+
+// Older clients must never bypass Trash, including when migration 0026 is missing.
+async function remove(owner:string,id:string):Promise<"deleted"|"missing"|"uploading"|"blocked">{
+  try{await executeTrash(owner,{op:"move",id});return "deleted"}
+  catch(e){
+    if(e instanceof TrashError&&e.message==="MISSING")return "missing";
+    if(e instanceof TrashError&&e.message==="PROCESSING")return "uploading";
+    throw e;
+  }
 }
 
 export async function deleteItemRoute(app: FastifyInstance, deps: {
-  authenticate?: AuthPreHandler; remove?: typeof remove;
+  authenticate?: AuthPreHandler; remove?: typeof remove; execute?:typeof executeTrash;
 } = {}) {
+  app.post("/items/trash",{onRequest:deps.authenticate??createAuthPreHandler(),bodyLimit:2048},async(req,reply)=>{
+    reply.header("Cache-Control","private, no-store");
+    if(!trashCommand(req.body))return reply.code(400).send({error:{code:"BAD_COMMAND"}});
+    try{return await (deps.execute??executeTrash)(req.user!.id,req.body)}
+    catch(e){
+      const code=e instanceof TrashError?e.message:"UNAVAILABLE";
+      return reply.code(["SETUP","STORAGE","UNAVAILABLE"].includes(code)?503:409).send({error:{code}});
+    }
+  });
   app.delete<{ Params: { id: string } }>("/items/:id", {
     onRequest: deps.authenticate ?? createAuthPreHandler(), bodyLimit: 1024,
     schema: { params: { type: "object", required: ["id"], properties: { id: { type: "string", format: "uuid" } } } },

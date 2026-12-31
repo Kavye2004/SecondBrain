@@ -1,3 +1,4 @@
+import {sampleTrash} from "./trash.mjs";
 import {mockLinks,numbered} from "./context.mjs";
 import {sampleMetadata} from "./metadata.mjs";
 import {sampleCollections} from "./collections.mjs";
@@ -67,14 +68,25 @@ let sessions=['Memory and recall','Exam revision plan','Research methods','Resea
 sessions[0].turns=["What helps a memory stick?","How can I test myself?","How often should I review?","What can I do before bed?","What should I write down?","Give me another example.","How do I make a revision plan?"].map((question,i)=>turn(items[i],question));
 let refresh;
 const profile={email:'mira@example.invalid',name:'Mira Sen',initials:'MS',since:'July 2026'};
-window.demoRemove=async id=>{items=items.filter(v=>v.id!==id);refresh();return null};
+const bin=sampleTrash();
 const collections=sampleCollections([
  {id:uid(501),name:"Exam essentials",archived:false,files:[1,2,4,6,10].map(uid),chats:[101,102].map(uid)},
  {id:uid(502),name:"Learning science",archived:false,files:[1,3,5,19].map(uid),chats:[101].map(uid)},
  {id:uid(503),name:"Watch later",archived:false,files:[8,9].map(uid),chats:[]},
  {id:uid(504),name:"First semester",archived:true,files:[4,9].map(uid),chats:[103].map(uid)}
 ]);
+for(const [n,type,title] of [[955,"pdf","Cognitive science · lecture slides"],[956,"text","Reading list for January"],[957,"audio","Study group notes"]]){
+ const example={...items.find(x=>x.type===type),id:uid(n),title,original:title,status:"ready"};
+ bin({op:"move",id:example.id},[example],[]);
+}
 window.fetch=async(path,options)=>{
+ if(path==="/trash-data"){
+   const cmd=JSON.parse(options.body);
+   const active=items.slice();
+   const result=bin(cmd,active,collections({op:"list"},items,sessions).groups);
+   if(cmd.op!=="list"&&!result.error){items=active;refresh()}
+   return Response.json(result,{status:result.error?409:200});
+ }
  if(path==="/item-metadata"){
    const cmd=JSON.parse(options.body);
    const result=sampleMetadata(cmd,items);
@@ -193,10 +205,10 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">15.8.1 <span className="dragHint">· Drag a chat into the message box</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">15.9 <span className="dragHint">· Open Trash to try recovery</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash)location.hash="/chat";
+if(!location.hash)location.hash="/library";
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

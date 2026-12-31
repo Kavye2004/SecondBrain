@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookieName, refreshName, renew, sessionCookies } from "./app/web-session";
 
-export const config = { matcher: ["/", "/content", "/study", "/references", "/projects", "/collections", "/collection-data", "/item-metadata", "/project-data", "/upload", "/media/:path*", "/login", "/login-code", "/signup", "/verify", "/resend", "/forgot-password", "/reset-password", "/complete-profile", "/library/:path*", "/chat/:path*", "/search", "/brain-map", "/settings"] };
+export const config = { matcher: ["/", "/content", "/study", "/references", "/projects", "/collections", "/collection-data", "/trash-data", "/item-metadata", "/project-data", "/upload", "/media/:path*", "/login", "/login-code", "/signup", "/verify", "/resend", "/forgot-password", "/reset-password", "/complete-profile", "/library/:path*", "/chat/:path*", "/search", "/brain-map", "/settings"] };
 
 export async function proxy(request: NextRequest) {
   request.headers.set("x-sb-path", request.nextUrl.pathname);

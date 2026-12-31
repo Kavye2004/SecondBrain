@@ -16,7 +16,7 @@ const result=await build({entryPoints:['scripts/preview/demo.jsx'],bundle:true,j
  define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'fixture',setup(api){
   api.onResolve({filter:/^next\/(link|dynamic)$/},args=>({path:args.path,namespace:'fixture'}));
   api.onLoad({filter:/.*/,namespace:'fixture'},args=>({resolveDir:process.cwd(),contents:'export { '+(args.path==='next/link'?'Link':'dynamic')+' as default } from "./scripts/preview/adapter.jsx"'}));
-  api.onResolve({filter:/^(next\/navigation|\.\/(delete-item|edit-profile|upload-file))$/},()=>({path:resolve('scripts/preview/adapter.jsx')}));
+  api.onResolve({filter:/^(next\/navigation|\.\/(edit-profile|upload-file))$/},()=>({path:resolve('scripts/preview/adapter.jsx')}));
   api.onLoad({filter:/panes\.tsx$/},args=>({loader:'tsx',contents:readFileSync(args.path,'utf8').replaceAll('sb:panes:v1','demo:panes:v1')}));
   api.onLoad({filter:/(theme|tab-state)\.ts$/},args=>({loader:'ts',contents:readFileSync(args.path,'utf8').replaceAll("sb:workspace:v1","demo:workspace").replaceAll("secondbrain:theme:v1","demo:theme")}));
  }}]});

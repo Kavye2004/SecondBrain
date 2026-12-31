@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+Trashed items leave active retrieval. Restoring saved embedding rows and passages makes indexed content searchable again without asking Ollama to recompute vectors. Previous answers may retain excerpts. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 The title is readable prompt text. Only IDs inserted through the reference action can request chat history. Manually typing @Title has no special privileges. The assistant uses the same bounded context and fresh Library citations as in 15.8. [Guide](../docs/part15-8-1.md)

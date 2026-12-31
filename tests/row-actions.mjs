@@ -25,12 +25,12 @@ for(const native of [true,false]){
   await render();
   const buttons=document.querySelectorAll(".rowDots");
   assert.equal(buttons.length,2);
-  await click(buttons[1]);await click(action("Delete"));assert.match(sheet().textContent,/failed/);
+  await click(buttons[1]);await click(action("Move to Trash"));assert.match(sheet().textContent,/failed/);
   await click(action("Cancel"));assert.equal(sheet(),null);assert.equal(calls.length,0);
   await click(buttons[0]);await click(action("Rename"));assert.equal(sheet().querySelector("input").maxLength,120);
   await click(action("Use original title"));assert.deepEqual(calls.pop(),["ready",null]);
-  await click(buttons[1]);await click(action("Delete"));
-  const confirm=action("Delete item");
+  await click(buttons[1]);await click(action("Move to Trash"));
+  const confirm=action("Move to Trash");
   await act(async()=>{confirm.click();confirm.click()});
   assert.deepEqual(calls.splice(0),[["failed","delete"]]);
   await click(buttons[0]);
@@ -39,7 +39,7 @@ for(const native of [true,false]){
   const original=globalThis.requestAnimationFrame;
   const frames=[];
   globalThis.requestAnimationFrame=fn=>frames.push(fn);
-  await click(buttons[0]);await click(action("Delete"));await click(action("Cancel"));
+  await click(buttons[0]);await click(action("Move to Trash"));await click(action("Cancel"));
   const input=document.createElement("textarea");
   document.body.append(input);
   input.focus();
