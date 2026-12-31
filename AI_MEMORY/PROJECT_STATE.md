@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Part 15.9 is confirmed through PR #50 (develop 3200534, main 30c3d91). The Trash connection check passed. Part 15.10 awaits Mac installation, migration 0027 and publishing. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 Part 15.8.1 is confirmed through PR #49 (develop d23662f, main 8a6d476). Part 15.9 adds Library recovery. Mac installation, migration 0026 and publication await verification. [Guide](../docs/part15-9.md)

@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Migration 0027 adds duplicate_keep with RLS, the service-only duplicate_review_v1(uuid,jsonb) RPC and a cleanup trigger on item deletion. It stores per-owner IDs and content digests. Trash moves use 0026 within the same transaction. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 0026 adds public.library_trash with RLS, a per-owner time index and service-only library_trash_v1(uuid,jsonb). The archive holds the item snapshot, vector, passages, memberships and one move ticket. [Guide](../docs/part15-9.md)

@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Use Workspace → Duplicates to compare extracted text and similar items. Keep both or move one copy to recoverable Trash. Run the preflight before applying migration 0027. [Guide](docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 Move Library items to Trash, use Undo or restore later from the sidebar. Original uploads stay in private Storage until permanent deletion. Install 0026 after checking the preflight. [Guide](docs/part15-9.md)

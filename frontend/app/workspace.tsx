@@ -1,4 +1,5 @@
 "use client";
+import {DuplicateReview} from "./duplicate-review";
 import {LibraryTrash,UndoMove,restoreMessage,type Moved} from "./library-trash";
 import type {Ticket,Restored} from "@second-brain/shared/src/trash.mjs";
 import {CollectionDrag} from "./collection-drag";
@@ -298,6 +299,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const item = items.find(entry => entry.id === reading);
   const views = { filter: "Library", projects:"Projects", collections:"Collections", search: "Semantic search", chat: "Chat", map: "Brain map" };
   const [moved,setMoved]=useState<Moved>();
+  const [dupes,reviewPairs]=useState(false);
   const [trashOpen,showTrash]=useState(false);
   function openTrash(){showDrawer(false);setMoved(undefined);showTrash(true)}
   function restored(result:Restored){
@@ -407,6 +409,10 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
             <Icon name={key}/><span>{label}</span>
           </Link>)}
       </nav>
+      <button type="button" className="binTrigger" title="Duplicate review" aria-label="Duplicates"
+        onClick={()=>{showDrawer(false);setMoved(undefined);reviewPairs(true)}}>
+        <Icon name="copy"/><span>Duplicates</span>
+      </button>
       <button type="button" className="binTrigger" title="Library Trash" aria-label="Trash" onClick={openTrash}>
         <Icon name="trash"/><span>Trash</span>
       </button>
@@ -477,6 +483,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     <CollectionDrag key={scope} scope={scope} path={pathname}/>
     {editing&&<MetadataEditor key={editing.id} {...editing} scope={scope} close={()=>setEditing(undefined)}
       done={()=>{setEditing(undefined);bump(n=>n+1);setMessage("Metadata saved.");router.refresh()}}/>}
+    {dupes&&<DuplicateReview key={scope} scope={scope} close={()=>reviewPairs(false)} open={jumpToFile} moved={afterDelete}/>}
     {trashOpen&&<LibraryTrash scope={scope} restored={restored} close={()=>showTrash(false)}/>}
     {moved&&<UndoMove key={moved.ticket} scope={scope} restored={restored} moved={moved} open={openTrash} close={()=>setMoved(undefined)}/>}
     {collect&&<CollectEntry entry={collect} scope={scope} close={()=>setCollect(undefined)}/>}

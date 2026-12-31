@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Added an on-demand comparison panel with same-text and semantic suggestions, per-pair Keep both decisions, reopen and single-copy Trash with Undo. Existing Brain Map relationships remain available. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 Added searchable Trash, Undo, restore and separate permanent deletion for all six Library types. Saved chat deletion is unchanged. [Guide](../docs/part15-9.md)

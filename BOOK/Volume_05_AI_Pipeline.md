@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Exact groups use a digest to narrow comparisons, followed by actual text equality. Similar wording uses existing mutual Brain Map links at cosine similarity of at least 0.95 from the latest 200 eligible indexed items. A score is not a probability. No new model is needed. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 Trashed items leave active retrieval. Restoring saved embedding rows and passages makes indexed content searchable again without asking Ollama to recompute vectors. Previous answers may retain excerpts. [Guide](../docs/part15-9.md)

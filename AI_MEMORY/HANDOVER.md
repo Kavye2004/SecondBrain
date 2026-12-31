@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+PR #50 merged and the Part 15.9 branches synchronized. Verify 0027 and disposable comparisons before wrapping 15.10. Confirm the real account, large Library response time, mobile UX and Storage recovery on the Mac. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 15.8.1 passed context-test and PR #49 merged. Apply 15.9, check 0026, run trash-test, test a disposable upload and then wrap. Keep backups of database and Storage separate from code. [Guide](../docs/part15-9.md)

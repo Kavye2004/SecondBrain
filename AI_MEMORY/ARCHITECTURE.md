@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+A workspace-bound proxy forwards validated commands to authenticated Fastify. An owner-scoped SQL function computes candidates and returns at most two previews. Changes lock both rows and recompute the pair before any write. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 The authenticated frontend proxy and Fastify handler verify ownership. The 0026 RPC archives rows transactionally. Permanent deletion claims a ticket before a validated Storage unlink and finishes in a separate transaction. [Guide](../docs/part15-9.md)

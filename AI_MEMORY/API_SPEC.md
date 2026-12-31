@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+POST /duplicate-data → POST /items/duplicates. List accepts filter (all, exact, similar, kept) and a zero-based offset. Keep and reopen require ordered IDs a and b plus stamp. Move also needs id from that pair. Stale selections return HTTP 409. No permanent deletion endpoint here. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 POST /trash-data forwards to POST /items/trash. Commands are list (q, offset), move (id), restore (id, ticket) and purge (id, ticket). DELETE /items/:id now moves to Trash. List pages contain up to 40 metadata rows. [Guide](../docs/part15-9.md)
