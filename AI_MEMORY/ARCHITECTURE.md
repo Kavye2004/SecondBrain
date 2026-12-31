@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+The authenticated frontend proxy and Fastify handler verify ownership. The 0026 RPC archives rows transactionally. Permanent deletion claims a ticket before a validated Storage unlink and finishes in a separate transaction. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 CollectionDrag targets a visible composer. usePrompt tracks ID and text range per draft, previews permissions without writing and cancels stale responses. Persistent context remains opt-in through the editor. [Guide](../docs/part15-8-1.md)

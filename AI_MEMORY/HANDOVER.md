@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+15.8.1 passed context-test and PR #49 merged. Apply 15.9, check 0026, run trash-test, test a disposable upload and then wrap. Keep backups of database and Storage separate from code. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 Use only the 15.8.1 installer. Check the new preflight. The sql command provides 0024 then 0025, while sql25 supplies only the latter. For DONE skip both. Verify context-test and try a one-message reference before wrap. [Guide](../docs/part15-8-1.md)

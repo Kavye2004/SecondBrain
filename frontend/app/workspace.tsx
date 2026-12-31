@@ -1,4 +1,6 @@
 "use client";
+import {LibraryTrash,UndoMove,restoreMessage,type Moved} from "./library-trash";
+import type {Ticket,Restored} from "@second-brain/shared/src/trash.mjs";
 import {CollectionDrag} from "./collection-drag";
 import {Panel} from "./panel";
 
@@ -295,12 +297,26 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const [reading, setReading] = useState("");
   const item = items.find(entry => entry.id === reading);
   const views = { filter: "Library", projects:"Projects", collections:"Collections", search: "Semantic search", chat: "Chat", map: "Brain map" };
-  function afterDelete(key:string) {
+  const [moved,setMoved]=useState<Moved>();
+  const [trashOpen,showTrash]=useState(false);
+  function openTrash(){showDrawer(false);setMoved(undefined);showTrash(true)}
+  function restored(result:Restored){
+    setMoved(undefined);
+    hide(ids=>ids.filter(i=>i!==result.id));
+    bump(n=>n+1);
+    setMessage(restoreMessage(result));
+    window.dispatchEvent(new Event("sb-collection-refresh"));
+    router.refresh();
+  }
+  function afterDelete(receipt:Ticket,title:string) {
+    const key=receipt.id;
+    setMoved({...receipt,title});
     hide(ids=>[...ids,key]);
     if(reading===key) reader.current?.close();
     if(source===key)setSource("");
     if(file===key)router.replace("/library");
-    setMessage("Item deleted");
+    setMessage("");
+    window.dispatchEvent(new Event("sb-collection-refresh"));
     router.refresh();
   }
   const actions=(entry:Items[number])=><ItemActions key={entry.id} item={entry} rename={rename} removed={afterDelete}/>;
@@ -391,6 +407,9 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
             <Icon name={key}/><span>{label}</span>
           </Link>)}
       </nav>
+      <button type="button" className="binTrigger" title="Library Trash" aria-label="Trash" onClick={openTrash}>
+        <Icon name="trash"/><span>Trash</span>
+      </button>
       <section className="files" aria-label="File explorer">
         <div className="filesHead">
           <button className="filesToggle" aria-label="Files" title="Files" aria-controls="sidebarFiles" aria-expanded={filesOpen}
@@ -458,6 +477,8 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     <CollectionDrag key={scope} scope={scope} path={pathname}/>
     {editing&&<MetadataEditor key={editing.id} {...editing} scope={scope} close={()=>setEditing(undefined)}
       done={()=>{setEditing(undefined);bump(n=>n+1);setMessage("Metadata saved.");router.refresh()}}/>}
+    {trashOpen&&<LibraryTrash scope={scope} restored={restored} close={()=>showTrash(false)}/>}
+    {moved&&<UndoMove key={moved.ticket} scope={scope} restored={restored} moved={moved} open={openTrash} close={()=>setMoved(undefined)}/>}
     {collect&&<CollectEntry entry={collect} scope={scope} close={()=>setCollect(undefined)}/>}
     {transfer&&<ProjectMover {...transfer} scope={scope} close={()=>setTransfer(undefined)} done={()=>{
       setTransfer(undefined);setMessage("Project location updated.");window.dispatchEvent(new Event("sb-project-refresh"));

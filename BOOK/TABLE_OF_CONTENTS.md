@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+See Volume 02 for recovery controls, Volume 03 for safe removal and Volume 05 for search restoration. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 Volumes 02, 03 and 05 cover direct title insertion, one-message context and grounded retrieval. [Guide](../docs/part15-8-1.md)

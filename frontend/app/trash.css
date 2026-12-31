@@ -1,0 +1,54 @@
+.shelf .rail>button.binTrigger {min-height:38px;padding:7px 11px;font-size:13.5px;gap:10px;flex:none}
+@media(min-width:961px){
+ .shelf[data-collapsed=yes] .rail:not([data-peek])>button.binTrigger {justify-content:center;padding-inline:0}
+ .shelf[data-collapsed=yes] .rail:not([data-peek]) .binTrigger span {display:none}
+}
+dialog.libraryTrash,.trashToast {background:var(--sheet);color:var(--text);font:14px/1.45 var(--sans);box-shadow:0 24px 100px #08092242;border:1px solid var(--line)}
+dialog.libraryTrash {width:min(660px,94vw);max-height:88dvh;overflow:auto;border-radius:24px;padding:clamp(15px,3vw,26px);overscroll-behavior:contain}
+.libraryTrash :is(header,.binRow,.binActions,footer,.binSearch),.trashToast,.eraseReview>div {display:flex;gap:12px;align-items:center}
+.libraryTrash header {margin-bottom:22px}
+.libraryTrash header>div,.binInfo,.libraryTrash footer span,.trashToast div {flex:1;min-width:0}
+.libraryTrash h2 {margin:0;letter-spacing:-.04em;font-size:24px}
+.libraryTrash p,.libraryTrash small,.libraryTrash footer {color:var(--dim);margin:0}
+.libraryTrash small {display:block;font-size:12px;line-height:1.6}
+.binMark,.binType {display:grid;place-items:center;flex:none;width:42px;height:42px;background:var(--tint);color:var(--soft);border-radius:14px}
+.binType {width:35px;height:35px;border-radius:10px}
+.binType[data-kind=pdf] {background:#ed635419;color:var(--danger)}
+.binType[data-kind=image] {background:#35a58a1a;color:#269d87}
+.binType[data-kind=video] {background:#9e68e61c;color:#9574ec}
+.binSearch {border:1px solid var(--line);padding:5px 9px 5px 13px;border-radius:15px;background:var(--faint);color:var(--dim)}
+.binSearch:focus-within {outline:2px solid var(--soft)}
+.libraryTrash .binSearch input {min-width:0;flex:1;font-size:16px;outline:none;color:var(--text);background:none;box-shadow:none;border:none;padding:4px 0;margin:0}
+.libraryTrash :is([role=status],[role=alert]) {padding:12px 0 0;overflow-wrap:anywhere;color:var(--soft)}
+.libraryTrash [role=alert],.libraryTrash .binPending {color:var(--danger)}
+.binBody {max-height:48dvh;overflow-y:auto;overscroll-behavior:contain}
+.binRow {padding:16px 2px;border-bottom:1px solid var(--line)}
+.binInfo strong,.eraseReview strong,.trashToast strong {display:block;overflow-wrap:anywhere}
+.binInfo strong,.trashToast strong {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.libraryTrash .binActions {gap:5px}
+.binActions button,.eraseFinal,.libraryTrash footer button,.trashToast button,.libraryTrash [role=alert] button {display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;min-height:38px;padding:6px 11px;font-weight:600;color:var(--soft);background:var(--tint);font-size:13px}
+.binActions button svg {width:17px;height:17px}
+.binActions .binErase {color:var(--dim);background:none}
+.binActions button:hover,.libraryTrash footer button:hover,.trashToast button:hover {box-shadow:inset 0 0 0 1px currentColor}
+.binActions .binErase:hover {color:var(--danger)}
+.libraryTrash footer {padding-top:15px;font-size:12px}
+.libraryTrash .binEmpty {text-align:center;padding:48px 4px 36px}
+.binEmpty svg {width:38px;height:38px;color:var(--soft);margin:auto}
+.binEmpty h3 {margin:12px 0 4px;font-size:18px}
+.libraryTrash .eraseReview p {margin:15px 0 25px}
+.eraseReview>div {justify-content:flex-end}
+.eraseFinal {background:#be3246;color:white;min-height:42px;padding:8px 16px}
+.trashToast {position:fixed;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1800;padding:11px 13px 11px 18px;border-radius:18px;width:min(440px,94vw);font-size:13px}
+.trashToast>svg {color:var(--soft);flex:none}
+.trashToast strong {font-size:12px;font-weight:500;color:var(--dim)}
+.trashToast button.icon {background:transparent;padding:5px}
+@media(max-width:550px){
+ .libraryTrash .binRow {align-items:start;flex-wrap:wrap;gap:9px}
+ .binInfo {width:calc(100% - 48px)}
+ .libraryTrash .binActions {width:100%;padding-left:44px;justify-content:space-between}
+ .binActions button {min-height:42px}
+ .trashToast {bottom:calc(82px + env(safe-area-inset-bottom));gap:7px}
+ .libraryTrash header {gap:9px}
+ .libraryTrash header p {font-size:12px}
+ .binMark {width:35px;height:35px}
+}

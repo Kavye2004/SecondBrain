@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+0026 adds public.library_trash with RLS, a per-owner time index and service-only library_trash_v1(uuid,jsonb). The archive holds the item snapshot, vector, passages, memberships and one move ticket. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 0025 replaces the service-only function from 0024. prepare_once and finish_once validate temporary IDs together with persistent links, then retain only the persistent prefix. Prior rows and link arrays are preserved. [Guide](../docs/part15-8-1.md)

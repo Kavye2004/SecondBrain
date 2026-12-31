@@ -1,6 +1,6 @@
 # SecondBrain · Remaining Part 15 roadmap
 
-Updated 31 December 2026. Part 15.7 is confirmed through PR #48. Part 15.8.1 supersedes the 15.8 drag interaction and includes the earlier work.
+Updated 31 December 2026. PR #49 confirms Part 15.8.1. Part 15.9 is ready for Mac verification.
 
 | Milestone | Goal |
 | --- | --- |
@@ -8,6 +8,7 @@ Updated 31 December 2026. Part 15.7 is confirmed through PR #48. Part 15.8.1 sup
 | [15.7](part15-7.md) | Drag saved chats, files and saved items into existing or new collections. |
 | [15.8](part15-8.md) | Bring earlier chat context into another chat or a new chat and suggest a title covering the combined discussion. |
 | [15.8.1](part15-8-1.md) | Drop a chat into the composer for a single message. |
+| [15.9](part15-9.md) | Recover Library items using Trash, Undo and Restore. |
 
 ## 15.7 · Drag into Collections
 
@@ -33,4 +34,8 @@ Migration 0023 wraps the Part 15.5 membership commands so Undo only affects the 
 - Combine chats on different topics. Check the proposed title, a manually named destination, a long history, project restrictions, citations, removal and reload. Verify the source conversation stays unchanged.
 - Check that opening a new chat preserves other drafts and that a failed AI request leaves the original chats available.
 
-Remaining Part 15 backlog includes file recovery, duplicate review and export. Part 16 remains the Behaviour Engine milestone.
+## 15.9 · Library Trash
+
+Check restoration with a disposable file, project, collection and search. Test cancelled deletion and retry on interrupted storage removal.
+
+Remaining Part 15 backlog includes duplicate review and export. Part 16 remains the Behaviour Engine milestone.

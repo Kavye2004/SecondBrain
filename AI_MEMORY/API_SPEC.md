@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+POST /trash-data forwards to POST /items/trash. Commands are list (q, offset), move (id), restore (id, ticket) and purge (id, ticket). DELETE /items/:id now moves to Trash. List pages contain up to 40 metadata rows. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 POST /chat/context send accepts an optional once count. The final once IDs are one-message references. The preceding IDs must match existing saved links on an existing target. Untrusted requests cannot directly prepare or finish writes. [Guide](../docs/part15-8-1.md)

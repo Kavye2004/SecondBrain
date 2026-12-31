@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+Move Library items to Trash, use Undo or restore later from the sidebar. Original uploads stay in private Storage until permanent deletion. Install 0026 after checking the preflight. [Guide](docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 Open the receiving conversation or New chat. Drop a Recent chat inside the message box to insert its @title. Continue typing and press Ask when ready. On mobile, choose ⋯ → Insert in message. Earlier entries below describe previous releases. [Guide](docs/part15-8-1.md)

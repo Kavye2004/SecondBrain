@@ -1,3 +1,7 @@
+## Part 15.9 · Library Trash
+
+File menus offer Move to Trash. Undo lasts 12 seconds. Open Trash under Workspace to search and restore later. Only Delete forever triggers permanent deletion. [Guide](../docs/part15-9.md)
+
 ## Part 15.8.1 · Drop a chat into a message
 
 Place the cursor between two words, then drag a Recent chat onto the message box. The @title appears between those words. The removable label shows the linked chat. Changing the title text detaches it. [Guide](../docs/part15-8-1.md)
