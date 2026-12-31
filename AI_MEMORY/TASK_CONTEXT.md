@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Verify duplicate-test and a pair of disposable notes, including reopening a Keep both decision and undoing a move. Part 15.11 covers export and portability. Part 16 remains the Behaviour Engine. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 Install on 15.8.1, check preflight, run 0026 only if missing and test recovery on a disposable note and upload. Duplicate review and export remain in Part 15. [Guide](../docs/part15-9.md)

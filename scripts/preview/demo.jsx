@@ -1,3 +1,4 @@
+import {samplePairs} from "./duplicates.mjs";
 import {sampleTrash} from "./trash.mjs";
 import {mockLinks,numbered} from "./context.mjs";
 import {sampleMetadata} from "./metadata.mjs";
@@ -63,6 +64,9 @@ const uid=i=>'12345678-1234-4234-8234-'+String(i).padStart(12,'0');
 startProjects(uid);
 let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title,original:title,status:i===8?'failed':'ready',
  text,summary:summary||null,tags:tags.split(','),date:'2026-12-'+String(27-i).padStart(2,'0'),cues:[],customTitle:null}));
+const pairs=samplePairs();
+items.push({...items[1],id:uid(20),title:"Active recall · saved copy",original:"Active recall · saved copy",date:"2026-12-02",tags:["exam"],summary:"Start with a question. Try answering it from memory."},
+ {...items[2],id:uid(21),title:"Study intervals",original:"Study intervals",date:"2026-12-01",tags:["revision"],text:"Review the next day, after three days, and again a week later. Adjust the schedule as you learn."});
 let sessions=['Memory and recall','Exam revision plan','Research methods','Research methods','How does sleep help?','Study techniques','Attention and focus','Graphs and trees','Spacing out practice','Psychology glossary','A week of revision','Review my lecture','Sorting examples','Where do I start?','Compare the readings','Learning habits'].map((title,i)=>({id:uid(i+101),title,original:title,pinned:i===0,created_at:'2026-12-'+String(27-i).padStart(2,'0')+'T09:15:00Z'}));
 // A long sample conversation makes page scrolling testable offline.
 sessions[0].turns=["What helps a memory stick?","How can I test myself?","How often should I review?","What can I do before bed?","What should I write down?","Give me another example.","How do I make a revision plan?"].map((question,i)=>turn(items[i],question));
@@ -80,6 +84,12 @@ for(const [n,type,title] of [[955,"pdf","Cognitive science · lecture slides"],[
  bin({op:"move",id:example.id},[example],[]);
 }
 window.fetch=async(path,options)=>{
+ if(path==="/duplicate-data"){
+   const cmd=JSON.parse(options.body),active=items.slice();
+   const result=pairs(cmd,active,collections({op:"list"},items,sessions).groups,bin);
+   if(cmd.op==="move"&&!result.error){items=active;refresh()}
+   return Response.json(result,{status:result.error?409:200});
+ }
  if(path==="/trash-data"){
    const cmd=JSON.parse(options.body);
    const active=items.slice();
@@ -205,10 +215,18 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">15.9 <span className="dragHint">· Open Trash to try recovery</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">15.10 <span className="dragHint">· Try Duplicates</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash)location.hash="/library";
+if(!location.hash){
+ location.hash="/library";
+ const ready=new MutationObserver(()=>{
+   const button=document.querySelector('button[aria-label="Duplicates"]');
+   if(button){ready.disconnect();button.click()}
+ });
+ ready.observe(document.getElementById("root"),{childList:true,subtree:true});
+ setTimeout(()=>ready.disconnect(),6000);
+}
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

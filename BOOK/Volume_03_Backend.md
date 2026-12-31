@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+The action must identify two owned, current matches and include the comparison stamp. Recompute after locking project, collection and item state. A change to either record invalidates a pending decision. Keep both leaves the source rows intact. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 A per-move ticket rejects stale restores. During permanent deletion, validate ownership and the expected private file path, claim the entry, remove the object and finish. Retry interrupted deletions from Trash. [Guide](../docs/part15-9.md)

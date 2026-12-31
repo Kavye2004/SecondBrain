@@ -1,3 +1,4 @@
+import {duplicateRoute} from "./routes/duplicates.js";
 import {metadataRoute} from "./routes/metadata.js";
 import {collectionsRoute} from "./routes/collections.js";
 import {projectsRoute} from "./routes/projects.js";
@@ -77,6 +78,7 @@ export function buildServer() {
   app.register(relationshipsRoute);
   app.register(itemTitleRoute);
   app.register(deleteItemRoute);
+  app.register(duplicateRoute);
   app.register(pdfUploadRoute);
   app.register(imageUploadRoute);
   app.register(audioUploadRoute);

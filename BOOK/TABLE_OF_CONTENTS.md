@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Volumes 02, 03 and 05 cover comparison controls, reversible choices and how matches are found. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 See Volume 02 for recovery controls, Volume 03 for safe removal and Volume 05 for search restoration. [Guide](../docs/part15-9.md)

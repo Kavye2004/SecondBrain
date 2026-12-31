@@ -1,3 +1,7 @@
+## Part 15.10 · Duplicate review
+
+Use Duplicates in the sidebar. Compare A and B side by side or stacked on a phone. Open either original, keep both, or confirm one move. Kept pairs can be reopened. Undo and Trash use the existing recovery flow. [Guide](../docs/part15-10.md)
+
 ## Part 15.9 · Library Trash
 
 File menus offer Move to Trash. Undo lasts 12 seconds. Open Trash under Workspace to search and restore later. Only Delete forever triggers permanent deletion. [Guide](../docs/part15-9.md)

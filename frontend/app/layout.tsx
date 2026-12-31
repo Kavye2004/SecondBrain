@@ -16,6 +16,7 @@ import "./metadata.css";
 import "./collection-drag.css";
 import "./context.css";
 import "./trash.css";
+import "./duplicates.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",
