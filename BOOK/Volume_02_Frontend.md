@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+A title alone keeps Save grey. Use arrow keys on a file to move between rows, Left for its folder and Right for its actions. In Quick open use Page Up and Page Down to cross pages, then Enter to open the active result. Escape dismisses the current panel. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 Open New item → Share to Library. Paste a URL or passage, or choose one supported file. Review the destination account, edit the title and save. A supported installed Android app can start this review directly from the system Share menu. [Guide](../docs/part17-2.md)

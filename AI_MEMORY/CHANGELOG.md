@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+Fixed a sticky hover background on disabled Share buttons. Added a content hint, wider touch controls, keyboard file navigation, focus restoration, mobile reader bounds and paging for larger libraries. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 Added an installed PWA share target, manual paste and file input, account review, discard, uncertain-save recovery and isolated phone fixtures. The desktop Clipper and Teach logic are unchanged. [Guide](../docs/part17-2.md)

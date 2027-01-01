@@ -5,7 +5,7 @@ import Link from "next/link";
 import { detail } from "./routes";
 
 import { useTabField } from "./tab-state";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { SearchResult } from "./search-api";
 import type { library, searchLibrary } from "./session";
 
@@ -24,10 +24,10 @@ export function SemanticSearch({ search, items, scope, visible }: {
   const [result, setResult] = useState<SearchResult | null>(null);
   const revision = useRef(0);
   const input = useRef<HTMLInputElement>(null);
-  const hits = result && "items" in result ? result.items.filter(hit=>items.some(item=>item.id===hit.id)) : null;
+  const byId = useMemo(()=>new Map(items.map(item => [item.id, item])),[items]);
+  const hits = result && "items" in result ? result.items.filter(hit=>byId.has(hit.id)) : null;
   const suggestions = !query && visible
     ? Array.from(new Set(items.flatMap(item => item.tags))).filter(tag => tag.length <= 60).slice(0, 8) : [];
-  const byId = new Map(items.map(item => [item.id, item]));
 
   function edit(value: string) {
     revision.current++;

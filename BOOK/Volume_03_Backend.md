@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+The phone renders a bounded set of file buttons. The server still provides the full lightweight catalog, and a selected item loads its own body on demand. Large-catalog network cost remains a separate measurement. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 No new database writer is needed. The review reuses the authenticated save action for articles and notes, and the workspace-bound upload route for files. If the server cannot confirm the write, inspect the Library before enabling another attempt. [Guide](../docs/part17-2.md)

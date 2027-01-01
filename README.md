@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+Share to Library keeps Save disabled until you add valid content. Library folders, gallery views and Quick open now show results in pages. Use Ctrl/⌘ K to search the full catalog. [Guide](docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 Use New item → Share to Library to paste a link, save a passage with its source, or choose a file. On supported Android installations, send content from another app directly to the review screen. [Guide](docs/part17-2.md)

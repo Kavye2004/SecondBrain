@@ -1,13 +1,15 @@
 "use client";
 
 import type {Passage} from "@second-brain/shared/src/study.mjs";
-import { lazy,Suspense,useRef,useEffect,useSyncExternalStore, useState, type ReactNode } from "react";
+import { lazy,Suspense,useMemo,useRef,useEffect,useSyncExternalStore, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ReadSource } from "./source-content";
 import { Icon } from "./art";
 import { VideoReader } from "./video-reader";
 import { Divider,useConnections } from "./panes";
 import {Thread} from "./signature";
+import {Paged} from "./paging";
+import {FILE_ROWS} from "./windowed";
 import { Sky } from "./sky";
 import type { library } from "./session";
 
@@ -23,24 +25,54 @@ function subscribe(listener:()=>void){
   screen.addEventListener("change",listener);
   return ()=>screen.removeEventListener("change",listener);
 }
-export function FileTree({matches,selected,select,rename}:{matches:Items;selected?:string;select:(id:string)=>void;rename:(item:Item)=>ReactNode}){
+export function FileTree({matches,selected,select,rename,visible=true,order=""}:{visible?:boolean;order?:string;matches:Items;selected?:string;select:(id:string)=>void;rename:(item:Item)=>ReactNode}){
   const [closed,setClosed]=useState<string[]>([]);
+  if(!visible)return null;
   if(!matches.length)return <p className="noFiles">No files here.</p>;
+  const groupsByType=new Map<string,Items>();
+  for(const item of matches){
+    const rows=groupsByType.get(item.type);
+    if(rows)rows.push(item);
+    else groupsByType.set(item.type,[item]);
+  }
   return (
-      <div className="tree">
-        {Array.from(new Set(matches.map(item => item.type))).map(type => {
-          const group = matches.filter(item => item.type === type);
+      <div className="tree" onKeyDown={event=>{
+        const target=event.target;
+        if(!(target instanceof HTMLButtonElement)||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return;
+        if(!target.matches(".file,.folder")||!["ArrowUp","ArrowDown","Home","End","ArrowRight","ArrowLeft"].includes(event.key))return;
+        const rows=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".folder,.file"));
+        const i=rows.indexOf(target);
+        if(i<0)return;
+        const folder=target.matches(".folder");
+        event.preventDefault();
+        if(event.key==="ArrowLeft"){
+          if(!folder)target.closest("section")?.querySelector<HTMLButtonElement>(".folder")?.focus();
+          else if(target.getAttribute("aria-expanded")==="true")target.click();
+          return;
+        }
+        if(event.key==="ArrowRight"){
+          if(!folder)target.closest(".fileLine")?.querySelector<HTMLButtonElement>(".rowDots")?.focus();
+          else if(target.getAttribute("aria-expanded")==="false")target.click();
+          else rows[i+1]?.focus();
+          return;
+        }
+        const next=event.key==="Home"?0:event.key==="End"?rows.length-1:event.key==="ArrowUp"?i-1:i+1;
+        rows[next]?.focus();
+      }}>
+        {Array.from(groupsByType,([type,group])=>{
           const folded = closed.includes(type);
           return <section key={type} data-type={type}>
             <button className="folder" aria-expanded={!folded} onClick={() =>
               setClosed(folded ? closed.filter(key => key !== type) : [...closed,type])}>
               <Icon name="chevron"/><Icon name="folder"/>{groups[type] || type}<span>{group.length}</span>
             </button>
-            {!folded && group.map(item => <div className="fileLine" key={item.id}><button className="file" title={item.title} data-collect-id={item.id} data-collect-type={item.type}
+            {!folded && <Paged key={order} items={group} size={FILE_ROWS} label={groups[type]||type} selected={selected}>
+             {(item,rowId) => <div id={rowId} className="fileLine" key={item.id}><button className="file" title={item.title} data-collect-id={item.id} data-collect-type={item.type}
               aria-current={selected === item.id} onClick={() => select(item.id)}>
               <Icon name={item.type}/><span>{item.title}</span>
               {item.status !== "ready" && <em data-status={item.status}>{item.status}</em>}
-            </button>{rename(item)}</div>)}
+            </button>{rename(item)}</div>}
+            </Paged>}
           </section>;
         })}
       </div>
@@ -84,7 +116,7 @@ export function Explorer({ art, selected, select, reading, back, items, matches,
       {current&&<button className="resumeFile" onClick={()=>open(current)}>
         <Icon name={current.type}/><span><small>{selected===current.id?"Continue reading":"Open file"}</small>{current.title}</span><Icon name="chevron"/></button>}
       <button className="outline" onClick={openComposer}><Icon name="plus"/>Add to Library</button>
-    </div> : current ? <section className="paper" key={current.id} aria-label="Reading pane">
+    </div> : current ? <section className="paper" tabIndex={-1} key={current.id} aria-label="Reading pane">
       <div className="spread" data-links={links}>
         <div className="pageBody" data-kind={current.type}>
           <div className="cover" data-art={art}>
@@ -197,10 +229,20 @@ function Connections({ current, items, open, filter, actions, close }: {
   current: Item; items: Items; open:(item: Item) => void; filter:(tag:string)=>void;
 }) {
   const [hover,setHover] = useState("");
-  const keys = new Set(current.tags.map(tag => tag.toLowerCase()));
-  const peers = items.filter(item => item.id !== current.id)
-    .map(item => ({item, shared: item.tags.filter(tag => keys.has(tag.toLowerCase()))}))
-    .filter(row => row.shared.length).sort((a,b) => b.shared.length - a.shared.length).slice(0,8);
+  const peers=useMemo(()=>{
+    const keys = new Set(current.tags.map(tag => tag.toLowerCase()));
+    if(!keys.size)return [];
+    const best:{item:Item;shared:string[]}[]=[];
+    for(const item of items){
+      if(item.id===current.id)continue;
+      const shared=item.tags.filter(tag=>keys.has(tag.toLowerCase()));
+      if(!shared.length||(best.length===8&&shared.length<=best[7].shared.length))continue;
+      const i=best.findIndex(row=>shared.length>row.shared.length);
+      best.splice(i<0?best.length:i,0,{item,shared});
+      if(best.length>8)best.pop();
+    }
+    return best;
+  },[current,items]);
   const points = [
     ...peers.map(({item}) => ({id:item.id,label:item.title,tag:false,type:item.type,go:()=>open(item)})),
     ...current.tags.slice(0,10-peers.length).map(tag=>({id:"#"+tag,label:"#"+tag,tag:true,type:"tag",go:()=>filter(tag)}))

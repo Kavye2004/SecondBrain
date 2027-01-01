@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+The 17.2 mobile share screen was tested on the user's phone. Git publication of 17.2 is unconfirmed. The 17.3 installer accepts the 17.2 working files and the confirmed 17.1.1 base, including an uncommitted 17.2 install. Keep the existing database. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 The Mac report confirms PR #55 merged with develop 149089c and main 9cd9575 synchronized. Both 17.1 and 17.1.1 passed the file check. The local Teach sample now passes. Part 17.2 adds mobile sharing and still needs a physical phone check. [Guide](../docs/part17-2.md)

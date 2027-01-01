@@ -19,7 +19,7 @@ import { Icon } from "./art";
 import { askSequence, questions } from "./questions";
 import { chatTitle } from "./chat-title";
 import { useTabField } from "./tab-state";
-import { useImperativeHandle, type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useImperativeHandle, type RefObject, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { chat as sendChat, library } from "./session";
 import type { ChatRequest, Turn } from "./chat-api";
 
@@ -90,7 +90,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
   const blocked=switching||replyStyle.blocked||promptState.checking||!!promptState.status?.error||damaged||!!(promptState.ids.length&&linkProject&&selection)||selection?.ids.some(key=>!items.some(i=>i.id===key&&i.status==="ready"));
   const lock = useRef(false);
   const log = useRef<HTMLDivElement>(null);
-  const sources = new Map(items.map(item => [item.id, item]));
+  const sources = useMemo(()=>new Map(items.map(item => [item.id, item])),[items]);
 
   useEffect(()=>{
     function open(event:Event){

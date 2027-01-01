@@ -217,7 +217,16 @@ function App(){
  const [,set]=useState(0);
  refresh=()=>set(i=>i+1);
 
- if(path==="/share")return <ShareDemo insert={c=>{
+ if(path==="/share")return <ShareDemo large={()=>{
+  if(!items.some(i=>i.id===uid(10100))){
+   const more=Array.from({length:Math.max(0,1200-items.length)},(_,i)=>{
+    const base=items[i%items.length],title=base.title+" · "+String(i+items.length+1).padStart(4,"0");
+    return {...base,title,original:title,id:uid(10100+i)};
+   });
+   items=[...items,...more];
+  }
+  location.hash="/library";
+ }} insert={c=>{
   items=[{id:uid(Date.now()%1e12),original:c.title,tags:[],date:"2027-01-01",status:"ready",...c},...items];
  }}/>;
  if(path==="/clip")return <ClipDemo insert={c=>{
@@ -240,7 +249,7 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">17.2 <button onClick={()=>location.hash='/share'}>Share</button> <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">17.3 <button onClick={()=>location.hash='/share'}>Share</button> <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
 if(!location.hash)location.hash="/share";

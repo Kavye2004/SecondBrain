@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+Volumes 2 and 3 cover accessible navigation, the empty Share correction and what changed for large libraries. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 Volumes 2, 3 and 5 cover the phone review, account check and existing ingestion path. [Guide](../docs/part17-2.md)

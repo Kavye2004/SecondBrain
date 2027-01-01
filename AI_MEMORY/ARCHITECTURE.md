@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+Keep the lightweight catalog and lazy source fetches. Page the filtered, sorted data during rendering. Quick open uses absolute result indices. Large closed mobile drawers skip the tree. The connections view retains eight best matches with stable ties. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 A worker scoped to /share/ handles multipart navigation to /share/incoming. A random one-use fragment lets the top-level review claim the draft from memory. The worker stores no pages or offline queue. Manual capture works without it. [Guide](../docs/part17-2.md)
