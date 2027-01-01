@@ -17,11 +17,11 @@ with sync_playwright() as pw:
     p.context.add_cookies([{'name':'sb-web-access','value':'sample','url':base}])
    else:
     p.add_init_script('localStorage.setItem("demo:theme","dark")')
-   p.goto(base+'/chat' if live else base)
+   p.goto(base+'/chat' if live else base+'#/chat')
    def btn(n):return p.get_by_role("button",name=n,exact=True)
    picker=p.locator('.modePicker')
    mode=btn("Answer mode")
-   if live:mode.click()
+   mode.click()
    expect(picker).to_be_visible()
    assert picker.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
    btn("Direct").click();btn("Cancel").click();expect(mode).to_contain_text("Auto")

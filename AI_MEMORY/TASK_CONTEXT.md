@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+Check Chrome capture on localhost with a disposable page, account switching and title edits. Run modes-live again with Qwen. Mobile sharing is proposed for 17.2. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Test the mode picker, command precedence, mixed Hindi and English batches, cited answers and topic changes. Check Qwen with modes-live, then verify real conversations on Mac and phone. [Guide](../docs/part16-2.md)

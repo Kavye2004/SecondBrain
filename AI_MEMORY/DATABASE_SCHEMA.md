@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+No migration after 0029. Links are articles, passages are text with a source URL line, and screenshots are regular JPEG images with optional titles. No new table, upload bucket or persistent browser queue. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 No migration in 16.2. Migration 0029 remains current. The mode selector and answer visibility are transient. Typed slash commands are part of the original saved question. [Guide](../docs/part16-2.md)

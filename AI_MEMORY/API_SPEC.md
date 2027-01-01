@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+GET /clip renders a signed-in review. The fragment identifies an extension and a one-use draft. saveClip checks the current workspace before calling capture. POST /upload checks X-SB-Workspace when provided. Existing uploads remain compatible. No extension bearer token or public ingestion API. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Chat request style.mode optionally accepts auto, direct or teach. This applies to general, selected, project and linked requests. It is independent of selection.mode. POST /chat/style still accepts only saved detail and format. Mode is transient and never stored as an account setting. [Guide](../docs/part16-2.md)

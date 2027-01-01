@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+Volumes 2, 3 and 5 explain the browser review, signed-in save and Teach evidence retry. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Volumes 2, 3 and 5 cover the mode picker, command validation, evidence checks and recall practice. [Guide](../docs/part16-2.md)

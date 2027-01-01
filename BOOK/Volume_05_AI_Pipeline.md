@@ -1,3 +1,11 @@
+## Part 17.1.1 · Teach evidence check
+
+For a single eligible source, the Teach retry uses one exact sentence about the requested event. Qwen checks the event, the reason and their relationship against the whole passage. The server rejects unsupported, inconsistent and incomplete verdicts. It chooses the citation from the authorized source and returns the original sentence only.
+
+## Part 17.1 · Browser Clipper
+
+For a single selected source in Teach, an English why question with no previous context can receive one additional independent review of a unique causal sentence. It must match the key terms and pass citation and property checks. The source permissions and comparison coverage remain unchanged. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Auto uses question wording to choose between a factual lead, a short teaching sequence and the ordinary reply style. The prompt never authorizes new sources. Explicit facts can bypass generation, and a teaching request with limited evidence may return only the supported fact. [Guide](../docs/part16-2.md)

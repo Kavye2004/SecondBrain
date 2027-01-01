@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+Load extension/ as an unpacked desktop Chrome extension. Choose a page link, passage or screenshot. Review the destination account and contents on /clip. Reopen the extension if the review expires. Discard leaves the Library unchanged. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Click Auto beside Reply style to change the next send. Read the hint before sending. Practise recall hides the answer on screen. Reveal answer restores it without another model request. [Guide](../docs/part16-2.md)

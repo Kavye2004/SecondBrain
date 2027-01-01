@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+Part 16.2 is synchronized on GitHub. Review the optional live Teach check and desktop extension on the Mac before wrapping 17.1. Read docs/SecondBrain-Part-17-Roadmap.md before proceeding. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Continue from confirmed 16.1 (PR #53). Run modes-test and check modes-live with the local model. Do not repeat migration 0029. See docs/SecondBrain-Part-16-Roadmap.md. [Guide](../docs/part16-2.md)
