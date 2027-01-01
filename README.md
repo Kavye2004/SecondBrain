@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+Use SecondBrain Clipper in desktop Chrome to review a page link, selected passage or visible screenshot before saving it to the signed-in workspace. Start with the local app on port 3000. [Guide](docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Choose Auto, Direct or Teach for the next send in Chat. Use Practise recall to hide and reveal a cited answer. No new database setup is required after 16.1. [Guide](docs/part16-2.md)

@@ -1,3 +1,4 @@
+import {ClipDemo} from "./clip";
 import {demoPreference,demoAnswer} from "./style.mjs";
 const prefs=demoPreference();
 import {sampleExport} from "./export.mjs";
@@ -215,6 +216,12 @@ function App(){
  const [,set]=useState(0);
  refresh=()=>set(i=>i+1);
 
+ if(path==="/clip")return <ClipDemo insert={c=>{
+  const title=c.title.trim()||"New clip";
+  items=[{id:uid(Date.now()%1e12),type:c.kind,title,original:title,tags:[],date:"2027-01-01",status:"ready",
+    text:c.kind==="text"?c.body+"\n\nSource · "+c.url:c.kind==="image"?"Sample screenshot":c.url,
+    url:c.kind==="article"?c.url:null},...items];
+ }}/>;
  if(path==='/login')return <AccountScene preview><div className="login">
   <h1>Welcome back</h1><p>Explore a study library with sample notes, files and conversations.</p>
   <div className="identity" style={{marginBlock:'26px'}}><span className="avatar">MS</span><div><strong>Mira Sen</strong><small>Sample account · {items.length} sources</small></div></div>
@@ -229,18 +236,10 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">16.2 <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">17.1 <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash){
- location.hash="/chat";
- const ready=new MutationObserver(()=>{
-   const button=document.querySelector('.modeTrigger:not(:disabled)');
-   if(button){ready.disconnect();button.click()}
- });
- ready.observe(document.getElementById("root"),{childList:true,subtree:true,attributes:true});
- setTimeout(()=>ready.disconnect(),6000);
-}
+if(!location.hash)location.hash="/clip";
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

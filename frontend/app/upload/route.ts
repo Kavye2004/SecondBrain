@@ -1,5 +1,5 @@
 import { labelCapture, validTitle } from "../item-title";
-import { apiSession } from "../session";
+import { apiSession, workspaceKey } from "../session";
 import { inspectFile, megabyte } from "../file-types";
 
 function failure(status: number, error: string) {
@@ -15,6 +15,8 @@ export async function POST(request: Request) {
   if (request.headers.get("x-sb-renewal") === "offline") return failure(503, "Session renewal unavailable. Try again.");
   const session = await apiSession();
   if (!session) return failure(401, "Sign in again to upload.");
+  const expected=request.headers.get("x-sb-workspace");
+  if(expected!==null&&expected!==workspaceKey(session.token))return failure(409,"Account changed. Open a fresh clip before saving.");
   const size = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size <= 0) return failure(411, "Missing upload size.");
   if (size > 16 * megabyte + 65536) return failure(413, "Upload exceeds 16 MiB.");

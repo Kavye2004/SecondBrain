@@ -13,7 +13,9 @@ try{
    ["teach","Explain why the reading room opens first.",/before (?:their )?(?:morning )?class/i],
    ["auto","When does the Hill Library close?",null]
  ]){
-  const result=await askSelected("fixture",question,{mode},selection,undefined,deps);
+  const stages=[];
+  const result=await askSelected("fixture",question,{mode},selection,undefined,{...deps,trace:stage=>stages.push(stage)});
+  if(stages.length)console.log(mode,"checks",stages.join(" → "));
   console.log(mode,question,"\n",result.answer);
   const ok=expected?result.status==="answered"&&expected.test(result.answer)&&
    result.citations.length===1&&result.citations[0].item_id===id:

@@ -1,3 +1,11 @@
+## Part 17.1.1 · Teach evidence check
+
+17.1 modes-live returned review-unsupported on both the draft and the exact sentence. The single-source Teach retry now checks the event and the stated reason with a separate constrained relation prompt. The opening and closing time tests are unchanged.
+
+## Part 17.1 · Browser Clipper
+
+Added a Manifest V3 clipper, one-use transfer to /clip, review with account and title, edited note provenance, screenshot upload, and a bounded Teach retry with diagnostics. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 Added Auto, Direct and Teach, a per-question explanation, /auto, /direct and /teach, bilingual reference cues, explicit topic changes and recall practice. Selected-source follow-ups drop earlier command prefixes. [Guide](../docs/part16-2.md)

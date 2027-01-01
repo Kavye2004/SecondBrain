@@ -1,3 +1,11 @@
+## Part 17.1.1 · Teach evidence check
+
+17.1 is installed on the Mac. Its live Direct and unsupported Auto tests passed, but the supported Teach question was declined twice. 17.1.1 awaits a Mac modes-live rerun. The 17.1 merge is unconfirmed. Use the 17.1.1 installer for wrap.
+
+## Part 17.1 · Browser Clipper
+
+PR #54 merged 16.2, with develop 0929807 and main 71c7a7a synchronized. The live Teach sample abstained despite an explicit reason. This release adds a verified retry and browser capture. Mac installation, real Chrome, live Qwen and publication remain unconfirmed. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 PR #53 merged Part 16.1. The user's style-test passed, develop 2db0233 and main 83dfd77 were synchronized. Part 16.2 awaits Mac verification and publication. [Guide](../docs/part16-2.md)

@@ -1,3 +1,5 @@
+import {reasonCandidate,reviewReason} from "./teach-evidence.js";
+import {answerPlan} from "@second-brain/shared/src/reply-style.mjs";
 import {resolveBehaviour,presentAnswer} from "./behaviour.js";
 import type {BehaviourSettings} from "@second-brain/shared";
 import {embedText} from "@second-brain/shared/src/embeddings.mjs";
@@ -54,11 +56,27 @@ export async function askSelected(owner:string,question:string,settings:Behaviou
     answer:selection.mode==="compare"?"I couldn’t verify a comparison across every selected source.":
       "I couldn’t verify an answer in the selected sources.",citations:[],selection,
   };
+  const started=Date.now();
   const raw=await (deps.generate??generateAnswer)(question,sources,settings,previous,selection.mode);
   if(!raw||typeof raw!=="object")throw new InvalidChatResponse("Invalid scoped result.");
   const {answer,citations,status}=raw as Record<string,unknown>;
   function decline(reason:string){deps.trace?.(reason);return missing}
-  if(status==="insufficient_context")return decline("draft-abstained");
+  async function retry(reason:string){
+    deps.trace?.(reason);
+    if(ids.length!==1||selection.mode!=="ask"||previous||!settings.mode||
+       answerPlan(question,settings.mode).kind!=="teach"||Date.now()-started>65000)return missing;
+    const row=rows[0],candidate=reasonCandidate(question,row.passage);
+    if(!candidate||quantityMismatch(question,candidate)||
+       wrongProperty(question,candidate,[row.passage]))return missing;
+    deps.trace?.("teach-quote-review");
+    const labels=await (deps.review??reviewReason)(question,candidate,sources,undefined,deps.trace,false)
+      .catch(()=>[] as number[]);
+    if(labels.length!==1||labels[0]!==1||!allowedCitations(selection,[row.id]))return decline("teach-quote-declined");
+    deps.trace?.("teach-quote-verified");
+    return {status:"answered" as const,answer:presentAnswer(candidate,settings),selection,
+      citations:[{label:1,item_id:row.id,title:row.title,source_type:row.source_type,excerpt:row.passage}]};
+  }
+  if(status==="insufficient_context")return retry("draft-abstained");
   if(status!=="answered"||typeof answer!=="string"||!answer.trim()||answer.length>4000||
     !Array.isArray(citations)||!citations.length||citations.length>ids.length||
     !citations.every(n=>Number.isInteger(n)&&n>=1&&n<=ids.length)){
@@ -72,6 +90,6 @@ export async function askSelected(owner:string,question:string,settings:Behaviou
   const checked=rows.flatMap((row,i)=>labels.includes(i+1)?[{
     label:i+1,item_id:row.id,title:row.title,source_type:row.source_type,excerpt:row.passage,
   }]:[]);
-  if(!allowedCitations(selection,checked.map(r=>r.item_id)))return decline("review-incomplete-coverage");
+  if(!allowedCitations(selection,checked.map(r=>r.item_id)))return retry("review-incomplete-coverage");
   return {status:"answered" as const,answer:presentAnswer(answer,settings),citations:checked,selection};
 }

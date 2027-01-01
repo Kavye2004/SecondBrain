@@ -215,3 +215,11 @@ export async function chat(input: ChatRequest, scope?: string): Promise<ChatResp
     return { error: "Check your connection and project settings." };
   }
 }
+
+// The review page verifies the account without loading the Library catalog.
+export async function clipAccount(){
+ const auth=await apiSession();
+ if(!auth)return null;
+ const viewer=await account(auth.token);
+ return viewer?{scope:workspaceKey(auth.token),email:viewer.email}:null;
+}

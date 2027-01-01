@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+An explicit toolbar gesture captures one HTTP(S) tab. A temporary record in extension session storage binds a nonce to the review tab for two minutes. The top-level /clip page claims it after account verification. Only a confirmed save calls the existing authenticated capture or upload paths. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 The composer and generation service use the same rule-based answerPlan. Automatic choice inspects the current question only. Generation remains evidence-bound. The browser handles recall practice locally. [Guide](../docs/part16-2.md)

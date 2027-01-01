@@ -1,3 +1,7 @@
+## Part 17.1 · Browser Clipper
+
+The extension never receives account cookies. The same-origin web app checks its active session before sending a capture or screenshot to the existing API. A failed title write does not prompt a second save. [Guide](../docs/part17-1.md)
+
 ## Part 16.2 · Answer modes and recall practice
 
 The chat API validates a transient mode separately from saved preferences. Typed commands override the corresponding field. The clean question goes to retrieval. Invalid combinations stop before generation. [Guide](../docs/part16-2.md)
