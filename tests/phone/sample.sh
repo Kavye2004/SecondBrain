@@ -18,7 +18,7 @@ cleanup(){
 trap cleanup EXIT
 trap 'exit 0' INT TERM HUP
 mkdir "$tmp/frontend"
-cp -R frontend/.next frontend/package.json "$tmp/frontend/"
+cp -R frontend/.next frontend/public frontend/package.json "$tmp/frontend/"
 ln -s "$root/node_modules" "$tmp/node_modules"
 if [ -d frontend/node_modules ]; then ln -s "$root/frontend/node_modules" "$tmp/frontend/node_modules"; fi
 cd "$tmp"
@@ -36,6 +36,7 @@ echo "Open http://$host:3182/library"
 echo "Test email   reader@example.invalid"
 echo "Test password   sample-only-42"
 echo "Sample data only. Never enter a real password or private information."
+echo "Try New item → Share to Library. Sample entries reset when you stop. File bytes are discarded."
 echo "Press Control+C to stop. Automatic stop in 15 minutes."
 for ((i=0; i<900; i++)); do
   kill -0 "$api" "$web" 2>/dev/null || exit 1

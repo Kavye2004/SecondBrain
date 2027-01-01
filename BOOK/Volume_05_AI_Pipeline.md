@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+A share is a draft until Save. The normal Library processing pipeline handles the saved item. A saved file can still be waiting for extraction or indexing. No model is needed to review a share. [Guide](../docs/part17-2.md)
+
 ## Part 17.1.1 · Teach evidence check
 
 For a single eligible source, the Teach retry uses one exact sentence about the requested event. Qwen checks the event, the reason and their relationship against the whole passage. The server rejects unsupported, inconsistent and incomplete verdicts. It chooses the citation from the authorized source and returns the original sentence only.

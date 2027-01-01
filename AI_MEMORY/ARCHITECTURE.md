@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+A worker scoped to /share/ handles multipart navigation to /share/incoming. A random one-use fragment lets the top-level review claim the draft from memory. The worker stores no pages or offline queue. Manual capture works without it. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 An explicit toolbar gesture captures one HTTP(S) tab. A temporary record in extension session storage binds a nonce to the review tab for two minutes. The top-level /clip page claims it after account verification. Only a confirmed save calls the existing authenticated capture or upload paths. [Guide](../docs/part17-1.md)

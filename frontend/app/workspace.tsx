@@ -162,6 +162,8 @@ function Composer({ scope, save, onSaved }: { scope: string; save: typeof saveIt
         </button>
       </div>
     </form>}
+    {!busy&&!uploading&&<Link prefetch={false} href="/share" className="openShare"
+      onClick={e=>e.currentTarget.closest("dialog")?.close()}><Icon name="share"/>Share to Library<Icon name="arrow"/></Link>}
   </div>;
 }
 

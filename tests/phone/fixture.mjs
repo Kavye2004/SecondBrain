@@ -25,8 +25,10 @@ projects={nodes:[{id:exam,name:"Revision",parent:null,trashed:false},{id:notes,n
 }init();
 http.createServer(async(req,res)=>{
 const u=new URL(req.url,'http://localhost'),path=u.pathname;
-let payload='';for await(const c of req)payload+=c;
-let b=JSON.parse(payload||'{}');
+const media=/^\/items\/(pdf|image|audio|video)$/.exec(path);
+let payload='';for await(const c of req)if(!media)payload+=c;
+let b;
+try{b=JSON.parse(payload||'{}')}catch{return send({},400)}
 function send(x,status=200){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
 const m=fs.existsSync('api-fixture-mode')?fs.readFileSync('api-fixture-mode','utf8').trim():'';
 if(path==='/reset'){init();return send({})}
@@ -34,6 +36,14 @@ if(path==='/auth/v1/user')return send({email:'reader@example.invalid'})
 if(path==='/auth/v1/token')return send({access_token:'sample',refresh_token:'sample-refresh',expires_in:3600,user:{id:'fixture',email_confirmed_at:'2026-01-01'}})
 if(path==='/internal/check')return send({ok:true})
 if(path==='/account/profile')return send({profile:{first_name:'Mira',last_name:'Sen',username:'mira'}})
+if(req.method==='POST'&&(path==='/items'||media)){
+ if(req.headers.authorization!=="Bearer sample")return send({},401);
+ const item={id:crypto.randomUUID(),source_type:media?.[1]||b.source_type,created_at:new Date().toISOString(),
+  extracted_text:media?"Sample file. Contents were discarded.":b.text||"",source_url:b.source_url||null,
+  title:media?"Sample "+media[1]:null,status:"ready",tags:[]};
+ rows.unshift(item);
+ return send({id:item.id},201)
+}
 if(path==='/items'||path==='/items/catalog'){
  if(m==='slow')return setTimeout(()=>send([]),22000)
  if(m==='expired')return send({},401)

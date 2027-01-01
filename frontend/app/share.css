@@ -1,0 +1,43 @@
+.sbShare{min-height:100dvh;background:radial-gradient(ellipse at 50% 0,var(--tint),transparent 70%),var(--pane);color:var(--ink);font:14px/1.5 var(--sans);padding-bottom:36px}
+.sbShare>header,.sbShare>header a,.sbShare footer,.sbShareEnd,.sbShareChoices,.sbFile>div,.openShare{display:flex;align-items:center;gap:10px}
+.sbShare>header{padding:12px clamp(14px,4vw,56px);border-bottom:1px solid var(--line);background:var(--sheet);justify-content:space-between}
+.sbShare>header a{font-size:19px;font-weight:720;letter-spacing:-.7px}
+.sbShareCenter{width:min(524px,calc(100% - 28px));margin:clamp(16px,5vh,54px) auto 0}
+.sbShareCard{border-radius:24px;background:var(--sheet);border:1px solid var(--line);overflow:hidden;box-shadow:0 22px 65px #121a5020}
+.sbFlight{position:relative;height:clamp(66px,10vh,92px);background:linear-gradient(110deg,#2631a4,#4358df 58%,#728bff);display:flex;align-items:center;padding-left:6%;isolation:isolate}
+.sbFlight>svg{height:100%;position:absolute;right:0;top:0;z-index:-1}
+.sbFlight span{display:flex;align-items:center;gap:7px;padding:6px 13px;border:1px solid #ffffff40;color:white;border-radius:30px;background:#2435ab8c;font-weight:600}
+.sbShareInner{padding:clamp(18px,5vw,30px);overflow-wrap:anywhere}
+.sbShare h1{font-size:clamp(23px,5vw,28px);line-height:1.2;letter-spacing:-.9px;margin:0}
+.sbShare p{color:var(--dim);margin:6px 0 18px}
+.sbShare b{color:var(--ink);font-weight:600}
+.sbShare fieldset{border:0;display:grid;gap:15px;min-width:0;padding:0;margin:0;grid-template-columns:minmax(0,1fr)}
+.sbShare label{font-weight:600;margin:0}
+.sbShare label span,.sbShare small{font-weight:400;color:var(--dim);font-size:13px}
+.sbShare label span{float:right}
+.sbShare input:not([type=file]),.sbShare textarea{display:block;resize:vertical;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--pane);color:var(--ink);padding:11px 13px;margin-top:5px;font:400 16px/1.4 var(--sans)}
+.sbShare textarea{min-height:85px}
+.sbShare :is(input,textarea):focus,.sbShareChoices label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.sbShareInner button,.sbShareGo,.sbShareChoices label,.openShare{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 15px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:600 14px var(--sans);border-radius:12px;cursor:pointer;text-decoration:none}
+.sbShareChoices>*{flex:1;position:relative;overflow:hidden}
+.sbShareChoices input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.sbShareChoices+small{text-align:center;margin-top:-6px}
+.sbShareInner button:hover,.sbShareChoices label:hover,.openShare:hover{background:var(--tint)}
+.sbShare footer,.sbShareEnd{justify-content:space-between;padding-top:6px;flex-wrap:wrap}
+.sbShare .sbShareGo{background:linear-gradient(115deg,#364bd6,#5844d8);color:white;border-color:transparent;box-shadow:0 4px 12px #344bce26}
+.sbShare .sbShareGo:hover{filter:brightness(1.1)}
+.sbShare button:disabled{opacity:.55;cursor:default}
+.sbShare details{border:0}.sbShare summary::after{content:"+"}.sbShare details[open] summary::after{content:"−"}.sbShare summary{justify-content:center;cursor:pointer;padding:10px 0 0;color:var(--dim);margin-top:10px;text-align:center;font-size:13px}
+.sbShare details p{font-size:13px;margin:12px 0 0}
+.sbShare .sbKind,.sbShare [role=alert],.sbFile{background:var(--tint);padding:12px 14px;border-radius:12px;font-size:13px;margin:0;color:var(--ink)}
+.sbShare .sbKind{display:flex;gap:9px;align-items:center}
+.sbShareInner svg,.sbFlight span svg,.openShare svg{width:18px;height:18px;flex-shrink:0}
+.sbShare [role=alert]{border-left:3px solid #ef8551}
+.sbShare [role=alert]+div a{display:inline-block;margin-right:12px;text-decoration:underline}
+.sbFile span{flex:1;min-width:0}
+.sbFile small{display:block}
+.sbFile p{margin:10px 0 0;color:var(--ink)}
+.sbFile img{max-height:165px;display:block;margin:0 auto 12px;max-width:100%;border-radius:8px}
+.openShare{width:100%;margin:12px 0 0}
+.openShare svg:last-child{margin-left:auto}
+@media(max-width:480px){.sbShareChoices>*{padding-inline:6px!important}.sbShare .sbShareEnd>*{width:100%}.sbShareCenter{margin-top:14px}.sbShareCard{border-radius:18px}.sbFlight{height:66px}}

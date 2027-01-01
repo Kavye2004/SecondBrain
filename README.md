@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+Use New item → Share to Library to paste a link, save a passage with its source, or choose a file. On supported Android installations, send content from another app directly to the review screen. [Guide](docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 Use SecondBrain Clipper in desktop Chrome to review a page link, selected passage or visible screenshot before saving it to the signed-in workspace. Start with the local app on port 3000. [Guide](docs/part17-1.md)

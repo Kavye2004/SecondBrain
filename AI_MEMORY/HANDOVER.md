@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+PR #55 and the 17.1.1 Mac sample are confirmed. Run 17.2 install and share-test on develop. Test a supported installed Android PWA separately from the HTTP phone fixture. Wait for the user's wrap log before marking 17.2 published. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 Part 16.2 is synchronized on GitHub. Review the optional live Teach check and desktop extension on the Mac before wrapping 17.1. Read docs/SecondBrain-Part-17-Roadmap.md before proceeding. [Guide](../docs/part17-1.md)

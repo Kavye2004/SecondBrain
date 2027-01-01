@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+Try the temporary phone fixture with a sample note. Verify an Android installation over trusted HTTPS, iPhone manual capture, sign-out and a real test upload before publishing. No schema changes. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 Check Chrome capture on localhost with a disposable page, account switching and title edits. Run modes-live again with Qwen. Mobile sharing is proposed for 17.2. [Guide](../docs/part17-1.md)

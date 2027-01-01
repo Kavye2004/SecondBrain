@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+Added an installed PWA share target, manual paste and file input, account review, discard, uncertain-save recovery and isolated phone fixtures. The desktop Clipper and Teach logic are unchanged. [Guide](../docs/part17-2.md)
+
 ## Part 17.1.1 · Teach evidence check
 
 17.1 modes-live returned review-unsupported on both the draft and the exact sentence. The single-source Teach retry now checks the event and the stated reason with a separate constrained relation prompt. The opening and closing time tests are unchanged.
