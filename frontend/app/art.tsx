@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   collections:"M12 3L2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5",
   newFolder:"M11 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v3M2 10h20M17 14v8m-4-4h8",
   addFile:"M10 21H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v3M13 2v6h6M17 14v8m-4-4h8",

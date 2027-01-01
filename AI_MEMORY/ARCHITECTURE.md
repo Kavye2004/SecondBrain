@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+The browser requests an owner-scoped index on demand and fetches records sequentially through the session proxy and Fastify. Source bytes come from validated private bucket paths. The browser builds independent ZIP parts. No export job or public link is stored. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 A workspace-bound proxy forwards validated commands to authenticated Fastify. An owner-scoped SQL function computes candidates and returns at most two previews. Changes lock both rows and recompute the pair before any write. [Guide](../docs/part15-10.md)

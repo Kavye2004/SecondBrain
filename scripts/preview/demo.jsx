@@ -1,3 +1,4 @@
+import {sampleExport} from "./export.mjs";
 import {samplePairs} from "./duplicates.mjs";
 import {sampleTrash} from "./trash.mjs";
 import {mockLinks,numbered} from "./context.mjs";
@@ -84,6 +85,10 @@ for(const [n,type,title] of [[955,"pdf","Cognitive science · lecture slides"],[
  bin({op:"move",id:example.id},[example],[]);
 }
 window.fetch=async(path,options)=>{
+ if(path==="/export-data"){
+   const data=sampleExport(JSON.parse(options.body));
+   return data instanceof Uint8Array?new Response(data,{headers:{"X-Original-Ext":"png"}}):Response.json(data);
+ }
  if(path==="/duplicate-data"){
    const cmd=JSON.parse(options.body),active=items.slice();
    const result=pairs(cmd,active,collections({op:"list"},items,sessions).groups,bin);
@@ -215,13 +220,13 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">15.10 <span className="dragHint">· Try Duplicates</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">15.11 <span className="dragHint">· Sample export</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
 if(!location.hash){
- location.hash="/library";
+ location.hash="/settings";
  const ready=new MutationObserver(()=>{
-   const button=document.querySelector('button[aria-label="Duplicates"]');
+   const button=document.querySelector('.exportPanel button');
    if(button){ready.disconnect();button.click()}
  });
  ready.observe(document.getElementById("root"),{childList:true,subtree:true});

@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Volumes 02, 03 and 05 cover the export dialog, workspace data and portable search vectors. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Volumes 02, 03 and 05 cover comparison controls, reversible choices and how matches are found. [Guide](../docs/part15-10.md)

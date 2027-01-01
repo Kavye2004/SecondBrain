@@ -1,6 +1,6 @@
 # SecondBrain · Remaining Part 15 roadmap
 
-Updated 31 December 2026. PR #50 confirms Part 15.9. Part 15.10 is ready for Mac verification.
+Updated 1 January 2027. PR #51 confirms Part 15.10. Part 15.11 is ready for Mac verification.
 
 | Milestone | Goal |
 | --- | --- |
@@ -10,7 +10,7 @@ Updated 31 December 2026. PR #50 confirms Part 15.9. Part 15.10 is ready for Mac
 | [15.8.1](part15-8-1.md) | Drop a chat into the composer for a single message. |
 | [15.9](part15-9.md) | Recover Library items using Trash, Undo and Restore. |
 | [15.10](part15-10.md) | Compare duplicates, keep both or move a single item to Trash. |
-| 15.11 | Export and data portability. |
+| [15.11](part15-11.md) | Export and data portability. |
 
 ## 15.7 · Drag into Collections
 
@@ -44,4 +44,8 @@ Check restoration with a disposable file, project, collection and search. Test c
 
 Review exact and semantic matches independently. Preserve both items unless the owner confirms one specific move to Trash. Test recovery, stale decisions and multi-account isolation.
 
-Next up is Part 15.11 for export and portability. Part 16 remains the Behaviour Engine milestone.
+## 15.11 · Export and portability
+
+Verify original files, extracted text, embeddings, conversations and relationships in JSON and Markdown ZIPs. Check omissions and independent ZIP parts.
+
+Next milestone after verification is Part 16, Behaviour Engine.

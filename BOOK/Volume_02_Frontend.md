@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Settings → Export data shows counts and three independent options. Save each ZIP before continuing. Extract the parts into one folder and open index.md. Review report.json for any unavailable files. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Use Duplicates in the sidebar. Compare A and B side by side or stacked on a phone. Open either original, keep both, or confirm one move. Kept pairs can be reopened. Undo and Trash use the existing recovery flow. [Guide](../docs/part15-10.md)

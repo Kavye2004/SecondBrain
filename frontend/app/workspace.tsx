@@ -1,4 +1,5 @@
 "use client";
+import {ExportPanel} from "./export-panel";
 import {DuplicateReview} from "./duplicate-review";
 import {LibraryTrash,UndoMove,restoreMessage,type Moved} from "./library-trash";
 import type {Ticket,Restored} from "@second-brain/shared/src/trash.mjs";
@@ -498,6 +499,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         search: <Heading title={views.search}/>,
         chat: invalidChat ? <Unavailable href="/chat"/> : null,
         settings: <><Heading title="Settings"/>
+          <ExportPanel key={scope} scope={scope}/>
           {profile?.fields && <ProfileEditor fields={profile.fields} scope={scope} />}
           {profile?.incomplete && <Link className="settingsLink" href="/complete-profile">Finish profile</Link>}
           <section className="preferences">

@@ -1,3 +1,4 @@
+import {sampleExport} from "../../scripts/preview/export.mjs";
 import {samplePairs} from "../../scripts/preview/duplicates.mjs";
 let pairs;
 import {sampleTrash} from "../../scripts/preview/trash.mjs";
@@ -36,6 +37,12 @@ if(path==='/items'||path==='/items/catalog'){
  if(m==='offline')return send({},503)
  let data=m==='small'?rows.slice(0,1):rows;
  return send(path==='/items'?data:data.map(r=>({...r,summary:r.summary?.slice(0,480),extracted_text:r.extracted_text.slice(0,240)})))
+}
+if(path==='/workspace/export'){
+ if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
+ const data=sampleExport(b);
+ if(data instanceof Uint8Array){res.writeHead(200,{'Content-Type':'application/octet-stream','X-Original-Ext':'png'});return res.end(data)}
+ return send(data)
 }
 if(path==='/items/duplicates'){
  if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);

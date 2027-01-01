@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Added portable workspace exports in Settings, JSON and Markdown per record, optional originals, search vectors and recoverable Trash, split ZIPs and an omissions report. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Added an on-demand comparison panel with same-text and semantic suggestions, per-pair Keep both decisions, reopen and single-copy Trash with Undo. Existing Brain Map relationships remain available. [Guide](../docs/part15-10.md)

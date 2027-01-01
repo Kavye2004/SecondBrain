@@ -34,6 +34,7 @@ python3 "$repo/tests/phone/browser.py" "$@"
 python3 "$repo/tests/phone/chat-context.py" fixture "$@"
 python3 "$repo/tests/phone/trash.py" fixture "$@"
 python3 "$repo/tests/phone/duplicates.py" fixture "$@"
+python3 "$repo/tests/phone/export.py" fixture "$@"
 kill "$web"; wait "$web" || true
 web=''
 start SB_ACCOUNT_SECRET="$(printf '%064d' 0)" SB_GOOGLE_CLIENT_ID=123-fixture.apps.googleusercontent.com

@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Open Settings → Export data for a portable ZIP with JSON and Markdown. Choose whether to include original uploads, embeddings and recoverable Trash. Keep these unencrypted copies private. [Guide](docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Use Workspace → Duplicates to compare extracted text and similar items. Keep both or move one copy to recoverable Trash. Run the preflight before applying migration 0027. [Guide](docs/part15-10.md)

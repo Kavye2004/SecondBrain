@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+15.10 merged via PR #51. Run the 15.11 installer and read-only preflight. Copy 0028 only if indicated. Run export-test and inspect the generated archive with a private test account before wrapping. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 PR #50 merged and the Part 15.9 branches synchronized. Verify 0027 and disposable comparisons before wrapping 15.10. Confirm the real account, large Library response time, mobile UX and Storage recovery on the Mac. [Guide](../docs/part15-10.md)
