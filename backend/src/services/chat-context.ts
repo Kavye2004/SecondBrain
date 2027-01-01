@@ -9,6 +9,9 @@ export type Topic = { question: string; itemId: string; recentQuestion?: string;
 
 export function refersToTopic(question: string) {
   const text = question.trim();
+  // Explicit transitions take priority over pronouns in the new question.
+  if (/^(?:new topic|different topic|switch topics?|change (?:the )?topic|moving on|naya topic|ab baat karte hain|नया विषय|अब बात करते हैं)(?:[\s,:.!?।–—-]|$)/iu.test(text)) return false;
+  if (/(?:^|\s)(?:iska|iski|iske|ise|isko|uska|uski|uske|usko|inhe|इसे|इसका|इसकी|इसके|इसको|उसका|उसकी|उसके|उसको)(?=[\s,.!?।]|$)/iu.test(text)) return true;
   return /^(?:(?:please\s+)?(?:tell|show|list|give|explain|describe)(?: me)?\s+)?(?:the\s+)?(?:contents|table of contents|index)(?: please)?[.!?]*$/i.test(text) ||
     (/\b(?:it|its|them|their|they|she|he|his|her|that item|that note|that document|this pdf|that pdf)\b/i.test(text) &&
     !/^(?:is|was|would|could|can) it (?:true|possible|likely|be possible)\b/i.test(text));

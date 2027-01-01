@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+No migration in 16.2. Migration 0029 remains current. The mode selector and answer visibility are transient. Typed slash commands are part of the original saved question. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Migration 0029 adds public.reply_style with a per-user revision. The service calls reply_style_v1(uuid,jsonb) with the authenticated owner. Row-level security and restricted grants block direct client access. Empty preferences clear both settings. [Guide](../docs/part16-1.md)

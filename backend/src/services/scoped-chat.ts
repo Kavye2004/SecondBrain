@@ -1,4 +1,4 @@
-import {presentAnswer} from "./behaviour.js";
+import {resolveBehaviour,presentAnswer} from "./behaviour.js";
 import type {BehaviourSettings} from "@second-brain/shared";
 import {embedText} from "@second-brain/shared/src/embeddings.mjs";
 import {validSelection,allowedCitations,sameSelection,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
@@ -24,7 +24,8 @@ export function priorQuestion(value:unknown,selection:Selection):string|undefine
   if(typeof turn?.question!=="string"||turn.question.length>1000||result?.status!=="answered"||
     !sameSelection(result.selection,selection)||!Array.isArray(result.citations)||
     !allowedCitations(selection,result.citations.map(c=>c?.item_id)))return;
-  return turn.question;
+  const previous=resolveBehaviour(turn.question);
+  return previous.ok?previous.message.trim():undefined;
 }
 
 type Dependencies={

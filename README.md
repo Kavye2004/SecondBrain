@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Choose Auto, Direct or Teach for the next send in Chat. Use Practise recall to hide and reveal a cited answer. No new database setup is required after 16.1. [Guide](docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 In Chat, choose how detailed replies should be and whether to use paragraphs or bullets. Try a choice once or save it for your account. [Guide](docs/part16-1.md)

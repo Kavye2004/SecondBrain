@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+The composer and generation service use the same rule-based answerPlan. Automatic choice inspects the current question only. Generation remains evidence-bound. The browser handles recall practice locally. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 The composer reads account defaults via /style-data and the authenticated /chat/style API. The shared resolver combines a validated style snapshot and command prefix. Style stays outside retrieval and permissions. [Guide](../docs/part16-1.md)

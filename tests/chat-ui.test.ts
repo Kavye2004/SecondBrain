@@ -209,3 +209,9 @@ test("the active chat reads its own pin state even outside the first history pag
     assert.deepEqual(result,{isPinned,turns:[]});
   }
 });
+
+test("a mode prefix follows separate questions and a command in the body stays literal",async()=>{
+ const {questions}=await import("../frontend/app/questions");
+ assert.deepEqual(questions("/teach /brief First? Second?"),["/teach /brief First?","/teach /brief Second?"]);
+ assert.deepEqual(questions("What does /teach mean?"),["What does /teach mean?"]);
+});

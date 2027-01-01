@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Chat request style.mode optionally accepts auto, direct or teach. This applies to general, selected, project and linked requests. It is independent of selection.mode. POST /chat/style still accepts only saved detail and format. Mode is transient and never stored as an account setting. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 POST /chat/style accepts {op:"get"} or {op:"save",revision,style}. It returns {revision,style}. Invalid commands return 400, stale revisions 409 and unavailable storage 503. Chat requests can include optional style with detail (brief/deep) and format (bullets/paragraphs). Omitted keys leave the respective setting automatic. [Guide](../docs/part16-1.md)

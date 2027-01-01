@@ -33,3 +33,27 @@ dialog.styleEditor{background:var(--sheet);color:var(--text);padding:clamp(15px,
  .styleEditor header{margin-bottom:14px}
  .replyTools .contextButton{font-size:12px;padding-inline:6px;gap:4px}
 }
+.modeList{display:grid;gap:7px}
+.modeList button{display:grid;align-items:center;grid-template-columns:37px minmax(0,1fr) 20px;gap:10px;padding:12px;text-align:left;border:1px solid var(--line);border-radius:15px;background:var(--sheet);color:var(--text)}
+.modeList button>span:first-child{display:grid;place-items:center;width:37px;height:37px;background:var(--faint);border-radius:12px;color:var(--soft)}
+.modeList button:is(:hover,[aria-pressed=true]){border-color:var(--soft);background:var(--tint)}
+.modeList button[aria-pressed=true]>span:first-child{color:white;background:#495bd7}
+.modeList button>svg{color:var(--soft)}
+.modeList svg{width:19px;height:19px}
+.modeList small{line-height:1.4}
+.modeSample{border-radius:16px;background:linear-gradient(115deg,var(--tint),var(--faint));padding:14px 16px;margin-top:14px}
+.modeSample small{color:var(--soft);font-weight:600;margin:0}
+.modeSample p{font-size:14px;line-height:1.55;margin:6px 0 0}
+.modeHelp{font-size:12px;color:var(--dim);line-height:1.55;margin:12px 2px 18px}
+.askBar .modeReason{font:500 12px/1.45 var(--sans);color:var(--dim);margin:2px 0 7px 9px}
+.replyTools .modeTrigger svg:last-child{width:13px;height:13px}
+.exchange .recallAction{display:inline-flex;align-items:center;gap:6px;font-size:12px;min-height:36px;padding:4px 8px;margin:3px 0 8px -6px;color:var(--soft);border-radius:10px}
+.exchange .recallAction:hover,.exchange .recallCue{background:var(--tint)}
+.exchange .recallAction svg{height:16px;width:16px}
+.exchange .recallCue{padding:14px 16px;border-radius:15px;font-size:14px;color:var(--soft);line-height:1.6}
+@media(max-width:540px){
+ .modeList button{padding:10px;gap:8px}
+ .styleEditor.modePicker header{margin-bottom:12px}
+ .replyTools .modeTrigger svg:last-child{display:none}
+ .replyTools .contextButton{padding-inline:4px}
+}

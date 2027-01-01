@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Test the mode picker, command precedence, mixed Hindi and English batches, cited answers and topic changes. Check Qwen with modes-live, then verify real conversations on Mac and phone. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Check saved defaults across tabs and accounts, command overrides, mixed Hindi and English, batch sends, and citations in linked and selected-source chats. Part 16.2 remains a proposal. [Guide](../docs/part16-1.md)

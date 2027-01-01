@@ -6,10 +6,15 @@ Phases 1 and 2 of the Behaviour Engine resolve slash commands into a message and
 
 | Command | Aliases | Result |
 | --- | --- | --- |
+| `/auto` | | Choose a mode per question |
+| `/direct` | | Give the requested fact first |
+| `/teach` | | Explain the connections supported by the sources |
 | `/brief` | `/short` | Concise response |
 | `/deep` | `/detailed` | Detailed response |
 | `/format bullets` | `/fmt bullets` | Bullet points |
 | `/format paragraphs` | `/fmt paragraphs` | Paragraphs |
+
+[Part 16.2](part16-2.md) uses the mode for this send only. A command overrides the picker. Combine commands from different fields, such as `/teach /brief /format bullets`. Combining `/direct` and `/teach` produces a conflict.
 
 Commands begin at the first character of the input and stay on its first line. Put the message after the last command on the same line or on the following line. Names and parameter values are case-insensitive. A command in the body, quoted text, or a code block stays literal. Use a leading quote or a preceding phrase when referring to a command at the start of a message. A leading slash token with an unrecognized command name returns an error.
 

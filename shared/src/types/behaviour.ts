@@ -1,7 +1,10 @@
 export type BehaviourDetail = "brief" | "deep";
 export type BehaviourFormat = "paragraphs" | "bullets";
 
+export type AnswerMode = "auto" | "direct" | "teach";
+
 export interface BehaviourSettings {
+  mode?: AnswerMode;
   detail?: BehaviourDetail;
   format?: BehaviourFormat;
 }

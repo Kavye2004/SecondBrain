@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+PR #53 merged Part 16.1. The user's style-test passed, develop 2db0233 and main 83dfd77 were synchronized. Part 16.2 awaits Mac verification and publication. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Part 15.11 export-test passed. PR #52 merged with develop f739136 and main 3342ce0 synchronized. Part 16.1 awaits Mac installation, migration 0029 and publication. [Guide](../docs/part16-1.md)
