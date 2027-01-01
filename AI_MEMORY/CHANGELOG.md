@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Added four presets, per-send and saved preferences, live command feedback, stale update detection and reply preferences in workspace exports. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Added portable workspace exports in Settings, JSON and Markdown per record, optional originals, search vectors and recoverable Trash, split ZIPs and an omissions report. [Guide](../docs/part15-11.md)

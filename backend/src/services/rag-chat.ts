@@ -1,3 +1,4 @@
+import {presentAnswer} from "./behaviour.js";
 import { lookupNote } from "./note-lookup.js";
 import { directFact } from "./direct-facts.js";
 import { quantityMismatch } from "./answer-fit.js";
@@ -284,10 +285,7 @@ export async function askSavedItems(
     : [...new Set<number>(citations)];
   trace(labels.length ? "reviewed" : "review-rejected");
   if (!labels.length || names.some(name => !labels.some(label => mentions(sources[label - 1].passage, name)))) return NO_EVIDENCE;
-  const formattedAnswer = settings.format === "bullets"
-    ? answer.trim().split(/\r?\n/).map(line => line.trim())
-      .filter(Boolean).map(line => /^[-*•]\s/.test(line) ? line : "- " + line).join("\n")
-    : answer.trim();
+  const formattedAnswer = presentAnswer(answer,settings);
 
   return {
     status: "answered" as const,

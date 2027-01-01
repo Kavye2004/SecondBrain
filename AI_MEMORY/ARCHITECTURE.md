@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+The composer reads account defaults via /style-data and the authenticated /chat/style API. The shared resolver combines a validated style snapshot and command prefix. Style stays outside retrieval and permissions. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 The browser requests an owner-scoped index on demand and fetches records sequentially through the session proxy and Fastify. Source bytes come from validated private bucket paths. The browser builds independent ZIP parts. No export job or public link is stored. [Guide](../docs/part15-11.md)

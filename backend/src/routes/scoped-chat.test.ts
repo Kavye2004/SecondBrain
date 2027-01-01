@@ -111,3 +111,15 @@ test("comparison diagnostics identify the failed stage without weakening verific
     assert.deepEqual(reasons,[reason]);
   }
 });
+
+test("style formats only the verified comparison and preserves abstention",async()=>{
+ const prefs={format:"bullets",detail:"deep"} as const;
+ const yes=await askSelected("A","Compare durations",prefs,choice,undefined,{...base,
+   generate:async(_q,_s,p)=>{assert.deepEqual(p,prefs);return result},
+   review:async(_q,text)=>{assert.equal(text,result.answer);return [1,2]}});
+ assert.equal(yes.answer,"- "+result.answer);
+ assert.equal(yes.citations.length,2);
+ const no=await askSelected("A","Compare durations",prefs,choice,undefined,{...base,review:async()=>[1]});
+ assert.equal(no.status,"insufficient_context");assert.equal(no.citations.length,0);
+ assert.ok(!no.answer.startsWith("- "));
+});

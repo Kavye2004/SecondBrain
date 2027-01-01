@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Check saved defaults across tabs and accounts, command overrides, mixed Hindi and English, batch sends, and citations in linked and selected-source chats. Part 16.2 remains a proposal. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Verify export-test, inspect a ZIP from the Mac and check original files and vector counts. After the user confirms the final Part 15 wrap, proceed to Part 16, Behaviour Engine. [Guide](../docs/part15-11.md)

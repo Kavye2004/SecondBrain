@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+The shared parser strips command prefixes before retrieval. A typed command takes priority for that setting. Detail guides generation within the evidence available. The formatter preserves the citation text in validated replies, including selected-source chats. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Exports can include 768-dimensional vectors for saved items and passages, positions, lengths and content hashes. Missing embeddings stay absent. No re-embedding, OCR, transcription or inference runs during export. [Guide](../docs/part15-11.md)

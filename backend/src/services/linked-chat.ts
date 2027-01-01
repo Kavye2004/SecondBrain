@@ -42,7 +42,7 @@ export async function linkedChat(owner:string,c:LinkCommand,deps:{
  const p:Preview=await call(owner,{op:once?"prepare_once":c.op==="send"?"prepare":"preview",target:c.target,sources:c.sources,once});
  if(c.op==="suggest")return suggest(p);
  if(p.project!==c.project)throw new LinkError("LINK_CHANGED");
- const behaviour=resolveBehaviour(c.question);
+ const behaviour=resolveBehaviour(c.question,c.style);
  if(!behaviour.ok)throw new LinkError("LINK_QUESTION");
  const q=behaviour.message.trim(),{background,linked,query}=contextFor(p,q);
  if(!q||linked.length!==c.sources.length)throw new LinkError("LINK_CHANGED");

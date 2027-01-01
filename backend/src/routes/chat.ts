@@ -129,7 +129,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     }
   });
 
-  type Question = { question: string; project?:ProjectScope; selection?: Selection };
+  type Question = { style?:import("@second-brain/shared").BehaviourSettings; question: string; project?:ProjectScope; selection?: Selection };
   const options = {
     onRequest: auth,
     bodyLimit: 8192,
@@ -139,6 +139,8 @@ export async function chatRoute(app: FastifyInstance, deps: {
         additionalProperties: false,
         required: ["question"],
         properties: { question: { type: "string", minLength: 1, maxLength: 1000 },
+          style:{type:"object",additionalProperties:false,properties:{
+            detail:{type:"string",enum:["brief","deep"]},format:{type:"string",enum:["bullets","paragraphs"]}}},
           project: {type:"object",required:["id","nested"],additionalProperties:false,properties:{id:{type:"string",format:"uuid"},nested:{type:"boolean"}}},
           selection: {type:"object",required:["mode","ids"],additionalProperties:false,
             properties:{mode:{type:"string",enum:["ask","compare"]},
@@ -164,7 +166,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
     if (!(deps.enabled ?? chatEnabled)()) {
       return reply.code(503).send({ error: { code: "CHAT_DISABLED", message: "Enable semantic search and RAG chat first." } });
     }
-    const behaviour = resolveBehaviour(request.body.question);
+    const behaviour = resolveBehaviour(request.body.question,request.body.style);
     if (!behaviour.ok) return reply.code(400).send({ error: behaviour.error });
     if (active >= 2) {
       return reply.header("Retry-After", "2").code(429).send({

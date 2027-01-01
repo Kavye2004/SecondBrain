@@ -1,3 +1,5 @@
+import {demoPreference,demoAnswer} from "../../scripts/preview/style.mjs";
+let prefs;
 import {sampleExport} from "../../scripts/preview/export.mjs";
 import {samplePairs} from "../../scripts/preview/duplicates.mjs";
 let pairs;
@@ -14,6 +16,7 @@ let rows=[],sessions=[],projects;
 const exam="00000000-0000-4000-8000-300000000001";
 const notes="00000000-0000-4000-8000-300000000002";
 function init(){
+prefs=demoPreference();
 pairs=samplePairs();bin=sampleTrash();collections=sampleCollections();
 rows=Array.from({length:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
 sessions=rows.map((r,i)=>({...r,custom_title:'Review '+(i>1?i:0),pinned:false}));
@@ -37,6 +40,10 @@ if(path==='/items'||path==='/items/catalog'){
  if(m==='offline')return send({},503)
  let data=m==='small'?rows.slice(0,1):rows;
  return send(path==='/items'?data:data.map(r=>({...r,summary:r.summary?.slice(0,480),extracted_text:r.extracted_text.slice(0,240)})))
+}
+if(path==='/chat/style'){
+ if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
+ const data=prefs(b);return send(data,data.error?409:200);
 }
 if(path==='/workspace/export'){
  if(req.headers.authorization!=="Bearer sample"||req.method!=="POST")return send({},401);
@@ -111,10 +118,19 @@ if(path==='/chat/context'){
  return send(r.context??(r.applied?{id:r.applied}:r));
 }
 if(path==='/chat/sessions/search')return send({sessions:sessions.filter(s=>s.custom_title.includes(b.query))});
+if(path==='/chat/sessions'&&req.method==='POST'){
+ const id=crypto.randomUUID();
+ sessions.unshift({id,custom_title:'New chat',created_at:new Date().toISOString(),turns:[]});
+ return send({id},201);
+}
 if(path==='/chat/sessions')return send({sessions:sessions.slice().sort((a,b)=>Number(b.pinned)-Number(a.pinned))});
 if(path==='/chat/sessions/graph')return send({graph:[]})
 let s=sessions.find(s=>path.includes(s.id))
 if(s){
+ if(path.endsWith('/messages')&&req.method==='POST'){
+   const result={status:"answered",answer:demoAnswer(b.question,b.style,"Recall information. Check your notes. Try again tomorrow."),citations:[{item_id:rows[0].id,label:1,title:rows[0].title,source_type:"text",excerpt:rows[0].extracted_text}]};
+   s.turns??=[];s.turns.push({question:b.question,result});return send(result);
+ }
  if(req.method==='DELETE'){sessions=sessions.filter(x=>x!==s);return send(null,204)}
  if(path.endsWith('/pin')){s.pinned=b.pinned;return send(b)}
  if(req.method==='PATCH'){s.custom_title=b.title;return send(b)}

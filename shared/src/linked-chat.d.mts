@@ -7,7 +7,7 @@ export type LinkCommand=
  |{op:"preview";target:string|null;sources?:string[];add?:string}
  |{op:"suggest";target:string|null;sources:string[]}
  |{op:"apply";target:string;sources:string[];stamp:string;title?:string}
- |{op:"send";once?:number;project:string|null;target:string|null;sources:string[];question:string;selection?:Selection;title?:string};
+ |{op:"send";style?:import("./types/behaviour.js").BehaviourSettings;once?:number;project:string|null;target:string|null;sources:string[];question:string;selection?:Selection;title?:string};
 export function validIds(x:unknown):x is string[];
 export function validLink(x:unknown):x is LinkCommand;
 export function topicTitle(p:Preview):string;

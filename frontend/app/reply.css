@@ -1,0 +1,35 @@
+.replyTools{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 5px}
+.askBar .styleHint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 12px/1.5 var(--sans);color:var(--soft);margin:3px 0 9px 9px;overflow-wrap:anywhere}
+.askBar .styleHint button,.styleEditor [role=alert] button{color:var(--soft);text-decoration:underline}
+.askBar .styleHint[role=alert],.styleEditor [role=alert]{color:var(--danger)}
+dialog.styleEditor{background:var(--sheet);color:var(--text);padding:clamp(15px,3vw,25px);width:min(495px,94vw);border-radius:24px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);box-shadow:0 24px 120px #0509145c;font:14px/1.45 var(--sans)}
+.styleEditor header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.styleEditor header div{flex:1}
+.styleEditor h2{font-size:23px;letter-spacing:-.04em;line-height:1.2;margin:0;font-weight:650}
+.styleEditor small{font-size:12px;color:var(--dim);font-weight:400;display:block;margin-top:3px}
+.styleEditor :is(.presetGrid,.styleTune,footer){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.presetGrid button{display:flex;align-items:flex-start;text-align:left;flex-direction:column;border:1px solid var(--line);border-radius:15px;padding:13px;background:var(--sheet);color:var(--text)}
+.presetGrid button svg{width:19px;height:19px;margin-bottom:8px;color:var(--soft)}
+.presetGrid button:is(:hover,[aria-pressed=true]){border-color:var(--soft)}
+.presetGrid button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--soft)}
+.styleEditor .styleTune{margin:14px 0}
+.styleTune label{font-size:12px;font-weight:600;color:var(--dim);margin:0}
+.styleTune select{display:block;width:100%;font-size:14px;min-height:40px;padding:7px 9px;margin-top:5px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.styleEditor .styleSample{padding:14px 16px;border-radius:15px;background:var(--faint)}
+.styleSample strong{font-size:12px;color:var(--soft)}
+.styleSample p{margin:6px 0 0;white-space:pre-line}
+.styleEditor details{margin:15px 0;color:var(--dim);font-size:13px}
+.styleEditor summary{color:var(--soft);cursor:pointer;font-weight:600}
+.styleEditor code{color:var(--text)}
+.styleEditor p{overflow-wrap:anywhere}
+.styleEditor footer button{padding:11px 7px;min-height:44px;border-radius:14px;font-weight:600;background:var(--tint);color:var(--soft)}
+.styleEditor footer button:last-child{color:white;background:#4658d5}
+.styleEditor button:disabled{opacity:.55}
+@media(max-width:540px){
+ .styleEditor h2{font-size:20px}
+ .styleEditor .styleTune select{font-size:16px}
+ .styleEditor .presetGrid button{padding:10px}
+ .styleEditor .presetGrid small{font-size:11px}
+ .styleEditor header{margin-bottom:14px}
+ .replyTools .contextButton{font-size:12px;padding-inline:6px;gap:4px}
+}

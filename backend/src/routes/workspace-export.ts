@@ -1,3 +1,4 @@
+import {preferences} from "./reply-style.js";
 import type {FastifyInstance} from "fastify";
 import {exportCommand,type Command} from "@second-brain/shared/src/export.mjs";
 import {createAuthPreHandler,type AuthPreHandler} from "../plugins/auth.js";
@@ -10,6 +11,10 @@ async function read(owner:string,cmd:Command){
  const {data,error}=await supabase.rpc("workspace_export_v1",{p_owner:owner,p_cmd:cmd})
   .abortSignal(AbortSignal.timeout(30000));
  if(error||!data)throw Error(error?.code??"UNAVAILABLE");
+ if(cmd.op==="index"){
+   try{return {...data,reply_style:(await preferences(owner,{op:"get"})).style}}
+   catch{return {...data,reply_style:null}}
+ }
  return data;
 }
 async function download(bucket:string,path:string){

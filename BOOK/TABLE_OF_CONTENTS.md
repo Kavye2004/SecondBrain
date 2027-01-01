@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Volumes 2, 3 and 5 cover the Chat controls, account storage and how command precedence works. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Volumes 02, 03 and 05 cover the export dialog, workspace data and portable search vectors. [Guide](../docs/part15-11.md)

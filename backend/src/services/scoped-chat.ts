@@ -1,3 +1,4 @@
+import {presentAnswer} from "./behaviour.js";
 import type {BehaviourSettings} from "@second-brain/shared";
 import {embedText} from "@second-brain/shared/src/embeddings.mjs";
 import {validSelection,allowedCitations,sameSelection,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
@@ -71,5 +72,5 @@ export async function askSelected(owner:string,question:string,settings:Behaviou
     label:i+1,item_id:row.id,title:row.title,source_type:row.source_type,excerpt:row.passage,
   }]:[]);
   if(!allowedCitations(selection,checked.map(r=>r.item_id)))return decline("review-incomplete-coverage");
-  return {status:"answered" as const,answer:answer.trim(),citations:checked,selection};
+  return {status:"answered" as const,answer:presentAnswer(answer,settings),citations:checked,selection};
 }

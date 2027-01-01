@@ -16,9 +16,9 @@ with sync_playwright() as pw:
     p.request.get('http://127.0.0.1:4182/reset')
     p.context.add_cookies([{'name':'sb-web-access','value':'sample','url':base}])
    import json,zipfile,tempfile
-   p.goto(base+"/settings" if live else base[:-1])
+   p.goto(base+"/settings")
    def btn(n):return p.get_by_role('button',name=n,exact=True)
-   if live:btn('Export data').click()
+   btn('Export data').click()
    d=p.locator('.exportDialog')
    expect(btn("Prepare ZIP")).to_be_enabled(timeout=25000)
    assert d.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
