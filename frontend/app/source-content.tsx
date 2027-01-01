@@ -38,7 +38,7 @@ function useContent<T>(key:string,delay=0) {
 
 export function useBodyFilter(term:string) {
   const result=useContent<string[]>(term?JSON.stringify({query:term}):"",280);
-  return {...result,ids:new Set(result.data)};
+  return result;
 }
 
 export function ReadSource({item,children}:{item:Entry;children?:(value:Entry)=>ReactNode}) {

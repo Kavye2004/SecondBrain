@@ -22,10 +22,18 @@
 .sbShareChoices>*{flex:1;position:relative;overflow:hidden}
 .sbShareChoices input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .sbShareChoices+small{text-align:center;margin-top:-6px}
-.sbShareInner button:hover,.sbShareChoices label:hover,.openShare:hover{background:var(--tint)}
+@media (hover:hover) and (pointer:fine){
+ .sbShareInner button:enabled:not(.sbShareGo):hover,.sbShareChoices label:not(:has(:disabled)):hover,.openShare:hover{background:var(--tint)}
+ .sbShare .sbShareGo:not(:disabled):hover{filter:brightness(1.08)}
+}
 .sbShare footer,.sbShareEnd{justify-content:space-between;padding-top:6px;flex-wrap:wrap}
 .sbShare .sbShareGo{background:linear-gradient(115deg,#364bd6,#5844d8);color:white;border-color:transparent;box-shadow:0 4px 12px #344bce26}
-.sbShare .sbShareGo:hover{filter:brightness(1.1)}
+.sbShare .sbShareGo:enabled:active{filter:brightness(.92)}
+.sbShare .sbShareInner button.sbShareGo:disabled{background:var(--pane);border:1px solid var(--edge);color:var(--dim);opacity:1;box-shadow:none;filter:none;cursor:not-allowed;-webkit-text-fill-color:currentColor;-webkit-tap-highlight-color:transparent}
+.sbShare .sbShareInner button.sbShareGo:disabled svg{opacity:.75}
+.sbShareInner .sbShareHint{display:block;margin:0;color:var(--dim);font-size:13px;line-height:1.5;text-align:center}
+.sbShareInner :is(button,a,summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sbShare summary{min-height:44px}
 .sbShare button:disabled{opacity:.55;cursor:default}
 .sbShare details{border:0}.sbShare summary::after{content:"+"}.sbShare details[open] summary::after{content:"−"}.sbShare summary{justify-content:center;cursor:pointer;padding:10px 0 0;color:var(--dim);margin-top:10px;text-align:center;font-size:13px}
 .sbShare details p{font-size:13px;margin:12px 0 0}

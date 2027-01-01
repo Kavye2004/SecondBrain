@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ThemeToggle} from "../theme-picker";
 import {Icon} from "../art";
 import {acceptedFiles,inspectFile,megabyte} from "../file-types";
-import {asItem,blank,interpret,problem,type Draft} from "./draft";
+import {asItem,blank,canSave,interpret,problem,type Draft} from "./draft";
 
 export type Save=(item:ReturnType<typeof asItem>)=>Promise<{error:string}|{labelled:boolean;queued?:boolean}>;
 export function ShareShell({children,tools}:{children:ReactNode;tools?:ReactNode}){
@@ -49,6 +49,7 @@ export function ShareForm({initial,email,save,issue,incoming=false,tools,demo=fa
  const lock=useRef(false),box=useRef<HTMLTextAreaElement>(null);
  const {file,text,title,url}=draft;
  const item=asItem(draft),invalid=problem(draft);
+ const blocked=!canSave(draft)||busy||pasting||uncertain;
  const empty=!file&&!text.trim()&&!url.trim();
  function change(diff:Partial<Draft>){set(d=>({...d,...diff}));tell("")}
  function choose(files:FileList|null){
@@ -70,7 +71,7 @@ export function ShareForm({initial,email,save,issue,incoming=false,tools,demo=fa
   finally{reading(false)}
  }
  async function submit(){
-  if(lock.current||pasting||invalid||empty||uncertain)return;
+  if(lock.current||blocked)return;
   if(!demo&&navigator.onLine===false){tell("You’re offline. Keep this screen open and try again when connected.");return}
   lock.current=true;wait(true);tell("");
   try{
@@ -92,7 +93,7 @@ export function ShareForm({initial,email,save,issue,incoming=false,tools,demo=fa
   {done?<div role="status"><h1>{done==="discard"?"Draft discarded":demo?"Sample saved":"Saved to Library"}</h1>
     <p>{done==="discard"?"No item was added.":done}</p>
     <div className="sbShareEnd"><button type="button" onClick={reset}>Share another</button><Link href="/library" prefetch={false} className="sbShareGo">Open Library <Icon name="arrow"/></Link></div>
-   </div>:<form onSubmit={e=>{e.preventDefault();void submit()}}>
+   </div>:<form aria-busy={busy||pasting} onSubmit={e=>{e.preventDefault();void submit()}}>
     <h1>{incoming?"Review your share":"Share to Library"}</h1>
     <p className="sbRecipient">Saving to <b>{email}</b></p>
     <fieldset disabled={busy||pasting}>
@@ -114,14 +115,16 @@ export function ShareForm({initial,email,save,issue,incoming=false,tools,demo=fa
          onChange={e=>{choose(e.target.files);e.target.value=""}}/></label>
        </div>}
       </>}
-     {empty?<small>One file at a time · JPG, PNG, PDF, audio or video</small>:
+     <div id="sbShareHint" aria-live="polite" aria-atomic="true">
+      {empty?<small className="sbShareHint">{title.trim()?"A title alone can’t be saved. ":""}Add text, a link or one file to enable Save.</small>:
       <p className="sbKind"><Icon name={item.kind==="file"?"folder":item.kind}/>{item.kind==="file"?"Save this file to your Library.":item.kind==="article"?
        "Save as an article. Remove private tokens from the link.":url.trim()?"The note will include the source link.":"Save as a text note."}</p>}
-     {(invalid||message)&&<p role="alert">{invalid||message}</p>}
+     </div>
+     {(invalid||message)&&<p role="alert" id="sbProblem">{invalid||message}</p>}
      {uncertain&&<div><a href={demo?"#/library":"/library"} target="_blank" rel="noopener noreferrer">Check Library</a>
        <button type="button" onClick={()=>{check(false);tell("")}}>I checked · Enable retry</button></div>}
      <footer><button type="button" onClick={()=>{set(blank);finish("discard")}}>Discard</button>
-       <button className="sbShareGo" disabled={empty||!!invalid||busy||uncertain}><Icon name="check"/>{busy?"Saving…":empty?"Save to Library":"Save "+names[item.kind]}</button></footer>
+       <button className="sbShareGo" type="submit" disabled={blocked} aria-describedby={invalid||message?"sbProblem":"sbShareHint"}><Icon name="check"/>{busy?"Saving…":empty?"Save to Library":"Save "+names[item.kind]}</button></footer>
     </fieldset>
     <details><summary>How to share from your phone</summary>
       <p>On supported Android browsers, install SecondBrain from a trusted HTTPS address, open it once and sign in. In another app, tap Share and choose SecondBrain.</p>

@@ -51,3 +51,7 @@ export function asItem(draft:Draft){
  if(!text||text===url||(!url&&goodLink(text)))return {kind:"article" as const,value:url||text,title};
  return {kind:"text" as const,value:text+(url?"\n\nSource · "+url:""),title};
 }
+
+export function canSave(draft:Draft){
+ return !!(draft.file||draft.text.trim()||draft.url.trim())&&!problem(draft);
+}

@@ -8,6 +8,6 @@
 
 [Install and verify](part17-2.md). Review an incoming share from an installed Android PWA or use manual capture. Confirm the physical share sheet, keyboard and touch controls on the target phones. Persistent offline storage remains deferred.
 
-## 17.3 · Proposed accessibility and performance review
+## 17.3 · Mobile controls and large libraries
 
-Audit keyboard navigation, touch targets, reader layout and loading with large libraries. Measure before changing the data path.
+[Install and verify](part17-3.md). Empty Share correction, keyboard file navigation, reader controls and paged rendering. Verify on the reporting phone before publishing. Further work on server paging depends on real catalog sizes and network measurements.

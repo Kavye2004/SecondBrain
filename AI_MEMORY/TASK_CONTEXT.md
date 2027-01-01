@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+Retest an empty tap in both themes on the original phone, then try a valid note and clear it. Check a large catalog and share the wrap output before marking 17.3 published. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 Try the temporary phone fixture with a sample note. Verify an Android installation over trusted HTTPS, iPhone manual capture, sign-out and a real test upload before publishing. No schema changes. [Guide](../docs/part17-2.md)

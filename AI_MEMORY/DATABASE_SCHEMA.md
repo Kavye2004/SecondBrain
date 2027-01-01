@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+No migration after 0029. No extra text index, library snapshot or share queue. Paging is local to the interface. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 Keep migration 0029. No migration, bucket, device token or dedicated share table. Captures use existing article, text, image, PDF, audio and video records. [Guide](../docs/part17-2.md)

@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+Run the 17.3 installer on develop. Test both themes on the reporting phone. Verify file actions, mobile reading and Quick open beyond the first page. Confirm the actual develop and main Git state before starting the next release. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 PR #55 and the 17.1.1 Mac sample are confirmed. Run 17.2 install and share-test on develop. Test a supported installed Android PWA separately from the HTTP phone fixture. Wait for the user's wrap log before marking 17.2 published. [Guide](../docs/part17-2.md)

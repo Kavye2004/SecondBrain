@@ -12,7 +12,9 @@ import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { paths, route, detail, validId, type View } from "./routes";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import {Paged} from "./paging";
+import {CARD_ROWS} from "./windowed";
+import { useMemo, useRef, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Explorer, FileTree } from "./explorer";
 import { ItemActions } from "./delete-button";
 import { MetadataRevision, Scope, useBodyFilter, ReadSource } from "./source-content";
@@ -189,6 +191,12 @@ export function Shelf(props: ShelfProps) {
   </section>;
 }
 
+const narrow=()=>window.matchMedia("(max-width: 960px)").matches;
+function subscribeWidth(update:()=>void){
+ const screen=window.matchMedia("(max-width: 960px)");
+ screen.addEventListener("change",update);
+ return ()=>screen.removeEventListener("change",update);
+}
 function Workspace({ profile, outlet, items: catalog, rename, capture, search, chat, scope }: ShelfProps) {
   const [editing,setEditing]=useState<{id:string;title:string}>();
   const [revision,bump]=useState(0);
@@ -210,21 +218,40 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     return ()=>window.removeEventListener("sb-project-move",open);
   },[]);
   const [removed,hide]=useState<string[]>([]);
-  const items=removed.length?catalog.filter(row=>!removed.includes(row.id)):catalog;
+  const items=useMemo(()=>{
+    if(!removed.length)return catalog;
+    const gone=new Set(removed);
+    return catalog.filter(row=>!gone.has(row.id));
+  },[catalog,removed]);
   const [collapsed,collapse]=useTabField(scope,"rail","no");
   const [recentSlot,setRecentSlot]=useState<HTMLDivElement|null>(null);
   const [links,setLinks]=useTabField(scope,"connections","show");
   const [art,setArt]=useTabField(scope,"readerArt","thread");
+  const mobileNav=useSyncExternalStore(subscribeWidth,narrow,()=>false);
   const [drawer,showDrawer]=useState(false);
+  function closeMenu(){
+    showDrawer(false);
+    document.querySelector<HTMLButtonElement>(".navToggle")?.focus({preventScroll:true});
+  }
   useEffect(()=>{
     if(!drawer)return;
-    const trigger=document.querySelector<HTMLButtonElement>(".navToggle");
+    const screen=window.matchMedia("(max-width: 960px)");
+    const resized=()=>{if(!screen.matches)showDrawer(false)};
+    screen.addEventListener("change",resized);
     document.querySelector<HTMLElement>(".rail a")?.focus();
     const close=(event:KeyboardEvent)=>{
-      if(event.key==="Escape"&&!document.querySelector("dialog[open]")){showDrawer(false);trigger?.focus();}
+      if(event.defaultPrevented||document.querySelector("dialog[open]"))return;
+      if(event.key==="Escape"){event.preventDefault();closeMenu();return}
+      if(event.key!=="Tab")return;
+      const nodes=Array.from(document.querySelectorAll<HTMLElement>(".rail :is(a[href],button:enabled,input:enabled,select:enabled,[tabindex='0'])"))
+        .filter(node=>node.getClientRects().length&&node.tabIndex>=0);
+      const start=nodes[0],end=nodes.at(-1);
+      if((event.shiftKey&&document.activeElement===start)||(!event.shiftKey&&document.activeElement===end)){
+        event.preventDefault();(event.shiftKey?end:start)?.focus();
+      }
     };
     window.addEventListener("keydown",close);
-    return ()=>window.removeEventListener("keydown",close);
+    return ()=>{window.removeEventListener("keydown",close);screen.removeEventListener("change",resized)};
   },[drawer]);
   useEffect(()=>{
     if(!drawer)return;
@@ -264,7 +291,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const [query, setQuery] = useTabField(scope, "filter");
   const [refreshing, refresh] = useTransition();
   const router = useRouter();
-  const pending = items.filter(item => item.status === "processing").map(item => item.id).join(",");
+  const pending = useMemo(()=>items.filter(item => item.status === "processing").map(item => item.id).join(","),[items]);
   useEffect(() => {
     if (!pending) return;
     let attempts = 0;
@@ -277,9 +304,18 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   }, [pending, router]);
   const term = query.trim().toLowerCase();
   const body=useBodyFilter(mode==="filter"||filesOpen?term:"");
-  const matches = items.filter(item => (type === "all" || item.type === type) &&
-    (!activeTag || item.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())) &&
-    (!term || body.ids.has(item.id) || [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term))));
+  const [sort, setSort] = useTabField(scope, "sort", "recent");
+  const order=JSON.stringify([term,type,activeTag,sort]);
+  const matches=useMemo(()=>{
+    if(type==="all"&&!activeTag&&!term&&sort==="recent")return items;
+    const ids=new Set(body.data);
+    const result=items.filter(item => (type === "all" || item.type === type) &&
+      (!activeTag || item.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())) &&
+      (!term || ids.has(item.id) || [item.title, item.text, item.url, item.summary, ...item.tags].some(field => field?.toLowerCase().includes(term))));
+    if (sort === "title") result.sort((a,b) => a.title.localeCompare(b.title));
+    if (sort === "oldest") result.reverse();
+    return result;
+  },[items,activeTag,type,term,sort,body.data]);
 
   function clearFilters() {
     setActiveTag("");
@@ -293,7 +329,6 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
   const [font, setFont] = useTabField(scope, "font", "sans");
   const [size, setSize] = useTabField(scope, "typeSize", "normal");
   const [motion, setMotion] = useTabField(scope, "motion", "system");
-  const [sort, setSort] = useTabField(scope, "sort", "recent");
   const typography = useRef<HTMLDialogElement>(null);
   const composer = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDialogElement>(null);
@@ -325,8 +360,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     router.refresh();
   }
   const actions=(entry:Items[number])=><ItemActions key={entry.id} item={entry} rename={rename} removed={afterDelete}/>;
-  if (sort === "title") matches.sort((a,b) => a.title.localeCompare(b.title));
-  if (sort === "oldest") matches.reverse();
+
 
   function navigate(view: View) {
     router.push(paths[view]);
@@ -358,7 +392,15 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     clearFilters();
     openFile(id);
   }
+  const pendingFocus=useRef("");
+  useEffect(()=>{
+    if(file&&file===pendingFocus.current){
+      pendingFocus.current="";
+      document.querySelector<HTMLElement>(".paper")?.focus({preventScroll:true});
+    }
+  },[file,jumpVersion]);
   function openFile(id:string) {
+    pendingFocus.current=id;
     showDrawer(false);
     setSource(id);
     setLayout("explorer");
@@ -396,14 +438,15 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
       {["thread","mountains","plain"].map((v,i)=><button key={v} onClick={()=>setArt(v)} aria-pressed={art===v}>{["Threads","Alpine","Plain"][i]}</button>)}
     </fieldset></>;
   return <MetadataRevision.Provider value={revision}><PaneFrame links={links!=="hide"} toggleLinks={()=>setLinks(links==="hide"?"show":"hide")} collapsed={collapsed==="yes"}><section className="shelf" data-size={size} data-collapsed={collapsed} data-drawer={drawer} data-explorer={exploring} data-mode={mode} data-font={font} data-still={motion === "still"}>
-    <button className="icon navToggle" aria-label="Toggle navigation" aria-controls="navigation"
+    <button type="button" className="sbSkip" onClick={()=>document.getElementById("workspaceContent")?.focus()}>Skip to content</button>
+    <button className="icon navToggle" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded={mobileNav?drawer:collapsed!=="yes"}
       onClick={()=>window.matchMedia("(max-width: 960px)").matches?showDrawer(!drawer):collapse(collapsed==="yes"?"no":"yes")}>
       <Icon name="menu"/>
     </button>
-    {drawer&&<button aria-label="Close navigation" className="scrim" onClick={()=>showDrawer(false)}/>}
+    {drawer&&<button aria-label="Close navigation" className="scrim" tabIndex={-1} onClick={closeMenu}/>}
     <aside className="rail" id="navigation">
       <h3>Workspace</h3>
-      {drawer&&<button className="icon drawerX" aria-label="Close menu" onClick={()=>showDrawer(false)}><Icon name="close"/></button>}
+      {drawer&&<button className="icon drawerX" aria-label="Close menu" onClick={closeMenu}><Icon name="close"/></button>}
       <nav aria-label="Workspace">
         {Object.entries(views).map(([key, label]) =>
           <Link key={key} title={label} aria-label={label} prefetch={false}
@@ -433,7 +476,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         <div id="sidebarFiles" hidden={!filesOpen}>
           {filesOpen&&<>
             {controls}
-            <FileTree matches={matches} selected={mode==="filter"&&exploring?(file||matches.find(m=>m.id===source)?.id||matches[0]?.id):undefined}
+            <FileTree visible={!mobileNav||drawer||matches.length<=CARD_ROWS} order={order} matches={matches} selected={mode==="filter"&&exploring?(file||matches.find(m=>m.id===source)?.id||matches[0]?.id):undefined}
               select={openFile} rename={actions}/>
           </>}
         </div>
@@ -493,7 +536,7 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
     {transfer&&<ProjectMover {...transfer} scope={scope} close={()=>setTransfer(undefined)} done={()=>{
       setTransfer(undefined);setMessage("Project location updated.");window.dispatchEvent(new Event("sb-project-refresh"));
     }}/>}
-    <div className="canvas">
+    <div className="canvas" id="workspaceContent" tabIndex={-1}>
       <div role="status" className="notice">{message}</div>
       <PageContent.Provider value={{
         collections:<Collections scope={scope} items={items}/>,
@@ -528,7 +571,8 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
         {!items.length ? <p>Choose New item to save your first note, link or file.</p> :
           !matches.length && <p>No matches. Try another word or clear the filters.</p>}
         <div className={layout === "list" ? "rows" : "cards"}>
-          {matches.map(entry => <div className="tileWrap" key={entry.id}><button className="tile" data-collect-id={entry.id} data-collect-title={entry.title} data-collect-type={entry.type}
+          <Paged items={matches} key={order} label="files" size={CARD_ROWS}>
+          {(entry,rowId) => <div id={rowId} className="tileWrap" key={entry.id}><button className="tile" data-collect-id={entry.id} data-collect-title={entry.title} data-collect-type={entry.type}
             onClick={() => { setReading(entry.id); reader.current?.showModal(); }}>
             <span className="meta" data-type={entry.type}><Icon name={entry.type}/>{typeLabel(entry.type)}</span>
             <time dateTime={entry.date}>{formatDate(entry.date)}</time>
@@ -540,7 +584,8 @@ function Workspace({ profile, outlet, items: catalog, rename, capture, search, c
               {entry.tags.length > 2 && <b>+{entry.tags.length-2}</b>}
               <Icon name="arrow"/>
             </span>
-          </button>{actions(entry)}</div>)}
+          </button>{actions(entry)}</div>}
+          </Paged>
         </div>
         <Panel ref={reader} aria-label="Saved item" onClose={() => setReading("")}>
           <div className="dialogHead"><h2>{item?.title || "Item unavailable"}</h2>{item && actions(item)}

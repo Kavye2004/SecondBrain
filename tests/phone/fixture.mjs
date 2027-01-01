@@ -18,7 +18,7 @@ const notes="00000000-0000-4000-8000-300000000002";
 function init(){
 prefs=demoPreference();
 pairs=samplePairs();bin=sampleTrash();collections=sampleCollections();
-rows=Array.from({length:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
+rows=Array.from({length:process.env.SB_ACCESS_SAMPLE?1200:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:process.env.SB_ACCESS_SAMPLE?'Sample '+String(i+1).padStart(4,'0'):['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(process.env.SB_ACCESS_SAMPLE?20:20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
 sessions=rows.map((r,i)=>({...r,custom_title:'Review '+(i>1?i:0),pinned:false}));
 projects={nodes:[{id:exam,name:"Revision",parent:null,trashed:false},{id:notes,name:"Memory",parent:exam,trashed:false}],
  files:{[rows[0].id]:notes},chats:sessions.map(s=>({id:s.id,title:s.custom_title,date:s.created_at,parent:null}))};
@@ -147,4 +147,4 @@ if(s){
  return send({custom_title:s.custom_title,pinned:s.pinned,contextIds:s.contextIds,turns:s.turns??(s.contextSource?numbered(s,[{question:s.custom_title,result:{status:"insufficient_context",citations:[],answer:"Sample earlier reply"}}]):[])})
 }
 return send({},404)
-}).listen(4182,'127.0.0.1')
+}).listen(process.env.SB_ACCESS_SAMPLE?4197:4182,'127.0.0.1')

@@ -1,3 +1,7 @@
+## Part 17.3 · Mobile controls and large libraries
+
+No API change. The Share submit handler and button share the same eligibility rule. Empty, title-only and invalid drafts do not post. Filter and Quick open operate across all loaded catalog items. [Guide](../docs/part17-3.md)
+
 ## Part 17.2 · Mobile sharing
 
 GET /share checks the account and renders review. POST /share/incoming is a navigation target. Without a worker it returns a 303 to manual entry. Confirmed items use saveClip or POST /upload with the existing workspace check. [Guide](../docs/part17-2.md)

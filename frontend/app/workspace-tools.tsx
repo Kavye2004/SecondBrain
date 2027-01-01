@@ -1,7 +1,9 @@
 "use client";
 import {Panel} from "./panel";
 
-import { useEffect, useRef, useState } from "react";
+import {PageButtons} from "./paging";
+import {QUICK_ROWS,moveChoice,range} from "./windowed";
+import { useMemo,useEffect, useRef, useState } from "react";
 import { ThemePicker } from "./theme-picker";
 import { Icon } from "./art";
 
@@ -14,10 +16,11 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
   const [query,setQuery] = useState("");
   const [index,setIndex] = useState(0);
   const term = query.trim().toLowerCase();
-  const matches = !visible ? [] : items.filter(item => [item.title,...item.tags].some(value =>
-    value.toLowerCase().includes(term)));
+  const matches = useMemo(()=>!visible ? [] : !term ? items : items.filter(item => [item.title,...item.tags].some(value =>
+    value.toLowerCase().includes(term))),[items,visible,term]);
   const active = Math.min(index,matches.length-1);
 
+  const part=range(matches.length,Math.floor(active/QUICK_ROWS),QUICK_ROWS);
   function show() {
     if (document.querySelector("dialog[open]")) return;
     if ("showPopover" in HTMLElement.prototype) document.querySelector<HTMLElement>("[popover]:popover-open")?.hidePopover();
@@ -56,20 +59,23 @@ export function QuickOpen({items,open}:{items: FileEntry[]; open:(id:string)=>vo
           onKeyDown={event=>{
             if (event.nativeEvent.isComposing || !matches.length) return;
             if (event.key==="Enter") { event.preventDefault(); choose(matches[active]); }
-            if (event.key==="ArrowDown" || event.key==="ArrowUp") {
+            if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return;
+            if(query && (event.key==="Home"||event.key==="End"))return;
+            if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"].includes(event.key)){
               event.preventDefault();
-              setIndex((active+(event.key==="ArrowDown"?1:-1)+matches.length)%matches.length);
+              setIndex(moveChoice(event.key,active,matches.length));
             }
           }}/>
         <button className="icon" aria-label="Close" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       </div>
       <div id="choices" role="listbox" aria-label="Saved files">
-        {matches.map((item,i)=><div role="option" id={"choice-"+i} key={item.id} data-type={item.type}
-          aria-selected={active===i} onClick={()=>choose(item)}>
+        {matches.slice(part.start,part.end).map((item,i)=><div role="option" aria-posinset={part.start+i+1} aria-setsize={matches.length} id={"choice-"+(part.start+i)} key={item.id} data-type={item.type}
+          aria-selected={active===part.start+i} onClick={()=>choose(item)}>
           <Icon name={item.type}/><span>{item.title}</span><Icon name="arrow"/>
         </div>)}
       </div>
-      {!matches.length && <p>No matching files</p>}
+      <PageButtons label="results" part={part} turn={page=>{setIndex(page*QUICK_ROWS);search.current?.focus()}}/>
+      {!matches.length && <p role="status">No matching files</p>}
       <footer>↑ ↓ &nbsp; Navigate　 ↵ &nbsp; Open　 Esc &nbsp; Close</footer>
     </Panel>
   </>;
