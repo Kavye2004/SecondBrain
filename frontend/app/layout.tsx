@@ -20,6 +20,7 @@ import "./duplicates.css";
 import "./export.css";
 import "./reply.css";
 import "./clip.css";
+import "./share.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",

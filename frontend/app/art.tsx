@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  share:"M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2",
   school:"M2 9l10-5 10 5-10 5L2 9ZM6 11v6q6 5 12 0v-6m4-2v7",
   bolt:"M13 2 4 14h7l-1 8 10-13h-8l1-7Z",
   sliders:"M4 7h3m4 0h9M4 17h9m4 0h3M7 5h4v4H7zM13 15h4v4h-4z",

@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+GET /share checks the account and renders review. POST /share/incoming is a navigation target. Without a worker it returns a 303 to manual entry. Confirmed items use saveClip or POST /upload with the existing workspace check. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 GET /clip renders a signed-in review. The fragment identifies an extension and a one-use draft. saveClip checks the current workspace before calling capture. POST /upload checks X-SB-Workspace when provided. Existing uploads remain compatible. No extension bearer token or public ingestion API. [Guide](../docs/part17-1.md)

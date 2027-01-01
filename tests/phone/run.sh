@@ -15,7 +15,7 @@ cleanup(){
 }
 trap cleanup EXIT
 mkdir "$tmp/frontend"
-cp -R frontend/.next frontend/package.json "$tmp/frontend/"
+cp -R frontend/.next frontend/public frontend/package.json "$tmp/frontend/"
 ln -s "$repo/node_modules" "$tmp/node_modules"
 if [ -d frontend/node_modules ]; then ln -s "$repo/frontend/node_modules" "$tmp/frontend/node_modules"; fi
 cd "$tmp"

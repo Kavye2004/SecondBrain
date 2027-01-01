@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+No new database writer is needed. The review reuses the authenticated save action for articles and notes, and the workspace-bound upload route for files. If the server cannot confirm the write, inspect the Library before enabling another attempt. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 The extension never receives account cookies. The same-origin web app checks its active session before sending a capture or screenshot to the existing API. A failed title write does not prompt a second save. [Guide](../docs/part17-1.md)

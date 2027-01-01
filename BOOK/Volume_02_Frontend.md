@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+Open New item → Share to Library. Paste a URL or passage, or choose one supported file. Review the destination account, edit the title and save. A supported installed Android app can start this review directly from the system Share menu. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 Load extension/ as an unpacked desktop Chrome extension. Choose a page link, passage or screenshot. Review the destination account and contents on /clip. Reopen the extension if the review expires. Discard leaves the Library unchanged. [Guide](../docs/part17-1.md)

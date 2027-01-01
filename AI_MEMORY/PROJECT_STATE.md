@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+The Mac report confirms PR #55 merged with develop 149089c and main 9cd9575 synchronized. Both 17.1 and 17.1.1 passed the file check. The local Teach sample now passes. Part 17.2 adds mobile sharing and still needs a physical phone check. [Guide](../docs/part17-2.md)
+
 ## Part 17.1.1 · Teach evidence check
 
 17.1 is installed on the Mac. Its live Direct and unsupported Auto tests passed, but the supported Teach question was declined twice. 17.1.1 awaits a Mac modes-live rerun. The 17.1 merge is unconfirmed. Use the 17.1.1 installer for wrap.

@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+Volumes 2, 3 and 5 cover the phone review, account check and existing ingestion path. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 Volumes 2, 3 and 5 explain the browser review, signed-in save and Teach evidence retry. [Guide](../docs/part17-1.md)

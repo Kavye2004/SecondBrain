@@ -1,3 +1,7 @@
+## Part 17.2 · Mobile sharing
+
+Keep migration 0029. No migration, bucket, device token or dedicated share table. Captures use existing article, text, image, PDF, audio and video records. [Guide](../docs/part17-2.md)
+
 ## Part 17.1 · Browser Clipper
 
 No migration after 0029. Links are articles, passages are text with a source URL line, and screenshots are regular JPEG images with optional titles. No new table, upload bucket or persistent browser queue. [Guide](../docs/part17-1.md)
