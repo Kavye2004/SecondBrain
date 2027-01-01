@@ -1,3 +1,5 @@
+import {demoPreference,demoAnswer} from "./style.mjs";
+const prefs=demoPreference();
 import {sampleExport} from "./export.mjs";
 import {samplePairs} from "./duplicates.mjs";
 import {sampleTrash} from "./trash.mjs";
@@ -85,6 +87,10 @@ for(const [n,type,title] of [[955,"pdf","Cognitive science · lecture slides"],[
  bin({op:"move",id:example.id},[example],[]);
 }
 window.fetch=async(path,options)=>{
+ if(path==="/style-data"){
+   const data=prefs(JSON.parse(options.body));
+   return Response.json(data,{status:data.error?409:200});
+ }
  if(path==="/export-data"){
    const data=sampleExport(JSON.parse(options.body));
    return data instanceof Uint8Array?new Response(data,{headers:{"X-Original-Ext":"png"}}):Response.json(data);
@@ -159,7 +165,7 @@ function turn(x,question){
  return {question,result:{status:'answered',answer:'Sample excerpt · '+x.text.slice(0,148),citations:[{label:1,item_id:x.id,title:x.title,source_type:x.type,excerpt:x.text.slice(0,240)}]}};
 }
 const sampleTurns=s=>numbered(s,s.turns??(items.length?[turn(items[0],s.original)]:[]));
-async function chat({kind,id,title,query,pinned,question,selection,project,cmd,links,once,contextTitle,offset=0}){
+async function chat({kind,style,id,title,query,pinned,question,selection,project,cmd,links,once,contextTitle,offset=0}){
  if(kind==="context")return mockLinks(sessions,cmd,sampleTurns);
  let s=sessions.find(v=>v.id===id);
  if(kind==='list')return {sessions:sessions.filter(x=>[x.title,...(x.turns??[]).flatMap(t=>[t.question,t.result.answer])].join(' ').toLowerCase().includes((query||'').toLowerCase())).sort((x,y)=>Number(y.pinned)-Number(x.pinned)).map(x=>({...x}))};
@@ -189,6 +195,9 @@ async function chat({kind,id,title,query,pinned,question,selection,project,cmd,l
    s.contextIds=once?links.slice(0,-once):links;if(!id&&contextTitle)s.title=contextTitle;
    t.result.linked=info.linked;
    t.result.answer="Offline sample · "+info.linked.map(x=>x.title).join(" + ")+"\n"+t.result.answer;
+ }
+ if(Object.keys(style||{}).length||question.trim().startsWith("/")){
+   t.result.answer=demoAnswer(question,style,chosen||info?t.result.answer:(eligible[0]??items[0]).text);
  }
  s.turns=sampleTurns(s);s.turns.push(t);return {id:s.id,turn:t};
 }
@@ -220,16 +229,16 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">15.11 <span className="dragHint">· Sample export</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">16.1 <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
 if(!location.hash){
- location.hash="/settings";
+ location.hash="/chat";
  const ready=new MutationObserver(()=>{
-   const button=document.querySelector('.exportPanel button');
+   const button=document.querySelector('.replyTrigger:not(:disabled)');
    if(button){ready.disconnect();button.click()}
  });
- ready.observe(document.getElementById("root"),{childList:true,subtree:true});
+ ready.observe(document.getElementById("root"),{childList:true,subtree:true,attributes:true});
  setTimeout(()=>ready.disconnect(),6000);
 }
 if(location.hash==="#/lesson"){

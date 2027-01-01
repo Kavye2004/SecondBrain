@@ -1,3 +1,4 @@
+import {validStyle} from "./reply-style.mjs";
 import {validSelection} from "./chat-scope.mjs";
 const uuid=s=>typeof s==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
 export const validIds=x=>Array.isArray(x)&&x.length<=3&&new Set(x).size===x.length&&x.every(uuid);
@@ -12,7 +13,7 @@ export function validLink(c){
  if(c.op==="apply")return !!c.target&&only("sources","stamp","title")&&typeof c.stamp==="string"&&/^[a-f0-9]{32}$/.test(c.stamp);
  if(!c.sources.length)return false;
  if(c.op==="suggest")return only("sources");
- return c.op==="send"&&only("sources","question","selection","title","project","once")&&
+ return c.op==="send"&&only("sources","question","selection","title","project","once","style")&&(c.style===undefined||validStyle(c.style))&&
   (c.once===undefined||(Number.isInteger(c.once)&&c.once>0&&c.once<=c.sources.length))&&(c.project===null||uuid(c.project))&&(!c.target||c.title===undefined)&&
   typeof c.question==="string"&&!!c.question.trim()&&[...c.question].length<=1000&&
   (c.selection===undefined||validSelection(c.selection));

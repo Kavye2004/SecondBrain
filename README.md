@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+In Chat, choose how detailed replies should be and whether to use paragraphs or bullets. Try a choice once or save it for your account. [Guide](docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Open Settings → Export data for a portable ZIP with JSON and Markdown. Choose whether to include original uploads, embeddings and recoverable Trash. Keep these unencrypted copies private. [Guide](docs/part15-11.md)

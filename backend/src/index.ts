@@ -1,3 +1,4 @@
+import {replyStyleRoute} from "./routes/reply-style.js";
 import {workspaceExportRoute} from "./routes/workspace-export.js";
 import {duplicateRoute} from "./routes/duplicates.js";
 import {metadataRoute} from "./routes/metadata.js";
@@ -81,6 +82,7 @@ export function buildServer() {
   app.register(deleteItemRoute);
   app.register(duplicateRoute);
   app.register(workspaceExportRoute);
+  app.register(replyStyleRoute);
   app.register(pdfUploadRoute);
   app.register(imageUploadRoute);
   app.register(audioUploadRoute);

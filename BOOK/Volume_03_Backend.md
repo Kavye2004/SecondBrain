@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+The session proxy forwards validated get and save requests. The API derives the account from authentication. Inside the database a revision check prevents one tab from overwriting a newer preference. Reload the saved style after a conflict. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 The verified owner scopes every query. The server checks exact bucket, owner, UUID, allowed extension and expected byte count before returning private uploads. The UI never receives storage credentials or signed links. [Guide](../docs/part15-11.md)

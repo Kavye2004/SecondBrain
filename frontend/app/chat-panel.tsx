@@ -1,5 +1,6 @@
 "use client";
 
+import {useReplyStyle} from "./reply-style";
 import {usePrompt} from "./use-prompt";
 import {ContextEditor,ContextTrace} from "./context-editor";
 import {createPortal} from "react-dom";
@@ -77,11 +78,15 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
   const [error, setError] = useState("");
   const messageBox=useRef<HTMLTextAreaElement>(null);
   const promptState=usePrompt({box:messageBox,chat,scope,id,links,keyName:initialId?"draft:"+initialId:"draft",
-    active:visible,ready:loaded&&!more&&!busy&&!editing,
+    active:visible,ready:loaded&&!more&&!busy&&!editing&&!(!initialId&&id&&!error),
     dismiss:()=>{search.current?.close();closeDrawer()},clearError:()=>setError("")});
   const {draft,setDraft,refs}=promptState;
   const linkProject=refs.length?promptState.status?.project??null:id?storedProject:draftProject||null;
-  const blocked=promptState.checking||!!promptState.status?.error||damaged||!!(promptState.ids.length&&linkProject&&selection)||selection?.ids.some(key=>!items.some(i=>i.id===key&&i.status==="ready"));
+  // On the first successful send Next replaces this composer with the ID-keyed one.
+  // Do not open a transient editor or accept a new draft in the outgoing form.
+  const switching=!!(visible&&!initialId&&id&&!busy&&!error&&!draft&&!editing);
+  const replyStyle=useReplyStyle(scope,visible,draft,!!refs.length,!!busy||editing||switching);
+  const blocked=switching||replyStyle.blocked||promptState.checking||!!promptState.status?.error||damaged||!!(promptState.ids.length&&linkProject&&selection)||selection?.ids.some(key=>!items.some(i=>i.id===key&&i.status==="ready"));
   const lock = useRef(false);
   const log = useRef<HTMLDivElement>(null);
   const sources = new Map(items.map(item => [item.id, item]));
@@ -143,6 +148,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
           showLatest();
         });
         refreshChats(n=>n+1);
+        if(!failure)replyStyle.clear();
         if (failure?.id) {
           setSelected(failure.id);
           if (newTitle.trim()) {
@@ -298,17 +304,18 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
         onClick={() => void run({ kind: "open", id, offset: turns.length })}>Load next messages</button> :
         <form className="askBar" data-prompt-target={visible&&!busy&&!editing?"yes":undefined} onSubmit={event => {
           event.preventDefault();
-          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,...(promptState.ids.length?{links:promptState.ids,once:refs.length||undefined,contextProject:linkProject,contextTitle:!id?newTitle.trim():undefined}:project?{project:{id:project.id,nested:project.nested}}:{}),...(selection?{selection}:{}) });
+          if (draft.trim()&&!blocked) void run({ kind: "ask", id, question: draft,style:replyStyle.style,...(promptState.ids.length?{links:promptState.ids,once:refs.length||undefined,contextProject:linkProject,contextTitle:!id?newTitle.trim():undefined}:project?{project:{id:project.id,nested:project.nested}}:{}),...(selection?{selection}:{}) });
         }}>
           {!id && <details className="nameOption"><summary title="Name chat"><Icon name="edit"/>{newTitle||"Name chat"}</summary><input className="nameField" aria-label="New chat title" maxLength={80}
             placeholder="Name this chat (optional)" value={newTitle} readOnly={!!busy}
             onChange={event => setNewTitle(event.target.value)} /></details>}
-          <button type="button" className="contextButton" data-linked={!!links.length} disabled={!!busy||editing} onClick={()=>showContext({target:id})}>
-            <Icon name="chat"/>Chat context{links.length?" · "+links.length:""}</button>
+          <div className="replyTools"><button type="button" className="contextButton" data-linked={!!links.length} disabled={!!busy||editing||switching} onClick={()=>showContext({target:id})}>
+            <Icon name="chat"/>Chat context{links.length?" · "+links.length:""}</button>{replyStyle.trigger}</div>
+          {replyStyle.info}
           {promptState.ids.length&&linkProject?<div className="rangeBar"><Icon name="folder"/><span>{promptState.status?.name||project?.name||"Linked project"} · This project only</span>
             {selection&&<button type="button" onClick={()=>changeSelection("all")}>Clear file selection</button>}</div>:
            project?<div className="rangeBar"><Icon name="folder"/><span>{project.name} · {!links.length&&project.nested?"Including subprojects":"This project only"}</span>
-            {!links.length&&<button type="button" disabled={!!busy} onClick={()=>changeSelection("all")}>Use all</button>}</div>:<SourcePicker items={items} current={selection} busy={!!busy} choose={next=>{
+            {!links.length&&<button type="button" disabled={!!busy} onClick={()=>changeSelection("all")}>Use all</button>}</div>:<SourcePicker items={items} current={selection} busy={!!busy||switching} choose={next=>{
             changeSelection(next?JSON.stringify(next):"all");setError("");
           }}/>}
           {damaged&&<p role="alert">Choose your sources again or <button type="button" onClick={()=>changeSelection("all")}>use the whole library</button>.</p>}
@@ -321,7 +328,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
           {promptState.hint&&<div role="status" className="refHint">{promptState.hint}</div>}
           {promptState.checking&&!busy&&<div className="refHint" role="status">Checking chat access…</div>}
           {promptState.status?.error&&<div role="alert" className="refHint">{promptState.status.error} <button type="button" onClick={promptState.recheck}>Retry</button></div>}
-          <textarea ref={messageBox} rows={2} maxLength={1000} required readOnly={!!busy} aria-label="Ask your library"
+          <textarea ref={messageBox} rows={2} maxLength={1000} required readOnly={!!busy||switching} aria-label="Ask your library"
             placeholder={project?"Ask this project…":selection?.mode==="compare"?"What should I compare?":selection?"Ask only these sources…":turns.length ? "Ask a follow-up…" : "Ask SecondBrain…"}
             value={draft} onChange={event => setDraft(event.target.value,event.target.selectionEnd)}
             onKeyDown={event => {

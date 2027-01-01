@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Part 15.11 export-test passed. PR #52 merged with develop f739136 and main 3342ce0 synchronized. Part 16.1 awaits Mac installation, migration 0029 and publication. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 PR #51 confirms Part 15.10 with develop 4bcfcbe and main 5d528b5 synchronized. Duplicate-test passed. Part 15.11 awaits Mac installation, migration 0028 and publication. [Guide](../docs/part15-11.md)

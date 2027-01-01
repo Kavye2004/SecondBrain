@@ -1,5 +1,7 @@
 # Behaviour Engine command foundation
 
+[Part 16.1](part16-1.md) adds Reply style to the composer. The UI and API both use shared/src/reply-style.mjs. An explicit command overrides the matching field. Other fields come from the current send choice or the account default.
+
 Phases 1 and 2 of the Behaviour Engine resolve slash commands into a message and typed response settings. The authenticated chat route calls `resolveBehaviour` from `backend/src/services/behaviour.ts` with explicit user input and optional, validated preferences. The resolver returns response settings to the chat prompt composer. Retrieval receives the question with the commands removed. Citations and insufficient-context handling use the existing RAG contract.
 
 | Command | Aliases | Result |

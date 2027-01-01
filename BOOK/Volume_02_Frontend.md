@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Open Reply style by the composer. Use once replaces the choice for the next send. Save default persists it across chats. Selecting Standard and saving clears custom settings. A typed command overrides only its own setting. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Settings → Export data shows counts and three independent options. Save each ZIP before continuing. Extract the parts into one folder and open index.md. Review report.json for any unavailable files. [Guide](../docs/part15-11.md)

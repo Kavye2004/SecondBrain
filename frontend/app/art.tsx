@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  sliders:"M4 7h3m4 0h9M4 17h9m4 0h3M7 5h4v4H7zM13 15h4v4h-4z",
   download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   collections:"M12 3L2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5",
   newFolder:"M11 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v3M2 10h20M17 14v8m-4-4h8",

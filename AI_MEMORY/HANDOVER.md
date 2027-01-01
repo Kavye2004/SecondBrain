@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Start from Part 15.11 (PR #52). After 0029, run style-test and check real model replies, account switching and mobile interaction on the Mac setup. Publish only after review. See docs/SecondBrain-Part-16-Roadmap.md. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 15.10 merged via PR #51. Run the 15.11 installer and read-only preflight. Copy 0028 only if indicated. Run export-test and inspect the generated archive with a private test account before wrapping. [Guide](../docs/part15-11.md)

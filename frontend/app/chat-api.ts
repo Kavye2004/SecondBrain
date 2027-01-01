@@ -1,3 +1,4 @@
+import {resolveBehaviour,validStyle} from "@second-brain/shared/src/reply-style.mjs";
 import {validIds,validLink,type Linked,type LinkCommand,type Preview} from "@second-brain/shared/src/linked-chat.mjs";
 import {validProject,type ProjectScope,type ProjectAnswer} from "@second-brain/shared/src/project-tree.mjs";
 import {validSelection,sameSelection,allowedCitations,type Selection} from "@second-brain/shared/src/chat-scope.mjs";
@@ -17,7 +18,7 @@ export type ChatRequest =
   | { kind: "pin"; id: string; pinned: boolean }
   | { kind: "rename"; id: string; title: string | null }
   | { kind: "open"; id: string; offset: number }
-  | { kind: "ask"; links?:string[]; once?:number; contextProject?:string|null; contextTitle?:string; id: string | null; question: string; project?:ProjectScope; selection?:Selection };
+  | { kind: "ask"; style?:import("@second-brain/shared").BehaviourSettings; links?:string[]; once?:number; contextProject?:string|null; contextTitle?:string; id: string | null; question: string; project?:ProjectScope; selection?:Selection };
 export type ChatResponse =
   | {context:Preview}|{applied:string}|{suggestion:string;model:boolean}
   | { related: Relations }
@@ -164,9 +165,13 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
     if (input.kind === "ask") {
       const question = typeof input.question === "string" ? input.question.trim() : "";
       if (!question || Array.from(question).length > 1000) return invalid;
+      if(input.style!==undefined&&!validStyle(input.style))return invalid;
+      const parsed=resolveBehaviour(question,input.style);
+      if(!parsed.ok)return {error:parsed.error.message};
+      const style=input.style&&Object.keys(input.style).length?{style:input.style}:{};
       if(input.selection!==undefined&&!validSelection(input.selection))return invalid;
       if(input.links!==undefined){
-        const cmd:LinkCommand={op:"send",once:input.once,project:input.contextProject??null,target:input.id,sources:input.links,question,selection:input.selection,
+        const cmd:LinkCommand={op:"send",...style,once:input.once,project:input.contextProject??null,target:input.id,sources:input.links,question,selection:input.selection,
           ...(!input.id&&input.contextTitle?{title:input.contextTitle}:{})};
         if(input.project||!validLink(cmd))return invalid;
         const response=await contextCall(cmd);
@@ -182,7 +187,7 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
         const response=await request(auth.api+"/chat"+(input.id?"/sessions/"+input.id+"/messages":""),{
           method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(150000),
           headers:{Authorization:"Bearer "+auth.token,"Content-Type":"application/json"},
-          body:JSON.stringify({question,project:input.project})
+          body:JSON.stringify({question,...style,project:input.project})
         });
         if(!response.ok)return {error:await problem(response)};
         const raw=await response.json();
@@ -198,7 +203,7 @@ export async function chatRequest(input: ChatRequest, auth: { api: string; token
         check(typeof key === "string" && uuid.test(key));
         id = key;
       } else id = input.id;
-      const response = await call("/" + id + "/messages", { question,...(input.selection?{selection:input.selection}:{}) });
+      const response = await call("/" + id + "/messages", { question,...style,...(input.selection?{selection:input.selection}:{}) });
       if (!response.ok) return { error: await problem(response), id };
       const result=answer(await response.json());
       if(input.selection)check(sameSelection(input.selection,result.selection));

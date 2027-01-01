@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+Migration 0029 adds public.reply_style with a per-user revision. The service calls reply_style_v1(uuid,jsonb) with the authenticated owner. Row-level security and restricted grants block direct client access. Empty preferences clear both settings. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 Migration 0028 adds the stable, service-only workspace_export_v1(uuid,jsonb) RPC. No tables or existing rows change. Vectors are numeric arrays. Trash payloads omit internal receipts and private object references from the exported records. [Guide](../docs/part15-11.md)

@@ -1,3 +1,7 @@
+## Part 16.1 · Behaviour Engine · Reply style
+
+POST /chat/style accepts {op:"get"} or {op:"save",revision,style}. It returns {revision,style}. Invalid commands return 400, stale revisions 409 and unavailable storage 503. Chat requests can include optional style with detail (brief/deep) and format (bullets/paragraphs). Omitted keys leave the respective setting automatic. [Guide](../docs/part16-1.md)
+
 ## Part 15.11 · Data export and portability
 
 POST /export-data forwards to POST /workspace/export. All commands require a boolean trash flag. Index returns the workspace manifest. Chat uses id. Item uses id, bin and vectors. File uses id and bin, returning binary data plus X-Original-Ext. Missing records return 404. No owner or object path is accepted from clients. [Guide](../docs/part15-11.md)
