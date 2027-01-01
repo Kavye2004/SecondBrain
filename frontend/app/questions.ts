@@ -2,7 +2,7 @@ import type { ChatRequest, ChatResponse, Turn } from "./chat-api";
 
 // Preserve a single question, URLs, decimal numbers and wrapped sentences.
 // Split explicit question boundaries and numbered lines, never arbitrary "and".
-const commandPrefix = /^(?:\/(?:brief|short|deep|detailed|(?:format|fmt) +(?:bullets|paragraphs))\s+)+/i;
+const commandPrefix = /^(?:\/(?:auto|direct|teach|brief|short|deep|detailed|(?:format|fmt) +(?:bullets|paragraphs))\s+)+/i;
 
 export function questions(input: string) {
   const text = input.trim();

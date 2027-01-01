@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Click Auto beside Reply style to change the next send. Read the hint before sending. Practise recall hides the answer on screen. Reveal answer restores it without another model request. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Open Reply style by the composer. Use once replaces the choice for the next send. Save default persists it across chats. Selecting Standard and saving clears custom settings. A typed command overrides only its own setting. [Guide](../docs/part16-1.md)

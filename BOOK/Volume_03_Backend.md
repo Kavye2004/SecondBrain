@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+The chat API validates a transient mode separately from saved preferences. Typed commands override the corresponding field. The clean question goes to retrieval. Invalid combinations stop before generation. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 The session proxy forwards validated get and save requests. The API derives the account from authentication. Inside the database a revision check prevents one tab from overwriting a newer preference. Reload the saved style after a conflict. [Guide](../docs/part16-1.md)

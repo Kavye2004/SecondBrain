@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Volumes 2, 3 and 5 cover the mode picker, command validation, evidence checks and recall practice. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Volumes 2, 3 and 5 cover the Chat controls, account storage and how command precedence works. [Guide](../docs/part16-1.md)

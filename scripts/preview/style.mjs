@@ -1,5 +1,5 @@
 // Sample workspace only. Preferences are reset on page reload.
-import {resolveBehaviour,presentAnswer} from "../../shared/src/reply-style.mjs";
+import {answerPlan,resolveBehaviour,presentAnswer} from "../../shared/src/reply-style.mjs";
 export function demoPreference(){
  let state={revision:0,style:{}};
  return cmd=>{
@@ -14,6 +14,7 @@ export function demoAnswer(question,style,text){
  if(!parsed.ok)return parsed.error.message;
  const settings=parsed.settings;
  const lines=text.trim().split(/(?<=[.?!])\s+|\n+/).filter(Boolean);
- const n=settings.detail==="deep"?5:settings.detail==="brief"?1:2;
+ const plan=answerPlan(parsed.message,settings.mode);
+ const n=settings.detail==="deep"?5:settings.detail==="brief"?1:plan.kind==="direct"?1:plan.kind==="teach"?5:2;
  return presentAnswer(lines.slice(0,n).join(settings.format==="bullets"?"\n":" "),settings);
 }

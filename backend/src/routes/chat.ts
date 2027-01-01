@@ -140,7 +140,7 @@ export async function chatRoute(app: FastifyInstance, deps: {
         required: ["question"],
         properties: { question: { type: "string", minLength: 1, maxLength: 1000 },
           style:{type:"object",additionalProperties:false,properties:{
-            detail:{type:"string",enum:["brief","deep"]},format:{type:"string",enum:["bullets","paragraphs"]}}},
+            mode:{type:"string",enum:["auto","direct","teach"]},detail:{type:"string",enum:["brief","deep"]},format:{type:"string",enum:["bullets","paragraphs"]}}},
           project: {type:"object",required:["id","nested"],additionalProperties:false,properties:{id:{type:"string",format:"uuid"},nested:{type:"boolean"}}},
           selection: {type:"object",required:["mode","ids"],additionalProperties:false,
             properties:{mode:{type:"string",enum:["ask","compare"]},

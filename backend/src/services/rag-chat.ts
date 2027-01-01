@@ -1,3 +1,4 @@
+import {answerPlan} from "@second-brain/shared/src/reply-style.mjs";
 import {presentAnswer} from "./behaviour.js";
 import { lookupNote } from "./note-lookup.js";
 import { directFact } from "./direct-facts.js";
@@ -63,7 +64,13 @@ export async function generateAnswer(
   previousQuestion?: string,
   selected?: "ask"|"compare",
 ): Promise<unknown> {
+  const plan = settings.mode ? answerPlan(question,settings.mode).kind : "standard";
   const style = [
+    plan === "direct" && "Lead with the requested fact. Keep necessary qualifiers and units. Skip preambles and unrelated background.",
+    plan === "direct" && !settings.detail && "Answer in one or two short sentences when possible.",
+    plan === "teach" && "Teach the idea. Start with the main point, then connect it to the next supported fact in simple language. Explain a cause or give an example only if explicit in a passage. If there is just one fact, state it alone. Do not add exercises or unsupported steps.",
+    plan !== "standard" && "Follow the language of the question, including Hindi or mixed Hindi and English. Keep names and quoted terms intact.",
+    settings.format === "bullets" && "Put each supported point on a separate line without a list marker.",
     settings.detail === "brief" && "Keep the answer to one or two short sentences.",
     settings.detail === "deep" && "Explain the supporting facts in more detail when the passages provide them.",
     settings.format === "paragraphs" && "Write the answer field in prose paragraphs.",
@@ -130,14 +137,17 @@ export async function generateAnswer(
       : " Use only the selected sources that support the answer.";
     return request(groundingPrompt + instruction + " " + style);
   }
+  let autoAbstention: unknown;
   if (style) {
     const styled = await request(
       groundingPrompt + " Apply these presentation preferences to a supported answer only: " + style,
     );
     if (!isAbstention(styled)) return styled;
+    // Automatic routing alone must not add an extra model pass to a failed lookup.
+    if (settings.mode === "auto" && !settings.detail && !settings.format) autoAbstention = styled;
   }
 
-  const plain = await request(groundingPrompt);
+  const plain = autoAbstention ?? await request(groundingPrompt);
   if (!isAbstention(plain)) return plain;
 
   const selection = await request(spanPrompt, spanSchema, { temperature: 0, num_predict: 128 });
@@ -260,7 +270,7 @@ export async function askSavedItems(
     const direct = definitions.filter(row => row.quote);
     if (topic || comparison(question) || direct.length !== 1) return NO_EVIDENCE;
     const row = direct[0];
-    return { status: "answered" as const, answer: row.quote!,
+    return { status: "answered" as const, answer: presentAnswer(row.quote!,settings),
       citations: [{ label: definitions.indexOf(row) + 1, item_id: row.id,
         source_type: row.source_type, title: row.title, excerpt: row.passage }] };
   }

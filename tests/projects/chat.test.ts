@@ -18,7 +18,7 @@ test("create project chat atomically, preserve scope, reject tampered response",
 });
 
 test("reply preferences travel separately from project, source, and linked questions",async()=>{
- const base={kind:"ask" as const,id:null,question:"/brief मराठी notes?",style:{detail:"deep",format:"bullets"} as const};
+ const base={kind:"ask" as const,id:null,question:"/brief मराठी notes?",style:{mode:"teach",detail:"deep",format:"bullets"} as const};
  const common={status:"insufficient_context",answer:"No evidence",citations:[],sessionId:id};
  const source="21111111-1111-4111-8111-111111111111";
  const selection={mode:"ask" as const,ids:[source]};

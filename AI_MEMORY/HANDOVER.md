@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Continue from confirmed 16.1 (PR #53). Run modes-test and check modes-live with the local model. Do not repeat migration 0029. See docs/SecondBrain-Part-16-Roadmap.md. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Start from Part 15.11 (PR #52). After 0029, run style-test and check real model replies, account switching and mobile interaction on the Mac setup. Publish only after review. See docs/SecondBrain-Part-16-Roadmap.md. [Guide](../docs/part16-1.md)

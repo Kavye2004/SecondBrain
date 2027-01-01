@@ -1,5 +1,6 @@
 "use client";
 
+import {RecallAnswer} from "./answer-mode";
 import {useReplyStyle} from "./reply-style";
 import {usePrompt} from "./use-prompt";
 import {ContextEditor,ContextTrace} from "./context-editor";
@@ -285,7 +286,7 @@ export function ChatPanel({ recentSlot,closeDrawer,chat, items, scope, visible, 
           {result.project&&<p className="scopeStamp">Project · {result.project.name} · {result.project.nested?"Including subprojects":"This project only"} · {result.project.count} ready</p>}
           {result.selection&&<p className="scopeStamp">{result.selection.mode==="compare"?"Compared":"Selected"} · {result.selection.ids.map(key=>sources.get(key)?.title??"Unavailable item").join(" · ")}</p>}
           <h3><Icon name={result.status === "answered" ? "filter" : "search"}/>{result.status === "answered" ? result.project?"From project files":result.selection?"From selected sources":"From your library" : "More context needed"}</h3>
-          <div className="reply" dir="auto">{result.answer}</div>
+          <RecallAnswer key={question} answer={result.answer} available={result.status==="answered"&&result.citations.length>0}/>
           {result.citations.map(source => {
             const item = sources.get(source.item_id);
             return <details key={source.label}>

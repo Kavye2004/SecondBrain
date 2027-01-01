@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Auto uses question wording to choose between a factual lead, a short teaching sequence and the ordinary reply style. The prompt never authorizes new sources. Explicit facts can bypass generation, and a teaching request with limited evidence may return only the supported fact. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 The shared parser strips command prefixes before retrieval. A typed command takes priority for that setting. Detail guides generation within the evidence available. The formatter preserves the citation text in validated replies, including selected-source chats. [Guide](../docs/part16-1.md)

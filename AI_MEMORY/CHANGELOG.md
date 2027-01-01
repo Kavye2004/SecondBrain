@@ -1,3 +1,7 @@
+## Part 16.2 · Answer modes and recall practice
+
+Added Auto, Direct and Teach, a per-question explanation, /auto, /direct and /teach, bilingual reference cues, explicit topic changes and recall practice. Selected-source follow-ups drop earlier command prefixes. [Guide](../docs/part16-2.md)
+
 ## Part 16.1 · Behaviour Engine · Reply style
 
 Added four presets, per-send and saved preferences, live command feedback, stale update detection and reply preferences in workspace exports. [Guide](../docs/part16-1.md)

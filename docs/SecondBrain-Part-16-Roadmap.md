@@ -4,8 +4,10 @@
 
 [Install and test](part16-1.md). Explicit account preferences, a single-send override, discoverable commands, conflict feedback and citation-preserving output. Verify the migration and real model on the target installation.
 
-## 16.2 · Proposed next step
+## 16.2 · Answer modes and recall practice
 
-Explore user-selected direct answers and guided teaching. Make the active mode visible and reversible. Test changes of topic and mixed Hindi and English across follow-ups. Keep source access, evidence checks and citations independent of style. Do not infer or save a profile without consent.
+[Install and test](part16-2.md). Per-send Direct and Teach choices, rule-based Auto, mixed-language follow-ups and local recall. Real-world quality still needs verification on the user's Mac.
 
-Keep browser and mobile work on the Part 17 roadmap.
+## Next milestone · Part 17
+
+Start with browser capture. Review the selected URL and passage before saving. Later work includes mobile sharing, keyboard and touch accessibility and large-library performance. Keep these changes separate from Part 16.2.

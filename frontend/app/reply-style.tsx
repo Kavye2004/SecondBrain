@@ -5,6 +5,7 @@ import type {BehaviourSettings as Style} from "@second-brain/shared";
 import {resolveBehaviour,styleCommand,type StyleRow,type StyleCommand} from "@second-brain/shared/src/reply-style.mjs";
 import {Panel} from "./panel";
 import {Icon} from "./art";
+import {useAnswerMode} from "./answer-mode";
 import {questions} from "./questions";
 
 const presets:{name:string;icon:string;style:Style;hint:string}[]=[
@@ -113,6 +114,7 @@ export function useReplyStyle(scope:string,visible:boolean,draft:string,single:b
  const active=once??row?.style??{};
  const loading=!row&&!issue;
  const parts=single?[draft.trim()]:questions(draft);
+ const answering=useAnswerMode(parts,visible,disabled);
  const checks=parts.map(q=>resolveBehaviour(q,active));
  const error=draft.trim()?checks.find(x=>!x.ok):null;
  const result=checks[0];
@@ -120,16 +122,17 @@ export function useReplyStyle(scope:string,visible:boolean,draft:string,single:b
  const hint=error&&!error.ok?error.error.message:"";
  const command=!!draft.trim()&&result?.ok&&result.message!==parts[0];
  const style=Object.fromEntries(Object.entries(active).filter(([,v])=>!!v)) as Style;
- return {style,blocked:!!hint||(loading&&!once),clear:()=>apply(undefined),
-  trigger:<button type="button" className="contextButton replyTrigger" aria-label="Reply style"
+ return {style:{...style,mode:answering.mode},blocked:!!hint||(loading&&!once),clear:()=>{apply(undefined);answering.clear()},
+  trigger:<><button type="button" className="contextButton replyTrigger" aria-label="Reply style"
    data-linked={!!once||!!active.detail||!!active.format} disabled={disabled||loading}
-   onClick={()=>open(true)}><Icon name="sliders"/>{loading?"Loading style…":"Reply style"}</button>,
+   onClick={()=>open(true)}><Icon name="sliders"/>{loading?"Loading style…":"Reply style"}</button>{answering.trigger}</>,
   info:<>
    {hint?<p className="styleHint" role="alert">{hint}</p>:
     (command||once||issue||active.detail||active.format)?<div className="styleHint" role="status">
      {command?"Command":once?"This send":issue?"Default unavailable":"Default"} · {describe(current)}
      {once&&<button type="button" disabled={disabled} onClick={()=>apply(undefined)}>Use default</button>}
     </div>:null}
+   {!hint&&answering.hint}
    {opened&&visible&&<Editor scope={scope} row={row} problem={issue} draft={draft} initial={active} apply={apply}
     saved={data=>{version.current++;store(data);warn("");apply(undefined)}} close={()=>open(false)}/>}
   </>};

@@ -197,7 +197,7 @@ async function chat({kind,style,id,title,query,pinned,question,selection,project
    t.result.answer="Offline sample · "+info.linked.map(x=>x.title).join(" + ")+"\n"+t.result.answer;
  }
  if(Object.keys(style||{}).length||question.trim().startsWith("/")){
-   t.result.answer=demoAnswer(question,style,chosen||info?t.result.answer:(eligible[0]??items[0]).text);
+   t.result.answer=demoAnswer(question,style,chosen||info||project?t.result.answer:(eligible[0]??items[0]).text);
  }
  s.turns=sampleTurns(s);s.turns.push(t);return {id:s.id,turn:t};
 }
@@ -229,13 +229,13 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">16.1 <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">16.2 <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
 if(!location.hash){
  location.hash="/chat";
  const ready=new MutationObserver(()=>{
-   const button=document.querySelector('.replyTrigger:not(:disabled)');
+   const button=document.querySelector('.modeTrigger:not(:disabled)');
    if(button){ready.disconnect();button.click()}
  });
  ready.observe(document.getElementById("root"),{childList:true,subtree:true,attributes:true});
