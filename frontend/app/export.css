@@ -1,0 +1,31 @@
+.exportPanel,dialog.exportDialog{background:var(--sheet);color:var(--text);font:14px/1.45 var(--sans);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:var(--shadow)}
+.exportPanel,.exportDialog header,.exportOption,.exportMain,.exportMinor{display:flex;gap:13px;align-items:center}
+.exportPanel{margin:0 auto 18px;max-width:660px}
+.exportPanel>div,.exportDialog h2,.exportOption span{flex:1;min-width:0}
+.exportPanel h2,.exportDialog h2,.exportDialog h3{font-weight:650;letter-spacing:-.035em;margin:0;font-size:19px}
+.exportPanel p,.exportDialog p,.exportOption small{color:var(--dim);font-size:13px;margin:3px 0 0}
+.exportDialog p{margin:12px 0 18px;overflow-wrap:anywhere}
+.exportDialog h2{font-size:23px}
+.exportDialog [role=alert]{color:var(--danger)}
+dialog.exportDialog{width:min(490px,94vw);overflow:auto;max-height:90dvh;overscroll-behavior:contain;box-shadow:0 24px 120px #0509145c}
+.exportDialog header{gap:11px}
+.exportMain,.exportMinor{justify-content:center;font-size:14px;font-weight:600;border-radius:13px;min-height:43px;padding:9px 16px;gap:8px;text-decoration:none}
+.exportDialog .exportMain{background:#4456d2;color:#fff;width:100%}
+.exportMain svg{width:19px;height:19px}
+.exportMinor{color:var(--soft);background:var(--tint)}
+.exportMain:disabled,.exportMinor:disabled{opacity:.55}
+.exportMain:hover,.exportMinor:hover{box-shadow:inset 0 0 0 1px currentColor}
+.exportCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tint);padding:16px 4px;border-radius:15px;margin-bottom:9px;color:var(--soft)}
+.exportCounts div{text-transform:capitalize;text-align:center;font-size:12px}
+.exportCounts strong{display:block;font-size:21px;line-height:1.3;letter-spacing:-.035em}
+.exportOption{cursor:pointer;padding:12px 2px;border-bottom:1px solid var(--line)}
+.exportOption small{display:block;font-size:12px;font-weight:400}
+.exportOption input[type=checkbox]{appearance:none;position:relative;width:40px;height:24px;min-height:0;background:var(--dim);border:none;border-radius:15px;padding:0;margin:0;cursor:pointer;box-shadow:none}
+.exportOption input:checked{background:#4659d9}
+.exportOption input:before{content:"";position:absolute;top:3px;left:3px;height:18px;width:18px;border-radius:50%;background:white}
+.exportOption input:checked:before{left:19px}
+.exportDialog .exportNote{font-size:12px;line-height:1.55}
+.exportStatus{padding:26px 0 6px}
+.exportStatus progress{width:100%;margin-top:20px;accent-color:#5162df}
+@media(max-width:520px){.exportPanel{flex-wrap:wrap}.exportPanel button{width:100%}.exportDialog h2{font-size:19px}.exportCounts div{font-size:11px}.exportDialog header{gap:7px}}
+@media(max-width:370px){.exportCounts{grid-template-columns:1fr 1fr;gap:10px}}

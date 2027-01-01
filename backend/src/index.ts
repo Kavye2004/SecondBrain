@@ -1,3 +1,4 @@
+import {workspaceExportRoute} from "./routes/workspace-export.js";
 import {duplicateRoute} from "./routes/duplicates.js";
 import {metadataRoute} from "./routes/metadata.js";
 import {collectionsRoute} from "./routes/collections.js";
@@ -79,6 +80,7 @@ export function buildServer() {
   app.register(itemTitleRoute);
   app.register(deleteItemRoute);
   app.register(duplicateRoute);
+  app.register(workspaceExportRoute);
   app.register(pdfUploadRoute);
   app.register(imageUploadRoute);
   app.register(audioUploadRoute);

@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+The verified owner scopes every query. The server checks exact bucket, owner, UUID, allowed extension and expected byte count before returning private uploads. The UI never receives storage credentials or signed links. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 The action must identify two owned, current matches and include the comparison stamp. Recompute after locking project, collection and item state. A change to either record invalidates a pending decision. Keep both leaves the source rows intact. [Guide](../docs/part15-10.md)

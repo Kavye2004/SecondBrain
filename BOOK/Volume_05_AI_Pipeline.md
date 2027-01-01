@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Exports can include 768-dimensional vectors for saved items and passages, positions, lengths and content hashes. Missing embeddings stay absent. No re-embedding, OCR, transcription or inference runs during export. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Exact groups use a digest to narrow comparisons, followed by actual text equality. Similar wording uses existing mutual Brain Map links at cosine similarity of at least 0.95 from the latest 200 eligible indexed items. A score is not a probability. No new model is needed. [Guide](../docs/part15-10.md)

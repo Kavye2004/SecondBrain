@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+POST /export-data forwards to POST /workspace/export. All commands require a boolean trash flag. Index returns the workspace manifest. Chat uses id. Item uses id, bin and vectors. File uses id and bin, returning binary data plus X-Original-Ext. Missing records return 404. No owner or object path is accepted from clients. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 POST /duplicate-data → POST /items/duplicates. List accepts filter (all, exact, similar, kept) and a zero-based offset. Keep and reopen require ordered IDs a and b plus stamp. Move also needs id from that pair. Stale selections return HTTP 409. No permanent deletion endpoint here. [Guide](../docs/part15-10.md)

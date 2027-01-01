@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Verify export-test, inspect a ZIP from the Mac and check original files and vector counts. After the user confirms the final Part 15 wrap, proceed to Part 16, Behaviour Engine. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Verify duplicate-test and a pair of disposable notes, including reopening a Keep both decision and undoing a move. Part 15.11 covers export and portability. Part 16 remains the Behaviour Engine. [Guide](../docs/part15-10.md)

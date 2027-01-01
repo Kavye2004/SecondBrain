@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+PR #51 confirms Part 15.10 with develop 4bcfcbe and main 5d528b5 synchronized. Duplicate-test passed. Part 15.11 awaits Mac installation, migration 0028 and publication. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Part 15.9 is confirmed through PR #50 (develop 3200534, main 30c3d91). The Trash connection check passed. Part 15.10 awaits Mac installation, migration 0027 and publishing. [Guide](../docs/part15-10.md)

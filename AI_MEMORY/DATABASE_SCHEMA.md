@@ -1,3 +1,7 @@
+## Part 15.11 · Data export and portability
+
+Migration 0028 adds the stable, service-only workspace_export_v1(uuid,jsonb) RPC. No tables or existing rows change. Vectors are numeric arrays. Trash payloads omit internal receipts and private object references from the exported records. [Guide](../docs/part15-11.md)
+
 ## Part 15.10 · Duplicate review
 
 Migration 0027 adds duplicate_keep with RLS, the service-only duplicate_review_v1(uuid,jsonb) RPC and a cleanup trigger on item deletion. It stores per-owner IDs and content digests. Trash moves use 0026 within the same transaction. [Guide](../docs/part15-10.md)
