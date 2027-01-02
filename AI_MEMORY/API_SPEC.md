@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+No quiz endpoint. The reader uses the existing authenticated content request. Once content is open, question selection, marking and retry run in browser memory. Opening evidence uses the existing substring and timestamp checks. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 No API change. The Share submit handler and button share the same eligibility rule. Empty, title-only and invalid drafts do not post. Filter and Quick open operate across all loaded catalog items. [Guide](../docs/part17-3.md)

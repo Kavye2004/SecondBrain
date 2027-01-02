@@ -1,3 +1,4 @@
+import {quizSample} from "./quiz.mjs";
 import {ShareDemo} from "./share";
 import {ClipDemo} from "./clip";
 import {demoPreference,demoAnswer} from "./style.mjs";
@@ -72,6 +73,7 @@ let items=notes.map(([type,title,tags,text,summary],i)=>({id:uid(i+1),type,title
 const pairs=samplePairs();
 items.push({...items[1],id:uid(20),title:"Active recall · saved copy",original:"Active recall · saved copy",date:"2026-12-02",tags:["exam"],summary:"Start with a question. Try answering it from memory."},
  {...items[2],id:uid(21),title:"Study intervals",original:"Study intervals",date:"2026-12-01",tags:["revision"],text:"Review the next day, after three days, and again a week later. Adjust the schedule as you learn."});
+items.push({...items[0],id:uid(22),title:quizSample.title,original:quizSample.title,text:quizSample.text,summary:null,tags:["geography","revision"]});
 let sessions=['Memory and recall','Exam revision plan','Research methods','Research methods','How does sleep help?','Study techniques','Attention and focus','Graphs and trees','Spacing out practice','Psychology glossary','A week of revision','Review my lecture','Sorting examples','Where do I start?','Compare the readings','Learning habits'].map((title,i)=>({id:uid(i+101),title,original:title,pinned:i===0,created_at:'2026-12-'+String(27-i).padStart(2,'0')+'T09:15:00Z'}));
 // A long sample conversation makes page scrolling testable offline.
 sessions[0].turns=["What helps a memory stick?","How can I test myself?","How often should I review?","What can I do before bed?","What should I write down?","Give me another example.","How do I make a revision plan?"].map((question,i)=>turn(items[i],question));
@@ -249,10 +251,18 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">17.3 <button onClick={()=>location.hash='/share'}>Share</button> <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">18.1 <button onClick={()=>location.hash='/share'}>Share</button> <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash)location.hash="/share";
+if(!location.hash||location.hash==="#/quiz"){
+ location.hash='/library/'+uid(22);
+ const openQuiz=new MutationObserver(()=>{
+  const button=document.querySelector('.quizTrigger');
+  if(button){openQuiz.disconnect();button.click()}
+ });
+ openQuiz.observe(document.getElementById('root'),{childList:true,subtree:true});
+ setTimeout(()=>openQuiz.disconnect(),10000);
+}
 if(location.hash==="#/lesson"){
  location.hash='/library/'+uid(19);
  const ready=new MutationObserver(()=>{

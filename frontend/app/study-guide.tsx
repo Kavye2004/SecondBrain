@@ -1,4 +1,6 @@
 "use client";
+import {Quiz} from "./quiz";
+import type {Run} from "@second-brain/shared/src/quiz.mjs";
 import {References} from "./references-panel";
 import type {Cue} from "@second-brain/shared/src/references.mjs";
 import {Panel} from "./panel";
@@ -33,12 +35,13 @@ function TeachingNote({id,row,guide}:{id:string;row:Passage;guide:Snapshot}){
   </section>;
 }
 
-export default function StudyGuide({id,title,text,cues,openSource,close}:{
-  id:string;title:string;text:string;cues:Cue[];openSource:(row:Passage)=>boolean;close:()=>void;
+export default function StudyGuide({id,title,text,cues,openSource,close,initial,quiz,saveQuiz}:{
+  initial:"quiz"|"chapters";quiz?:Run;saveQuiz:(run:Run|undefined)=>void;
+  id:string;title:string;text:string;cues:(Cue&{end:number})[];openSource:(row:Passage)=>boolean;close:()=>void;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const body=useRef<HTMLDivElement>(null);
-  const [view,setView]=useState("chapters");
+  const [view,setView]=useState<string>(initial);
   const chapters=view==="chapters";
   const [search,setSearch]=useState("");
   const [selection,select]=useState<Selection>({page:0,query:""});
@@ -59,7 +62,7 @@ export default function StudyGuide({id,title,text,cues,openSource,close}:{
     if(openSource(row))dialog.current?.close();
     else setChanged(true);
   }
-  return <Panel className="studyGuide" data-chapters={view!=="passages"} ref={dialog} aria-label="Study guide"
+  return <Panel className="studyGuide" data-quiz={view==="quiz"} data-chapters={view!=="passages"&&view!=="quiz"} ref={dialog} aria-label="Study guide"
     onClose={e=>{if(!e.currentTarget.open)close()}}>
     <header>
       <div><small>Study guide · One source</small><h2 dir="auto">{title}</h2></div>
@@ -69,9 +72,10 @@ export default function StudyGuide({id,title,text,cues,openSource,close}:{
       <button aria-pressed={chapters} onClick={()=>{setView("chapters");setExplain(undefined)}}><Icon name="filter"/>Chapter notes</button>
       <button aria-pressed={view==="passages"} onClick={()=>setView("passages")}><Icon name="search"/>Passages</button>
       <button aria-pressed={view==="references"} onClick={()=>{setView("references");setExplain(undefined)}}>References</button>
+      <button aria-pressed={view==="quiz"} onClick={()=>{setView("quiz");setExplain(undefined)}}><Icon name="school"/>Quiz</button>
     </div>
     {changed&&<p role="alert">The saved text has changed. Refresh the library before opening this passage.</p>}
-    {view==="references"?<References text={text} cues={cues} jump={jump}/>:chapters?<ChapterNotes id={id} title={title} jump={jump}/>:<>
+    {view==="quiz"?<Quiz source={{source_type:cues.length?"video":"text",extracted_text:text,video_cues:cues}} run={quiz} update={saveQuiz} jump={jump}/>:view==="references"?<References text={text} cues={cues} jump={jump}/>:chapters?<ChapterNotes id={id} title={title} jump={jump}/>:<>
     <form onSubmit={e=>{e.preventDefault();move(0,search.trim())}}>
       <input type="search" value={search} maxLength={140} aria-label="Find a passage" placeholder="Find in this source"
         onChange={e=>setSearch(e.target.value)}/>

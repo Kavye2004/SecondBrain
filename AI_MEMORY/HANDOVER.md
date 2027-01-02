@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+17.3 was merged in PR #57. Install 18.1 on develop, run quiz-test, verify the source jump and retry on-device, then use the 18.1 wrap command. Future work is in the Part 18 roadmap. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 Run the 17.3 installer on develop. Test both themes on the reporting phone. Verify file actions, mobile reading and Quick open beyond the first page. Confirm the actual develop and main Git state before starting the next release. [Guide](../docs/part17-3.md)

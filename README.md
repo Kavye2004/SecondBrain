@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+Open a ready source and choose Take quiz. Complete the missing words, compare each answer with its original sentence and retry only the items you missed. The quiz uses the text already open in the reader. [Guide](docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 Share to Library keeps Save disabled until you add valid content. Library folders, gallery views and Quick open now show results in pages. Use Ctrl/⌘ K to search the full catalog. [Guide](docs/part17-3.md)

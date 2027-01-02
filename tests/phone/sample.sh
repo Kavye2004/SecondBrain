@@ -23,7 +23,7 @@ ln -s "$root/node_modules" "$tmp/node_modules"
 if [ -d frontend/node_modules ]; then ln -s "$root/frontend/node_modules" "$tmp/frontend/node_modules"; fi
 cd "$tmp"
 printf '%s\n' PORT=4182 SUPABASE_URL=http://127.0.0.1:4182 SUPABASE_ANON_KEY=fixture > .env
-env -i PATH="$PATH" HOME="$tmp" node "$root/tests/phone/fixture.mjs" &
+env -i PATH="$PATH" HOME="$tmp" SB_QUIZ_SAMPLE=1 node "$root/tests/phone/fixture.mjs" &
 api=$!
 sleep 1
 kill -0 "$api" || { echo 'Port 4182 unavailable. Stop the other test first.'; exit 1; }
@@ -36,6 +36,7 @@ echo "Open http://$host:3182/library"
 echo "Test email   reader@example.invalid"
 echo "Test password   sample-only-42"
 echo "Sample data only. Never enter a real password or private information."
+echo "Open The water cycle and choose Take quiz."
 echo "Try New item → Share to Library. Sample entries reset when you stop. File bytes are discarded."
 echo "Press Control+C to stop. Automatic stop in 15 minutes."
 for ((i=0; i<900; i++)); do

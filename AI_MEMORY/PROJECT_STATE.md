@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+The user’s wrap log confirms PR #57 merged with develop 53ab3bb and main e45dd5d synchronized on 17.3. Part 18.1 adds one-source recall quizzes. Publication of this release is unconfirmed. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 The 17.2 mobile share screen was tested on the user's phone. Git publication of 17.2 is unconfirmed. The 17.3 installer accepts the 17.2 working files and the confirmed 17.1.1 base, including an uncommitted 17.2 install. Keep the existing database. [Guide](../docs/part17-3.md)

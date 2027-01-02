@@ -1,5 +1,6 @@
 "use client";
 
+import type {Run} from "@second-brain/shared/src/quiz.mjs";
 import type {Passage} from "@second-brain/shared/src/study.mjs";
 import { lazy,Suspense,useMemo,useRef,useEffect,useSyncExternalStore, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -155,7 +156,10 @@ function countWords(text:string) {
 
 function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
   const [copied,setCopied] = useState("");
-  const [studying,study]=useState(false);
+  const [studying,study]=useState<"chapters"|"quiz"|null>(null);
+  const [quiz,saveQuiz]=useState<Run>();
+  const quizLabel=!quiz?"Take quiz":quiz.index===quiz.questions.length?"Quiz results":"Resume quiz";
+
   const [target,setTarget]=useState<Passage>();
   const highlight=useRef<HTMLElement>(null);
   const seek=useRef<((index:number)=>void)|null>(null);
@@ -199,9 +203,12 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
     </div>
     <div role="status" className="notice">{copied}</div>
     {item.status==="ready"&&(item.text.trim()||item.cues.length>0)&&
-      <button className="studyTrigger" onClick={()=>{setTarget(undefined);study(true)}}><Icon name="text"/>Study this source <Icon name="arrow"/></button>}
+      <div className="studyActions">
+       <button className="studyTrigger" onClick={()=>{setTarget(undefined);study("chapters")}}><Icon name="text"/>Study this source <Icon name="arrow"/></button>
+       <button className="studyTrigger quizTrigger" onClick={()=>study("quiz")}><Icon name="school"/>{quizLabel}</button>
+      </div>}
     {studying&&<Suspense fallback={<p role="status">Opening study guide…</p>}>
-      <StudyGuide text={item.text} cues={item.type==="video"?item.cues:[]} id={item.id} title={item.title} openSource={openSource} close={()=>study(false)}/>
+      <StudyGuide initial={studying} quiz={quiz} saveQuiz={saveQuiz} text={item.text} cues={item.type==="video"?item.cues:[]} id={item.id} title={item.title} openSource={openSource} close={()=>study(null)}/>
     </Suspense>}
     {item.tags.length > 0 && <div className="topics">{item.tags.map(tag =>
       <button key={tag} onClick={() => filter(tag)}>#{tag}</button>)}</div>}

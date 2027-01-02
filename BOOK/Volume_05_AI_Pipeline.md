@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+The current quiz hides original words in a saved sentence. It favours explicit definitions and draws alternatives from the same item. Typed comparison normalizes Unicode, case and whitespace. The score measures wording recall. It cannot grade a paraphrase or validate the truth of an uploaded statement. [Guide](../docs/part18-1.md)
+
 ## Part 17.2 · Mobile sharing
 
 A share is a draft until Save. The normal Library processing pipeline handles the saved item. A saved file can still be waiting for extraction or indexing. No model is needed to review a share. [Guide](../docs/part17-2.md)

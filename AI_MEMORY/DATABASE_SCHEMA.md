@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+No schema change after 0029. Quiz scores, answers and generated options are transient. No cloud history, new tables, policies, buckets or background jobs. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 No migration after 0029. No extra text index, library snapshot or share queue. Paging is local to the interface. [Guide](../docs/part17-3.md)
