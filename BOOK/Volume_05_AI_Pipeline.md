@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Suggest a card uses the existing missing-word quiz logic on one chosen passage. Users can rewrite both sides. The attached quotation remains separate. No model grades a response, and a saved answer never becomes source evidence for chat. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 The current quiz hides original words in a saved sentence. It favours explicit definitions and draws alternatives from the same item. Typed comparison normalizes Unicode, case and whitespace. The score measures wording recall. It cannot grade a paraphrase or validate the truth of an uploaded statement. [Guide](../docs/part18-1.md)

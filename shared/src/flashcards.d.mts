@@ -1,0 +1,10 @@
+import type {Passage} from "./study.mjs";
+export type Anchor=Pick<Passage,"index"|"text"|"start"|"cue"|"seconds">;
+export type Card={front:string;back:string;anchor:Anchor;id:string;stale?:boolean};
+export type Deck={revision:number;cards:Card[]};
+export type Command={op:"get"}|{op:"delete";revision:number;id:string}|({op:"save";revision:number;id?:string}&Omit<Card,"id"|"stale">);
+export function validCommand(x:unknown):x is Command;
+export function matches(anchor:Anchor,row?:Passage):boolean;
+export function anchorOf(row:Passage):Anchor;
+export function changeDeck(deck:Deck,cmd:Command,rows:Passage[],makeId?:()=>string):Deck;
+export function visibleDeck(deck:Deck,rows:Passage[]):Deck;

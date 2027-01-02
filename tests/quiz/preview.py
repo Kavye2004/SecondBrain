@@ -17,7 +17,7 @@ with sync_playwright() as pw:
    errors=[]
    p.on('pageerror',lambda e:errors.append(str(e)))
    p.on('request',lambda r:errors.append(r.url[:70]) if r.url.startswith("http") else None)
-   p.goto(url)
+   p.goto(url+'#/quiz')
    btn('Start quiz').wait_for()
    fits();snap("setup")
    btn('3').click()

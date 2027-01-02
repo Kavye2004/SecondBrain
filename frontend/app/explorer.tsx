@@ -1,5 +1,6 @@
 "use client";
 
+import type {Round} from "./flash-deck";
 import type {Run} from "@second-brain/shared/src/quiz.mjs";
 import type {Passage} from "@second-brain/shared/src/study.mjs";
 import { lazy,Suspense,useMemo,useRef,useEffect,useSyncExternalStore, useState, type ReactNode } from "react";
@@ -156,7 +157,8 @@ function countWords(text:string) {
 
 function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
   const [copied,setCopied] = useState("");
-  const [studying,study]=useState<"chapters"|"quiz"|null>(null);
+  const [studying,study]=useState<"chapters"|"quiz"|"cards"|null>(null);
+  const [round,review]=useState<Round>();
   const [quiz,saveQuiz]=useState<Run>();
   const quizLabel=!quiz?"Take quiz":quiz.index===quiz.questions.length?"Quiz results":"Resume quiz";
 
@@ -206,9 +208,10 @@ function DocumentBody({item,filter}:{item: Item; filter:(tag:string)=>void}) {
       <div className="studyActions">
        <button className="studyTrigger" onClick={()=>{setTarget(undefined);study("chapters")}}><Icon name="text"/>Study this source <Icon name="arrow"/></button>
        <button className="studyTrigger quizTrigger" onClick={()=>study("quiz")}><Icon name="school"/>{quizLabel}</button>
+       <button className="studyTrigger flashTrigger" onClick={()=>study("cards")}><Icon name="collections"/>Flashcards</button>
       </div>}
     {studying&&<Suspense fallback={<p role="status">Opening study guide…</p>}>
-      <StudyGuide initial={studying} quiz={quiz} saveQuiz={saveQuiz} text={item.text} cues={item.type==="video"?item.cues:[]} id={item.id} title={item.title} openSource={openSource} close={()=>study(null)}/>
+      <StudyGuide round={round} review={review} initial={studying} quiz={quiz} saveQuiz={saveQuiz} text={item.text} cues={item.type==="video"?item.cues:[]} id={item.id} title={item.title} openSource={openSource} close={()=>study(null)}/>
     </Suspense>}
     {item.tags.length > 0 && <div className="topics">{item.tags.map(tag =>
       <button key={tag} onClick={() => filter(tag)}>#{tag}</button>)}</div>}

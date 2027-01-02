@@ -1,3 +1,4 @@
+import {flashcardsRoute} from "./routes/flashcards.js";
 import {replyStyleRoute} from "./routes/reply-style.js";
 import {workspaceExportRoute} from "./routes/workspace-export.js";
 import {duplicateRoute} from "./routes/duplicates.js";
@@ -70,6 +71,7 @@ export function buildServer() {
   app.register(accountsRoute);
   app.register(itemsRoute);
   app.register(studyRoute);
+  app.register(flashcardsRoute);
   app.register(referenceRoute);
   app.register(projectsRoute);
   app.register(collectionsRoute);

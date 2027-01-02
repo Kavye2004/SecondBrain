@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Check migration 0030, verify a note and timestamped video, edit a card from two tabs and test Trash with disposable data. Part 18.3 will address revision planning and how to store outcomes. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 Test a real note and a timestamped video on the Mac and phone. Verify a mixed score, evidence links, resume and retry. Keep the existing migration and upload settings. The proposed next step is evidence-linked flashcards. [Guide](../docs/part18-1.md)

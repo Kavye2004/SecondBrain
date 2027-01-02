@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+FlashDeck uses shared studyPassages and quizBank. The server verifies the original text, UTF-16 offset and cue before saving. The database compares the item version and deck revision under a row lock. Review state stays with the open reader. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 The shared quiz module consumes studyPassages, preserving UTF-16 offsets or existing video cue times. Sampling bounds the candidate bank. DocumentBody owns the current round. Closing the dialog preserves submitted answers until the reader unmounts. [Guide](../docs/part18-1.md)

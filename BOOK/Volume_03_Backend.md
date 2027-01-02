@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+The backend takes ownership from authentication. It reads the ready source, verifies each new or edited anchor and writes only against the same item version and deck revision. A second editor must reload after a conflicting save. Decks are private and follow files through Trash. [Guide](../docs/part18-2.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 The phone renders a bounded set of file buttons. The server still provides the full lightweight catalog, and a selected item loads its own body on demand. Large-catalog network cost remains a separate measurement. [Guide](../docs/part17-3.md)

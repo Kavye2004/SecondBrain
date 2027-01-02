@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Added a reader and passage shortcut, editable cards, source-derived suggestions, answer reveal and retry, plus private deck persistence, a Trash lifecycle and stale-source handling. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 Added Take quiz in the reader, Quiz in the Study guide, multiple choice, typed recall, immediate source feedback, review, retry missed, a local preview and a disposable phone lesson. [Guide](../docs/part18-1.md)

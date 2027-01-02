@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Start on the confirmed Part 18.1 develop baseline. Install the 18.2 patch, run the Supabase preflight, apply only 0030 if missing and confirm DONE. Check real devices before publishing. Keep the develop branch after merge. See the Part 18 roadmap. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 17.3 was merged in PR #57. Install 18.1 on develop, run quiz-test, verify the source jump and retry on-device, then use the 18.1 wrap command. Future work is in the Part 18 roadmap. [Guide](../docs/part18-1.md)

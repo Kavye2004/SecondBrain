@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Volumes 2, 3 and 5 explain the flashcard editor, private decks and how suggestions and source checks work. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 Volumes 2 and 5 cover the quiz screen, exact-answer checks and evidence links. See the Part 18 roadmap for later study tools. [Guide](../docs/part18-1.md)

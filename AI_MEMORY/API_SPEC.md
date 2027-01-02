@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+POST /flashcards takes {item,cmd} with X-Workspace and the web session. The proxy sends cmd to POST /items/:id/flashcards with bearer authentication. Commands are get, save with revision, optional id, front, back and anchor, and delete with id and revision. Returns revision and cards. Conflicts return 409, invalid or duplicate evidence and deck limits return 422, unavailable sources return 404. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 No quiz endpoint. The reader uses the existing authenticated content request. Once content is open, question selection, marking and retry run in browser memory. Opening evidence uses the existing substring and timestamp checks. [Guide](../docs/part18-1.md)

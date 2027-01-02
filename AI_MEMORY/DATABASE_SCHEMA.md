@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+0030 adds flashcard_deck keyed by owner and source, a server-only flashcards_v1 RPC and cleanup triggers on item and library_trash. Active, ready sources gate access. A card survives a Trash move and restore. Permanent deletion removes the deck. No backfill. Workspace export v1 does not include decks. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 No schema change after 0029. Quiz scores, answers and generated options are transient. No cloud history, new tables, policies, buckets or background jobs. [Guide](../docs/part18-1.md)
