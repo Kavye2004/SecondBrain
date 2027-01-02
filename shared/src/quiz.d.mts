@@ -1,0 +1,11 @@
+import type {Source,Passage} from "./study.mjs";
+export type Prompt={answer:string;left:string;right:string;evidence:Passage};
+export type Candidate=Prompt & {alternatives:string[];priority:boolean};
+export type Question=Prompt & {options:string[]};
+export type Run={questions:Question[];responses:{value:string|null;correct:boolean}[];index:number};
+export function quizBank(source:Source):Candidate[];
+export function normalizeAnswer(value:string):string;
+export function beginQuiz(bank:Candidate[],count?:number,mode?:"choice"|"type",random?:()=>number):Run;
+export function gradeQuiz(run:Run,value:string|null):Run;
+export function advanceQuiz(run:Run):Run;
+export function missedQuiz(run:Run,random?:()=>number):Run;

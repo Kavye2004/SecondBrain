@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+Choose Take quiz in a ready reader or use Study this source → Quiz. Select a length and an answer style. Check the highlighted answer, open the supporting passage, then use Resume quiz. From the score screen, retry the missed and skipped questions. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 A title alone keeps Save grey. Use arrow keys on a file to move between rows, Left for its folder and Right for its actions. In Quick open use Page Up and Page Down to cross pages, then Enter to open the active result. Escape dismisses the current panel. [Guide](../docs/part17-3.md)

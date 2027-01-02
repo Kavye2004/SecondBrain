@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+Volumes 2 and 5 cover the quiz screen, exact-answer checks and evidence links. See the Part 18 roadmap for later study tools. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 Volumes 2 and 3 cover accessible navigation, the empty Share correction and what changed for large libraries. [Guide](../docs/part17-3.md)

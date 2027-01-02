@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+Test a real note and a timestamped video on the Mac and phone. Verify a mixed score, evidence links, resume and retry. Keep the existing migration and upload settings. The proposed next step is evidence-linked flashcards. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 Retest an empty tap in both themes on the original phone, then try a valid note and clear it. Check a large catalog and share the wrap output before marking 17.3 published. [Guide](../docs/part17-3.md)

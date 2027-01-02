@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+Added Take quiz in the reader, Quiz in the Study guide, multiple choice, typed recall, immediate source feedback, review, retry missed, a local preview and a disposable phone lesson. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 Fixed a sticky hover background on disabled Share buttons. Added a content hint, wider touch controls, keyboard file navigation, focus restoration, mobile reader bounds and paging for larger libraries. [Guide](../docs/part17-3.md)

@@ -1,3 +1,7 @@
+## Part 18.1 · Source-linked quizzes
+
+The shared quiz module consumes studyPassages, preserving UTF-16 offsets or existing video cue times. Sampling bounds the candidate bank. DocumentBody owns the current round. Closing the dialog preserves submitted answers until the reader unmounts. [Guide](../docs/part18-1.md)
+
 ## Part 17.3 · Mobile controls and large libraries
 
 Keep the lightweight catalog and lazy source fetches. Page the filtered, sorted data during rendering. Quick open uses absolute result indices. Large closed mobile drawers skip the tree. The connections view retains eight best matches with stable ties. [Guide](../docs/part17-3.md)
