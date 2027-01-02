@@ -1,4 +1,5 @@
 "use client";
+import {FlashDeck,type Round} from "./flash-deck";
 import {Quiz} from "./quiz";
 import type {Run} from "@second-brain/shared/src/quiz.mjs";
 import {References} from "./references-panel";
@@ -35,13 +36,14 @@ function TeachingNote({id,row,guide}:{id:string;row:Passage;guide:Snapshot}){
   </section>;
 }
 
-export default function StudyGuide({id,title,text,cues,openSource,close,initial,quiz,saveQuiz}:{
-  initial:"quiz"|"chapters";quiz?:Run;saveQuiz:(run:Run|undefined)=>void;
+export default function StudyGuide({id,title,text,cues,openSource,close,initial,round,review,quiz,saveQuiz}:{
+  initial:"quiz"|"chapters"|"cards";round?:Round;review:(v?:Round)=>void;quiz?:Run;saveQuiz:(run:Run|undefined)=>void;
   id:string;title:string;text:string;cues:(Cue&{end:number})[];openSource:(row:Passage)=>boolean;close:()=>void;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const body=useRef<HTMLDivElement>(null);
   const [view,setView]=useState<string>(initial);
+  const [start,fromPassage]=useState<Passage>();
   const chapters=view==="chapters";
   const [search,setSearch]=useState("");
   const [selection,select]=useState<Selection>({page:0,query:""});
@@ -62,7 +64,7 @@ export default function StudyGuide({id,title,text,cues,openSource,close,initial,
     if(openSource(row))dialog.current?.close();
     else setChanged(true);
   }
-  return <Panel className="studyGuide" data-quiz={view==="quiz"} data-chapters={view!=="passages"&&view!=="quiz"} ref={dialog} aria-label="Study guide"
+  return <Panel className="studyGuide" data-quiz={view==="quiz"||view==="cards"} data-chapters={view==="chapters"||view==="references"} ref={dialog} aria-label="Study guide"
     onClose={e=>{if(!e.currentTarget.open)close()}}>
     <header>
       <div><small>Study guide · One source</small><h2 dir="auto">{title}</h2></div>
@@ -73,9 +75,10 @@ export default function StudyGuide({id,title,text,cues,openSource,close,initial,
       <button aria-pressed={view==="passages"} onClick={()=>setView("passages")}><Icon name="search"/>Passages</button>
       <button aria-pressed={view==="references"} onClick={()=>{setView("references");setExplain(undefined)}}>References</button>
       <button aria-pressed={view==="quiz"} onClick={()=>{setView("quiz");setExplain(undefined)}}><Icon name="school"/>Quiz</button>
+      <button aria-pressed={view==="cards"} onClick={()=>{if(view!=="cards")fromPassage(undefined);setView("cards");setExplain(undefined)}}>Flashcards</button>
     </div>
     {changed&&<p role="alert">The saved text has changed. Refresh the library before opening this passage.</p>}
-    {view==="quiz"?<Quiz source={{source_type:cues.length?"video":"text",extracted_text:text,video_cues:cues}} run={quiz} update={saveQuiz} jump={jump}/>:view==="references"?<References text={text} cues={cues} jump={jump}/>:chapters?<ChapterNotes id={id} title={title} jump={jump}/>:<>
+    {view==="cards"?<FlashDeck key={id} item={id} start={start} source={{source_type:cues.length?"video":"text",extracted_text:text,video_cues:cues}} round={round} review={review} jump={jump}/>:view==="quiz"?<Quiz source={{source_type:cues.length?"video":"text",extracted_text:text,video_cues:cues}} run={quiz} update={saveQuiz} jump={jump}/>:view==="references"?<References text={text} cues={cues} jump={jump}/>:chapters?<ChapterNotes id={id} title={title} jump={jump}/>:<>
     <form onSubmit={e=>{e.preventDefault();move(0,search.trim())}}>
       <input type="search" value={search} maxLength={140} aria-label="Find a passage" placeholder="Find in this source"
         onChange={e=>setSearch(e.target.value)}/>
@@ -102,6 +105,7 @@ export default function StudyGuide({id,title,text,cues,openSource,close,initial,
           <p dir="auto">{row.text}</p>
           <div>
             <button className="sourceJump" onClick={()=>jump(row)}>{row.cue!==undefined?"Go to":"Open"} {anchor(row)} <Icon name="arrow"/></button>
+            <button onClick={()=>{review();fromPassage(row);setView("cards")}}>＋ Card</button>
             {guide.ai&&<button aria-expanded={explain===row.index} onClick={()=>setExplain(explain===row.index?undefined:row.index)}>
               <Icon name="sparkle"/>{explain===row.index?"Hide":"Explain"}</button>}
           </div>

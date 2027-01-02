@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Create editable flashcards from passages and timestamped transcripts. To enable private decks, check Supabase for migration 0030. The offline sample works without a database. [Guide](docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 Open a ready source and choose Take quiz. Complete the missing words, compare each answer with its original sentence and retry only the items you missed. The quiz uses the text already open in the reader. [Guide](docs/part18-1.md)

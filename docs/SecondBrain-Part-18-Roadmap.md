@@ -4,9 +4,9 @@
 
 [Install and verify](part18-1.md). Practise exact wording from a single ready source. Review the original text, return to the same round and retry missed questions.
 
-## 18.2 · Flashcards (proposed)
+## 18.2 · Editable flashcards
 
-Create editable question and answer cards from a selected passage or timestamp. Keep the original evidence available. Decide how to persist private decks, handle edits and retire cards when a source changes.
+[Install and verify](part18-2.md). Save private question and answer cards linked to a passage or video cue. Open the evidence, edit a card, retry missed cards and relink changed passages. Requires migration 0030.
 
 ## 18.3 · Revision plans (proposed)
 

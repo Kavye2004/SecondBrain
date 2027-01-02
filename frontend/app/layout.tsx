@@ -23,6 +23,7 @@ import "./clip.css";
 import "./share.css";
 import "./access.css";
 import "./quiz.css";
+import "./flashcards.css";
 
 export const metadata: Metadata = {
   title: "SecondBrain",

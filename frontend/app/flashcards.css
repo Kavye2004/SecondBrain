@@ -1,0 +1,56 @@
+.pageBody .studyActions .flashTrigger{background:var(--sheet);color:var(--ink)}
+.pageBody .studyActions .flashTrigger svg{color:var(--accent);width:19px;height:19px}
+.studyGuide .studySwitch{justify-content:space-between;gap:2px}
+.studyGuide .studySwitch button:not(.icon){padding-inline:8px;min-height:44px}
+.studyGuide .studyRow>div{flex-wrap:wrap;justify-content:flex-start}
+.studyGuide .flashBody{line-height:1.5;flex:0 1 auto}
+.flashBody .deckBanner{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:23px;background:radial-gradient(ellipse at 90% 105%,#a083f6,transparent 55%),linear-gradient(118deg,#23318d,#483bc2 68%,#6449d2);color:white}
+.deckArt{position:absolute;right:0;top:50%;width:39%;transform:translateY(-50%);z-index:-1}
+.flashBody .deckBanner h3{font-size:clamp(21px,4vw,28px);color:white;max-width:66%;letter-spacing:-.035em}
+.studyGuide .flashBody .deckBanner p{color:#e6ebff;max-width:57%;font-size:14px;line-height:1.42;margin:5px 0 16px}
+.studyGuide .deckBanner button:not(.icon){background:#fff;color:#34359c;padding-inline:18px;border-radius:12px;box-shadow:0 3px 10px #17215530}
+.studyGuide .deckBanner button:enabled:hover{background:#e5ebff}
+.flashBody .flashLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.deckBanner+.flashLine{margin:20px 0 10px}
+.studyGuide .flashLine button.quizGo:not(.icon){width:auto;min-width:48%}
+.studyGuide .flashBody .flashItem:not(.icon){display:flex;width:100%;border-radius:12px;padding:14px 10px;text-align:left;gap:14px;justify-content:flex-start;background:transparent;color:var(--ink);line-height:1.42;font-size:15px;font-weight:550}
+.studyGuide .flashBody .flashItem:hover{background:var(--pane)}
+.flashItem b{padding:7px 9px;border-radius:10px;background:var(--tint);font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.flashItem:nth-of-type(3n+2) b{background:#e2f6f2;color:#08635b}
+.flashItem:nth-of-type(3n) b{background:#f5eaff;color:#7840a6}
+[data-theme=dark] .flashItem:nth-of-type(3n+2) b{background:#143735;color:#90edde}
+[data-theme=dark] .flashItem:nth-of-type(3n) b{background:#342450;color:#d1acfc}
+.flashItem span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.flashItem span:last-child{font-size:13px;color:var(--soft)}
+.flashItem+.flashItem{border-top:1px solid var(--line)}
+.studyGuide .flashBody form.flashEditor{display:block;border:0;padding:0}
+.studyGuide .flashEditor label{display:block;font-size:14px;font-weight:600;margin-top:12px}
+.studyGuide .flashEditor :is(textarea,select,input){display:block;padding:10px 12px;background:var(--pane);border:1px solid var(--edge);border-radius:10px;color:var(--ink);width:100%;max-width:100%;min-height:44px;font-family:inherit;font-size:16px;font-weight:400;line-height:1.5;margin-top:5px;resize:vertical}
+.flashEditor .flashLine:last-of-type{margin-top:16px}
+.flashEditor blockquote{border-left:3px solid var(--accent);color:var(--text);font-size:14px;line-height:1.55;margin:14px 0;padding:4px 14px;max-height:144px;overflow:auto;white-space:pre-wrap}
+.studyGuide .flashBody button.removeCard:not(.icon){color:var(--danger);background:var(--pane)}
+.flashBody .flashFace{padding:clamp(20px,4vw,32px) 20px;background:linear-gradient(150deg,var(--tint),var(--sheet));border:1px solid var(--edge);border-radius:20px;text-align:center;min-height:180px;margin:8px 0 22px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 0 -2px var(--pane),0 7px 0 -2px var(--edge)}
+.studyGuide .flashFace small{color:var(--soft);text-transform:uppercase;letter-spacing:.09em;font-weight:650;font-size:11px;margin:0 0 12px}
+.studyGuide .flashFace h3{font-size:clamp(20px,3vw,25px);white-space:pre-wrap}
+.studyGuide .flashFace h3+small{border-top:1px solid var(--edge);margin-top:22px;padding-top:20px}
+.studyGuide .flashFace p{font-size:18px;color:var(--ink);white-space:pre-wrap;margin:0}
+.studyGuide .flashBody [role=alert]{padding:10px 0}
+.flashBody [role=status]{color:var(--soft);font-size:14px}
+@media(max-width:610px){
+ .studyGuide .studySwitch{display:grid;grid-template-columns:1.16fr .98fr 1.2fr .61fr 1.14fr;gap:0;padding:1px 5px 7px}
+ .studyGuide .studySwitch button:not(.icon){padding-inline:1px;line-height:1.1;font-size:clamp(11px,3.12vw,14px);white-space:normal}
+ .studyGuide .studySwitch svg{display:none}
+ .studyGuide .flashBody .deckBanner{padding:16px}
+ .studyGuide .flashBody .deckBanner p{font-size:13px;max-width:63%}
+ .deckArt{width:43%;right:-2%}
+ .studyGuide .flashBody .flashItem:not(.icon){padding:12px 2px;gap:9px;font-size:14px}
+}
+@media(max-width:365px){
+ .studyGuide .studySwitch{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .studyGuide .studySwitch button:nth-child(-n+3){grid-column:span 2}
+ .studyGuide .studySwitch button:nth-child(n+4){grid-column:span 3}
+ .studyGuide .studySwitch button:not(.icon){font-size:13px}
+}
+/* WebKit includes the native option text in the scroll area of the enclosing form. */
+.studyGuide .flashEditor .flashPicker{overflow:hidden;padding-bottom:4px}
+.studyGuide .flashEditor .flashPicker select:focus-visible{outline-offset:-2px}

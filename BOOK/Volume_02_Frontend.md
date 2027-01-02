@@ -1,3 +1,7 @@
+## Part 18.2 · Editable flashcards
+
+Open Flashcards in a ready source, or use Passages → + Card to choose the evidence first. Enter a question and answer, then save. During review, recall the answer before revealing it. Mark Again for a second pass. Opening the quote returns you to the paragraph or transcript position. [Guide](../docs/part18-2.md)
+
 ## Part 18.1 · Source-linked quizzes
 
 Choose Take quiz in a ready reader or use Study this source → Quiz. Select a length and an answer style. Check the highlighted answer, open the supporting passage, then use Resume quiz. From the score screen, retry the missed and skipped questions. [Guide](../docs/part18-1.md)

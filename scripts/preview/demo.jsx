@@ -1,3 +1,5 @@
+import {sampleCards} from "./flashcards.mjs";
+const cards=sampleCards();
 import {quizSample} from "./quiz.mjs";
 import {ShareDemo} from "./share";
 import {ClipDemo} from "./clip";
@@ -91,6 +93,12 @@ for(const [n,type,title] of [[955,"pdf","Cognitive science · lecture slides"],[
  bin({op:"move",id:example.id},[example],[]);
 }
 window.fetch=async(path,options)=>{
+ if(path==="/flashcards"){
+   const {item,cmd}=JSON.parse(options.body),r=items.find(x=>x.id===item);
+   if(!r)return Response.json({error:"MISSING"},{status:404});
+   const {value,status}=cards(item,{source_type:r.type,extracted_text:r.text,video_cues:r.cues},cmd);
+   return Response.json(value,{status});
+ }
  if(path==="/style-data"){
    const data=prefs(JSON.parse(options.body));
    return Response.json(data,{status:data.error?409:200});
@@ -251,13 +259,14 @@ function App(){
    <Shelf profile={profile} scope="sample" chat={chat} capture={capture} search={search} rename={rename} items={items}
     outlet={<WorkspaceView view={route(path).view}/>}/>
   </Suspense>
-  <footer className="demoFlag">18.1 <button onClick={()=>location.hash='/share'}>Share</button> <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
+  <footer className="demoFlag">18.2 <button onClick={()=>location.hash='/share'}>Share</button> <button onClick={()=>location.hash='/clip'}>Clipper</button> <span className="dragHint">· Sample replies</span> <button onClick={()=>location.hash='/projects'}>Projects</button><button onClick={()=>location.hash='/login'}>Login</button> <button onClick={reset}>Reset</button></footer>
  </main>
 }
-if(!location.hash||location.hash==="#/quiz"){
+if(!location.hash||["#/quiz","#/flashcards"].includes(location.hash)){
+ const target=location.hash==="#/quiz"?".quizTrigger":".flashTrigger";
  location.hash='/library/'+uid(22);
  const openQuiz=new MutationObserver(()=>{
-  const button=document.querySelector('.quizTrigger');
+  const button=document.querySelector(target);
   if(button){openQuiz.disconnect();button.click()}
  });
  openQuiz.observe(document.getElementById('root'),{childList:true,subtree:true});

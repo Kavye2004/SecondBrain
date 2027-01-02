@@ -1,3 +1,5 @@
+import {sampleCards} from "../../scripts/preview/flashcards.mjs";
+let deck=sampleCards();
 import {quizSample} from "../../scripts/preview/quiz.mjs";
 import {demoPreference,demoAnswer} from "../../scripts/preview/style.mjs";
 let prefs;
@@ -20,6 +22,11 @@ function init(){
 prefs=demoPreference();
 pairs=samplePairs();bin=sampleTrash();collections=sampleCollections();
 rows=Array.from({length:process.env.SB_ACCESS_SAMPLE?1200:33},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),source_type:['text','pdf','video','video','article','audio','image'][i%7],status:i===3?'failed':'ready',title:process.env.SB_ACCESS_SAMPLE?'Sample '+String(i+1).padStart(4,'0'):['How memory works','Neural pathways','Morning lecture','Morning lecture','Learning in context','Audio journal','Study diagram'][i%7],extracted_text:(i===0?'Working memory keeps a small amount of information active.':'Key point. '.repeat(process.env.SB_ACCESS_SAMPLE?20:20000)+' late passage'),created_at:'2026-12-21T12:00:00Z',tags:['memory','science'],summary:'A study of memory and learning.'}));
+if(process.env.SB_FLASH_SAMPLE){
+ Object.assign(rows[2],{title:"Water cycle captions",extracted_text:"Water turns to vapour.",video_cues:[
+  {start:1,end:6,text:"First caption."},{start:63.5,end:68,text:"Water turns to vapour."}
+ ]});
+}
 if(process.env.SB_QUIZ_SAMPLE){
  Object.assign(rows[0],{title:quizSample.title,extracted_text:quizSample.text,summary:null,tags:["geography","revision"]});
 }
@@ -35,7 +42,7 @@ let b;
 try{b=JSON.parse(payload||'{}')}catch{return send({},400)}
 function send(x,status=200){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
 const m=fs.existsSync('api-fixture-mode')?fs.readFileSync('api-fixture-mode','utf8').trim():'';
-if(path==='/reset'){init();return send({})}
+if(path==='/reset'){deck=sampleCards();init();return send({})}
 if(path==='/auth/v1/user')return send({email:'reader@example.invalid'})
 if(path==='/auth/v1/token')return send({access_token:'sample',refresh_token:'sample-refresh',expires_in:3600,user:{id:'fixture',email_confirmed_at:'2026-01-01'}})
 if(path==='/internal/check')return send({ok:true})
@@ -108,6 +115,11 @@ if(path==='/references'){
 if(path==='/items/matches')return send(rows.filter(r=>r.extracted_text.includes(b.query)).map(r=>r.id))
 if(path.startsWith('/items/')){
  let r=rows.find(r=>path.includes(r.id));if(!r)return send({},404);
+ if(path.endsWith('/flashcards')){
+   if(req.method!=="POST"||req.headers.authorization!=="Bearer sample")return send({},401);
+   const {value,status}=deck(r.id,r,b);
+   return send(value,status);
+ }
  if(path.endsWith('/study')){
   if(b.action==='chapter')return send({...chapterPage(r,b.index),revision:'0'.repeat(64),ai:false});
   if(b.action!=='guide')return send({},403);
